@@ -97,31 +97,17 @@ instance instMeasurableSpaceUnitaryGroup (d : ℕ) :
 instance instBorelSpaceUnitaryGroup (d : ℕ) :
     BorelSpace (Matrix.unitaryGroup (Fin d) ℂ) := ⟨rfl⟩
 
-/-- The (unnormalized) left Haar measure on the unitary group assigns positive mass to
-the whole (nonempty, open) space. -/
-theorem haar_univ_ne_zero (d : ℕ) :
-    (Measure.haar (G := Matrix.unitaryGroup (Fin d) ℂ)) Set.univ ≠ 0 := by
-  by_contra h_contra
-  convert h_contra.not_gt ( ?_ )
-  apply_rules [ IsOpen.measure_pos, isOpen_univ ]
-  exact ⟨ 1, Set.mem_univ 1 ⟩
-
-/-- The left Haar measure on the (compact) unitary group is finite. -/
-theorem haar_univ_ne_top (d : ℕ) :
-    (Measure.haar (G := Matrix.unitaryGroup (Fin d) ℂ)) Set.univ ≠ ⊤ :=
-  (measure_ne_top _ _)
-
-/-- The **Haar probability measure** on the unitary group `U(d)`: the left Haar measure
-normalized to total mass `1`. -/
+/-- The Haar probability measure on `U(d)`, obtained from Mathlib's Haar measure
+normalized on the whole compact group. -/
 def haarProb (d : ℕ) : Measure (Matrix.unitaryGroup (Fin d) ℂ) :=
-  ((Measure.haar (G := Matrix.unitaryGroup (Fin d) ℂ)) Set.univ)⁻¹ •
-    Measure.haar (G := Matrix.unitaryGroup (Fin d) ℂ)
+  Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin d) ℂ))
 
 /-- `haarProb d` is a probability measure. -/
 instance instIsProbabilityMeasureHaarProb (d : ℕ) : IsProbabilityMeasure (haarProb d) := by
   constructor
-  unfold haarProb
-  simp
+  simpa [haarProb] using
+    (Measure.haarMeasure_self
+      (K₀ := (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin d) ℂ))))
 
 /-- `haarProb d` is left invariant. -/
 instance instIsMulLeftInvariantHaarProb (d : ℕ) : (haarProb d).IsMulLeftInvariant := by
@@ -132,37 +118,25 @@ instance instIsMulLeftInvariantHaarProb (d : ℕ) : (haarProb d).IsMulLeftInvari
 
 variable {d k : ℕ}
 
-/-- A matrix `U` as an endomorphism of `ℂ^d`, via `Matrix.toLin'`. -/
-def endOf (U : Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (Fin d → ℂ) := Matrix.toLin' U
-
-/-- `endOf` turns matrix multiplication into composition of endomorphisms. -/
-theorem endOf_mul (A B : Matrix (Fin d) (Fin d) ℂ) :
-    endOf (A * B) = endOf A ∘ₗ endOf B :=
-  Matrix.toLin'_mul A B
-
-/-- `endOf 1 = id`. -/
-theorem endOf_one : endOf (1 : Matrix (Fin d) (Fin d) ℂ) = LinearMap.id := by
-  simp [endOf]
-
 /-- The conjugation action `O ↦ U^{⊗k} O U^{†⊗k}` on operators, where `U†` is the
 conjugate transpose `star U`. -/
 def actOn (O : Module.End ℂ (TensV d k)) (U : Matrix.unitaryGroup (Fin d) ℂ) :
     Module.End ℂ (TensV d k) :=
-  diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ O ∘ₗ
-    diagAction d k (endOf (star (U : Matrix (Fin d) (Fin d) ℂ)))
+  diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ O ∘ₗ
+    diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))
 
 /-- For a unitary `U`, `(U†)^{⊗k} ∘ U^{⊗k} = id`. -/
-theorem diagAction_endOf_unitary_left (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (endOf (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
-      diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ)) = LinearMap.id := by
-  rw [diagAction_comp, ← endOf_mul, Matrix.mem_unitaryGroup_iff'.mp U.property, endOf_one]
+theorem diagAction_unitary_left (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
+      diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) = LinearMap.id := by
+  rw [diagAction_comp, ← Matrix.toLin'_mul, Matrix.mem_unitaryGroup_iff'.mp U.property, Matrix.toLin'_one]
   exact map_one (diagAction d k)
 
 /-- For a unitary `U`, `U^{⊗k} ∘ (U†)^{⊗k} = id`. -/
-theorem diagAction_endOf_unitary_right (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ
-      diagAction d k (endOf (star (U : Matrix (Fin d) (Fin d) ℂ))) = LinearMap.id := by
-  rw [diagAction_comp, ← endOf_mul, Matrix.mem_unitaryGroup_iff.mp U.property, endOf_one]
+theorem diagAction_unitary_right (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ
+      diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) = LinearMap.id := by
+  rw [diagAction_comp, ← Matrix.toLin'_mul, Matrix.mem_unitaryGroup_iff.mp U.property, Matrix.toLin'_one]
   exact map_one (diagAction d k)
 
 /-
@@ -172,10 +146,10 @@ theorem continuous_actOn_entry (O : Module.End ℂ (TensV d k))
     (I J : Fin k → Fin d) :
     Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       toEndMatrix d k (actOn O U) I J) := by
-  have h_cont : Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ => (toEndMatrix d k (diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ))) * toEndMatrix d k O * toEndMatrix d k (diagAction d k (endOf (star (U : Matrix (Fin d) (Fin d) ℂ)))) ) I J) := by
-    have h_cont : Continuous (fun U : Matrix (Fin d) (Fin d) ℂ => (toEndMatrix d k (diagAction d k (endOf U)) * toEndMatrix d k O * toEndMatrix d k (diagAction d k (endOf (star U)))) I J) := by
+  have h_cont : Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ => (toEndMatrix d k (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) * toEndMatrix d k O * toEndMatrix d k (diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) ) I J) := by
+    have h_cont : Continuous (fun U : Matrix (Fin d) (Fin d) ℂ => (toEndMatrix d k (diagAction d k (Matrix.toLin' U)) * toEndMatrix d k O * toEndMatrix d k (diagAction d k (Matrix.toLin' (star U)))) I J) := by
       simp +decide only [mul_apply, toEndMatrix_diagAction];
-      simp +decide [ endOf ];
+      simp +decide;
       fun_prop;
     exact h_cont.comp continuous_subtype_val;
   unfold actOn;
@@ -197,10 +171,24 @@ def momentMatrix (O : Module.End ℂ (TensV d k)) :
     Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
   fun I J => ∫ U, toEndMatrix d k (actOn O U) I J ∂(haarProb d)
 
-/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`, defined as the operator
-whose matrix in the computational basis is the entrywise Haar average of `actOn O U`. -/
-def momentOp (O : Module.End ℂ (TensV d k)) : Module.End ℂ (TensV d k) :=
-  (toEndMatrix d k).symm (momentMatrix O)
+/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`, linear in `O`.
+Its matrix in the computational basis is the entrywise Haar average of `actOn O U`. -/
+def momentOp : Module.End ℂ (TensV d k) →ₗ[ℂ] Module.End ℂ (TensV d k) where
+  toFun O := (toEndMatrix d k).symm (momentMatrix O)
+  map_add' O P := by
+    apply (toEndMatrix d k).injective
+    simp only [map_add, LinearEquiv.apply_symm_apply]
+    ext I J
+    simp only [momentMatrix, actOn, LinearMap.comp_add, LinearMap.add_comp,
+      map_add, Matrix.add_apply]
+    exact integral_add (integrable_actOn_entry O I J) (integrable_actOn_entry P I J)
+  map_smul' c O := by
+    apply (toEndMatrix d k).injective
+    simp only [map_smul, LinearEquiv.apply_symm_apply, RingHom.id_apply]
+    ext I J
+    simp only [momentMatrix, actOn, LinearMap.comp_smul, LinearMap.smul_comp,
+      map_smul, Matrix.smul_apply]
+    exact integral_smul c _
 
 /-- The matrix of `momentOp O` is `momentMatrix O`. -/
 theorem toEndMatrix_momentOp (O : Module.End ℂ (TensV d k)) :
@@ -218,14 +206,14 @@ theorem trace_permDual_actOn (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (Tens
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
     LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ actOn O U) =
       LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O) := by
-  convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ O ∘ₗ diagAction d k ( endOf ( star U ) ) ) ( diagAction d k ( endOf U ) ) using 1;
-  · convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ diagAction d k ( endOf U ) ) ( O ∘ₗ diagAction d k ( endOf ( star U ) ) ) using 1;
-    convert LinearMap.trace_mul_comm ℂ ( permDual d σ ) ( O ∘ₗ diagAction d k ( endOf ( star U ) ) * diagAction d k ( endOf U ) ) using 1;
+  convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) ( diagAction d k ( Matrix.toLin' U ) ) using 1;
+  · convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ diagAction d k ( Matrix.toLin' U ) ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1;
+    convert LinearMap.trace_mul_comm ℂ ( permDual d σ ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) * diagAction d k ( Matrix.toLin' U ) ) using 1;
     simp +decide [ mul_assoc, SchurWeyl.permDual, SchurWeyl.permOp, SchurWeyl.permAction_diagAction_comm, -map_inv ];
     rfl;
-  · convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ O ) ( diagAction d k ( endOf ( star U ) ) ∘ₗ diagAction d k ( endOf U ) ) using 1;
-    · rw [ SchurWeyl.diagAction_endOf_unitary_left U ] ; aesop ( simp_config := { singlePass := true } ) ;
-    · convert LinearMap.trace_mul_comm ℂ ( diagAction d k ( endOf U ) ∘ₗ ( permDual d σ ∘ₗ O ) ) ( diagAction d k ( endOf ( star U ) ) ) using 1
+  · convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ O ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ∘ₗ diagAction d k ( Matrix.toLin' U ) ) using 1;
+    · rw [ SchurWeyl.diagAction_unitary_left U ] ; aesop ( simp_config := { singlePass := true } ) ;
+    · convert LinearMap.trace_mul_comm ℂ ( diagAction d k ( Matrix.toLin' U ) ∘ₗ ( permDual d σ ∘ₗ O ) ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1
 
 /-
 **Property (P2).** The Haar moment operator has the same `Tr(V_d^†(σ) · )` values
@@ -253,7 +241,7 @@ theorem momentOp_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)
       · exact Finset.sum_congr rfl fun _ _ => by rw [ MeasureTheory.integral_const_mul ] ;
       · exact fun j _ => MeasureTheory.Integrable.const_mul ( SchurWeyl.integrable_actOn_entry O j i ) _;
     · exact fun i _ => MeasureTheory.integrable_finsetSum _ fun j _ => MeasureTheory.Integrable.const_mul ( SchurWeyl.integrable_actOn_entry O j i ) _;
-  · simp +decide [ SchurWeyl.haarProb ]
+  · simp
 
 /-! ### Unitary invariance of the moment operator -/
 
@@ -262,11 +250,11 @@ Conjugating `actOn O U` by a unitary `W` corresponds to left-translating the
 argument: `W^{⊗k} (actOn O U) (W†)^{⊗k} = actOn O (W * U)`.
 -/
 theorem conj_actOn (O : Module.End ℂ (TensV d k)) (W U : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ actOn O U ∘ₗ
-        diagAction d k (endOf (star (W : Matrix (Fin d) (Fin d) ℂ))) =
+    diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ actOn O U ∘ₗ
+        diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ))) =
       actOn O (W * U) := by
   ext;
-  simp +decide [ actOn, endOf_mul ];
+  simp +decide [ actOn, Matrix.toLin'_mul ];
   rw [ ← diagAction_comp, ← diagAction_comp ];
   rfl
 
@@ -277,8 +265,8 @@ left-invariance of the Haar measure.
 -/
 theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O ∘ₗ
-        diagAction d k (endOf (star (W : Matrix (Fin d) (Fin d) ℂ))) =
+    diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O ∘ₗ
+        diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ))) =
       momentOp O := by
   -- By definition of `momentOp`, we know that `toEndMatrix d k (momentOp O) = momentMatrix O`.
   have h_momentOp : toEndMatrix d k (momentOp O) = momentMatrix O :=
@@ -296,7 +284,7 @@ theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
     exact fun I J => h_integral _ ( SchurWeyl.integrable_actOn_entry O I J );
   ext I J; simp +decide [ *, Matrix.mul_apply ] ;
   convert h_integral I J using 1;
-  rw [ show ( fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ) ( actOn O ( W * U ) ) I J ) = fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ( diagAction d k ( endOf ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) * ( toEndMatrix d k ( actOn O U ) ) * ( toEndMatrix d k ( diagAction d k ( endOf ( star ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) ) ) ) I J from funext fun U => ?_ ];
+  rw [ show ( fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ) ( actOn O ( W * U ) ) I J ) = fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ( diagAction d k ( Matrix.toLin' ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) * ( toEndMatrix d k ( actOn O U ) ) * ( toEndMatrix d k ( diagAction d k ( Matrix.toLin' ( star ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) ) ) ) I J from funext fun U => ?_ ];
   · simp +decide [ Matrix.mul_apply, Finset.mul_sum _ _ _, Finset.sum_mul ];
     rw [ MeasureTheory.integral_finsetSum ];
     · rw [ Finset.sum_comm ];
@@ -314,29 +302,25 @@ The Haar moment operator commutes with `W^{⊗k}` for every unitary `W`.
 -/
 theorem momentOp_comm_unitary (O : Module.End ℂ (TensV d k))
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    momentOp O ∘ₗ diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) =
-      diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O := by
+    momentOp O ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
+      diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O := by
   -- Apply the equality from h_unitary_commutativity.
   have := SchurWeyl.momentOp_conj_unitary O W;
   simp_all +decide [ LinearMap.ext_iff ];
   intro x
-  have := this ((diagAction d k (endOf (star (W : Matrix (Fin d) (Fin d) ℂ)))) x)
+  have := this ((diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ)))) x)
   simp_all +decide;
   rw [ ← this ];
   congr! 2;
-  convert SchurWeyl.diagAction_endOf_unitary_left W |> congr_arg ( fun f => f x ) using 1
+  convert SchurWeyl.diagAction_unitary_left W |> congr_arg ( fun f => f x ) using 1
 
 /-! ### Property (P1) and Theorem 10 for the genuine Haar moment operator
 
-To conclude that the moment operator lies in the span of the permutation operators we use
-that it commutes with every `g^{⊗k}` (not only the unitary ones). The reduction from the
-unitary commutant to the full commutant is the classical density of the unitary group.
-
-We carry out this reduction in full, modulo a *single* classical input — the existence of a
-**singular value decomposition** `M = U₁ · diag(s) · U₂` of every complex matrix into two
-unitaries and a diagonal matrix (`SchurWeyl.svd_exists`). Mathlib currently has no SVD
-(nor polar decomposition) for matrices, so this one fact is left as the lone hypothesis;
-everything else — the diagonal case via a torus argument and the assembly — is proved. -/
+To put the moment operator in the span of the permutation operators, we extend its
+commutation with unitary tensor powers to every `g^{⊗k}`. The diagonal case follows from
+an identity on the unit torus. The general case uses singular value decomposition
+`M = U₁ · diag(s) · U₂`, proved below as `SchurWeyl.svd_exists` from the spectral theorem
+and orthonormal completion. Schur–Weyl duality then gives the required span membership. -/
 
 /-
 **Orthonormal completion of the normalized columns.** If `Nᴴ * N` is the diagonal
@@ -455,11 +439,11 @@ The diagonal action of a diagonal matrix is diagonal in the tensor basis, with e
 `∏ m, z (I m)` on the diagonal.
 -/
 theorem toEndMatrix_diagAction_diagonal (z : Fin d → ℂ) (I J : Fin k → Fin d) :
-    toEndMatrix d k (diagAction d k (endOf (Matrix.diagonal z))) I J =
+    toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) I J =
       if I = J then ∏ m, z (I m) else 0 := by
   convert SchurWeyl.diagAction_diagonal ( fun i => z i ) I J using 1;
   congr! 2;
-  ext; simp [endOf, LinearMap.pi];
+  ext; simp [ LinearMap.pi];
   rw [ Pi.single_apply, Pi.single_apply ] ; aesop
 
 /-
@@ -509,21 +493,14 @@ theorem prod_eq_of_torus (I J : Fin k → Fin d)
   replace h_poly_zero := congr_arg Polynomial.natDegree h_poly_zero ; aesop
 
 /-
-Matrix of a composition: `toEndMatrix (f ∘ₗ g) = toEndMatrix f * toEndMatrix g`.
--/
-theorem toEndMatrix_comp (f g : Module.End ℂ (TensV d k)) :
-    toEndMatrix d k (f ∘ₗ g) = toEndMatrix d k f * toEndMatrix d k g :=
-  LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k) f g
-
-/-
 **Entrywise commutation.** If `X` commutes with every unitary diagonal action, then in the
 tensor basis the entry `toEndMatrix X I J` is annihilated unless the index-monomials
 `∏ z (I m)` and `∏ z (J m)` agree, i.e. `toEndMatrix X I J · ∏ z (J m) = ∏ z (I m) · toEndMatrix X I J`.
 -/
 theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensV d k))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
-      X ∘ₗ diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) =
-        diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
+      X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
+        diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
     (z : Fin d → ℂ) (I J : Fin k → Fin d) :
     toEndMatrix d k X I J * (∏ m, z (J m)) = (∏ m, z (I m)) * toEndMatrix d k X I J := by
   by_cases hI : toEndMatrix d k X I J = 0;
@@ -540,13 +517,13 @@ action of *every* diagonal matrix.
 -/
 theorem comm_diagAction_diagonal (X : Module.End ℂ (TensV d k))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
-      X ∘ₗ diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) =
-        diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
+      X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
+        diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
     (z : Fin d → ℂ) :
-    X ∘ₗ diagAction d k (endOf (Matrix.diagonal z)) =
-      diagAction d k (endOf (Matrix.diagonal z)) ∘ₗ X := by
-  have hmat : toEndMatrix d k X * toEndMatrix d k (diagAction d k (endOf (Matrix.diagonal z)))
-      = toEndMatrix d k (diagAction d k (endOf (Matrix.diagonal z))) * toEndMatrix d k X := by
+    X ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal z)) =
+      diagAction d k (Matrix.toLin' (Matrix.diagonal z)) ∘ₗ X := by
+  have hmat : toEndMatrix d k X * toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z)))
+      = toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * toEndMatrix d k X := by
     ext I J
     simp only [Matrix.mul_apply, SchurWeyl.toEndMatrix_diagAction_diagonal, mul_ite, mul_zero,
       ite_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true]
@@ -562,29 +539,29 @@ the diagonal image. Proved from `svd_exists` together with `comm_diagAction_diag
 -/
 theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensV d k))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
-      X ∘ₗ diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) =
-        diagAction d k (endOf (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X) :
+      X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
+        diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X) :
     X ∈ (diagImage d k).centralizer := by
   intro Y hY
   obtain ⟨g, hg⟩ := hY
   have h_comm : X ∘ₗ diagAction d k g = diagAction d k g ∘ₗ X := by
     -- By hypothesis, we know that $X$ commutes with $diagAction d k g$ for any unitary $g$.
-    have h_comm : ∀ (U : Matrix.unitaryGroup (Fin d) ℂ), X ∘ₗ diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ)) = diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X := by
+    have h_comm : ∀ (U : Matrix.unitaryGroup (Fin d) ℂ), X ∘ₗ diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) = diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X := by
       assumption;
     -- By hypothesis, we know that $X$ commutes with $diagAction d k g$ for any matrix $g$.
-    have h_comm : ∀ (g : Matrix (Fin d) (Fin d) ℂ), X ∘ₗ diagAction d k (endOf g) = diagAction d k (endOf g) ∘ₗ X := by
+    have h_comm : ∀ (g : Matrix (Fin d) (Fin d) ℂ), X ∘ₗ diagAction d k (Matrix.toLin' g) = diagAction d k (Matrix.toLin' g) ∘ₗ X := by
       intro g
       obtain ⟨U₁, U₂, s, hg⟩ := svd_exists g;
-      have h_comm_diag : X ∘ₗ diagAction d k (endOf (Matrix.diagonal s)) = diagAction d k (endOf (Matrix.diagonal s)) ∘ₗ X := by
+      have h_comm_diag : X ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal s)) = diagAction d k (Matrix.toLin' (Matrix.diagonal s)) ∘ₗ X := by
         apply SchurWeyl.comm_diagAction_diagonal X h_comm s;
-      have h_comm_diag : X ∘ₗ (diagAction d k (endOf (U₁ : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ diagAction d k (endOf (Matrix.diagonal s)) ∘ₗ diagAction d k (endOf (U₂ : Matrix (Fin d) (Fin d) ℂ))) = (diagAction d k (endOf (U₁ : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ diagAction d k (endOf (Matrix.diagonal s)) ∘ₗ diagAction d k (endOf (U₂ : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ X := by
+      have h_comm_diag : X ∘ₗ (diagAction d k (Matrix.toLin' (U₁ : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal s)) ∘ₗ diagAction d k (Matrix.toLin' (U₂ : Matrix (Fin d) (Fin d) ℂ))) = (diagAction d k (Matrix.toLin' (U₁ : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal s)) ∘ₗ diagAction d k (Matrix.toLin' (U₂ : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ X := by
         simp_all +decide [ LinearMap.ext_iff, LinearMap.comp_assoc ];
-      convert h_comm_diag using 1 <;> simp +decide [ hg, endOf_mul, diagAction_comp ];
+      convert h_comm_diag using 1 <;> simp +decide [ hg, Matrix.toLin'_mul, diagAction_comp ];
       · rfl;
       · rw [ LinearMap.comp_assoc ];
     convert h_comm ( LinearMap.toMatrix ( Pi.basisFun ℂ ( Fin d ) ) ( Pi.basisFun ℂ ( Fin d ) ) g ) using 1;
-    · unfold endOf; aesop;
-    · simp +decide [ endOf ];
+    · aesop;
+    · simp +decide;
   convert h_comm.symm using 1; all_goals exact hg ▸ rfl
 
 /-- **Property (P1).** The Haar moment operator lies in the span of the permutation

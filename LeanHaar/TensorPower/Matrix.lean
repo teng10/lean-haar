@@ -16,6 +16,7 @@ The linear equivalence `toEndMatrix` identifies endomorphisms of the tensor powe
 with matrices in this basis, with rows indexing output coefficients and columns
 indexing input basis vectors.
 
+The basic conversion laws preserve identity, multiplication and composition.
 The computation rules describe permutation operators, tensor powers of arbitrary
 endomorphisms, and tensor powers of diagonal endomorphisms. This coordinate API is
 shared by the centralizer proofs, Haar integration, and Weingarten vectorization.
@@ -47,6 +48,22 @@ def toEndMatrix (d k : ℕ) :
     Module.End ℂ (TensV d k) ≃ₗ[ℂ]
     Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
   LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)
+
+/-- The matrix of the identity operator is the identity matrix. -/
+lemma toEndMatrix_one {d k : ℕ} : toEndMatrix d k 1 = 1 :=
+  LinearMap.toMatrix_one (tensorBasis d k)
+
+/-- The matrix of a composition of operators is the product of their matrices. -/
+lemma toEndMatrix_mul {d k : ℕ} (X Y : Module.End ℂ (TensV d k)) :
+    toEndMatrix d k (X * Y) = toEndMatrix d k X * toEndMatrix d k Y :=
+  LinearMap.toMatrix_mul (tensorBasis d k) X Y
+
+/-
+Matrix of a composition: `toEndMatrix (f ∘ₗ g) = toEndMatrix f * toEndMatrix g`.
+-/
+theorem toEndMatrix_comp (f g : Module.End ℂ (TensV d k)) :
+    toEndMatrix d k (f ∘ₗ g) = toEndMatrix d k f * toEndMatrix d k g :=
+  LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k) f g
 
 /-- `W_σ(e_I) = e_{I ∘ σ⁻¹}`. -/
 theorem permAction_tensorBasis (σ : Equiv.Perm (Fin k)) (I : Fin k → Fin d) :

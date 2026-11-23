@@ -51,7 +51,7 @@ variable {d k : ℕ}
 
 /-- The operator `f 0 ⊗ f 1 ⊗ ⋯ ⊗ f (k-1)` on the `k`-fold tensor power of `ℂ^d`. -/
 def tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (TensV d k) :=
-  PiTensorProduct.map (fun m => endOf (f m))
+  PiTensorProduct.map (fun m => Matrix.toLin' (f m))
 
 /-- The `k`-fold tensor power `M^{⊗k}` of a single matrix. -/
 def tensorPow (d k : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (TensV d k) :=
@@ -68,7 +68,7 @@ theorem toEndMatrix_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) (I J : F
   unfold toEndMatrix tensorOp
   rw [LinearMap.toMatrix_apply]
   unfold tensorBasis
-  simp [PiTensorProduct.map_tprod, Basis.piTensorProduct_apply, endOf, Matrix.toLin'_apply]
+  simp [PiTensorProduct.map_tprod, Basis.piTensorProduct_apply, Matrix.toLin'_apply]
 
 /-- `Tr(A₀ ⊗ ⋯ ⊗ A_{k-1}) = Tr A₀ ⋯ Tr A_{k-1}`. -/
 theorem trace_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) :
@@ -86,11 +86,11 @@ theorem tensorOp_comp (f g : Fin k → Matrix (Fin d) (Fin d) ℂ) :
     tensorOp f ∘ₗ tensorOp g = tensorOp (fun m => f m * g m) := by
   unfold tensorOp
   rw [← PiTensorProduct.map_comp]
-  exact congrArg _ (funext fun m => (endOf_mul (f m) (g m)).symm)
+  exact congrArg _ (funext fun m => (Matrix.toLin'_mul (f m) (g m)).symm)
 
 /-- The diagonal action of a matrix is its tensor power. -/
 theorem diagAction_eq_tensorPow (M : Matrix (Fin d) (Fin d) ℂ) :
-    diagAction d k (endOf M) = tensorPow d k M := rfl
+    diagAction d k (Matrix.toLin' M) = tensorPow d k M := rfl
 
 /-- Conjugating a tensor product of matrices by `U^{⊗k}` conjugates each factor. -/
 theorem actOn_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ)
@@ -146,12 +146,12 @@ def matrixOf (g : Module.End ℂ (Fin d → ℂ)) : Matrix (Fin d) (Fin d) ℂ :
   LinearMap.toMatrix (Pi.basisFun ℂ (Fin d)) (Pi.basisFun ℂ (Fin d)) g
 
 /-- An endomorphism of `ℂ^d` is the endomorphism attached to its matrix. -/
-@[simp] theorem endOf_matrixOf (g : Module.End ℂ (Fin d → ℂ)) : endOf (matrixOf g) = g := by
-  simp [endOf, matrixOf, Matrix.toLin'_toMatrix']
+@[simp] theorem toLin'_matrixOf (g : Module.End ℂ (Fin d → ℂ)) : Matrix.toLin' (matrixOf g) = g := by
+  simp [matrixOf, Matrix.toLin'_toMatrix']
 
 /-- The matrix of the endomorphism attached to a matrix is the original matrix. -/
-@[simp] theorem matrixOf_endOf (M : Matrix (Fin d) (Fin d) ℂ) : matrixOf (endOf M) = M := by
-  simp [matrixOf, endOf, LinearMap.toMatrix_eq_toMatrix']
+@[simp] theorem matrixOf_toLin' (M : Matrix (Fin d) (Fin d) ℂ) : matrixOf (Matrix.toLin' M) = M := by
+  simp [matrixOf, LinearMap.toMatrix_eq_toMatrix']
 
 /-- The matrix of a composition is the product of the matrices. -/
 theorem matrixOf_comp (g h : Module.End ℂ (Fin d → ℂ)) :
@@ -161,7 +161,7 @@ theorem matrixOf_comp (g h : Module.End ℂ (Fin d → ℂ)) :
 /-- The tensor power `g^{⊗k}` of an endomorphism is the tensor power of its matrix. -/
 theorem diagAction_eq_tensorPow_matrixOf (g : Module.End ℂ (Fin d → ℂ)) :
     diagAction d k g = tensorPow d k (matrixOf g) := by
-  rw [← diagAction_eq_tensorPow, endOf_matrixOf]
+  rw [← diagAction_eq_tensorPow, toLin'_matrixOf]
 
 /-- The trace is the sum of the diagonal matrix entries. -/
 theorem trace_eq_sum_diag (g : Module.End ℂ (Fin d → ℂ)) :

@@ -12,8 +12,7 @@ The permutation operators `SchurWeyl.permOp` are the underlying linear maps of
 `SchurWeyl.permAction`, and `SchurWeyl.permDual` uses inverse permutations. The
 moment computations for `k = 1, 2, 4` share these identities and the trace of the
 identity operator. They are proved here for every `k`, independently of Haar
-integration and any particular moment formula. The computational matrix identities
-relate these operators to matrix multiplication.
+integration and any particular moment formula.
 
 ## Main results
 
@@ -22,8 +21,6 @@ relate these operators to matrix multiplication.
 * `SchurWeyl.permOp_mul`: `V_d(σ π) = V_d(σ) V_d(π)`.
 * `SchurWeyl.permDual_comp_permOp`: `V_d^†(σ) V_d(π) = V_d(σ⁻¹ π)`.
 * `SchurWeyl.trace_id_tensV`: `Tr(id) = d^k` on `(ℂ^d)^{⊗k}`.
-* `SchurWeyl.toEndMatrix_one`, `SchurWeyl.toEndMatrix_mul`: matrix coordinates preserve identity
-  and composition.
 -/
 
 noncomputable section
@@ -64,20 +61,6 @@ theorem trace_id_tensV (d k : ℕ) :
   simp
 
 end Permutations
-
-/-! ### The matrix of an operator
-
-Operators are described below by their matrices in the computational basis, through the
-repository's `SchurWeyl.toEndMatrix`. Two compatibility lemmas are all that is needed. -/
-
-/-- The matrix of the identity operator is the identity matrix. -/
-lemma toEndMatrix_one {d k : ℕ} : toEndMatrix d k 1 = 1 :=
-  LinearMap.toMatrix_one (tensorBasis d k)
-
-/-- The matrix of a composition of operators is the product of their matrices. -/
-lemma toEndMatrix_mul {d k : ℕ} (X Y : Module.End ℂ (TensV d k)) :
-    toEndMatrix d k (X * Y) = toEndMatrix d k X * toEndMatrix d k Y :=
-  LinearMap.toMatrix_mul (tensorBasis d k) X Y
 
 end SchurWeyl
 

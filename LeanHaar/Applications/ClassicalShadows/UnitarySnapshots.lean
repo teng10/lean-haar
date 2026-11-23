@@ -58,8 +58,8 @@ def basisProjector (d : ℕ) (b : Fin d) : Module.End ℂ (Fin d → ℂ) :=
 /-- The classical snapshot `U† |b⟩⟨b| U` recorded by the experiment. -/
 def unitarySnapshot {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) :
     Module.End ℂ (Fin d → ℂ) :=
-  endOf (star (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ basisProjector d b ∘ₗ
-    endOf (U : Matrix (Fin d) (Fin d) ℂ)
+  Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ basisProjector d b ∘ₗ
+    Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)
 
 /-- The **measurement channel** of the Haar-random classical-shadow protocol on `ℂ^d`:
 `M(ρ) = ∑_b 𝔼_{U∼μ}[⟨b|UρU†|b⟩ · U†|b⟩⟨b|U]`.
@@ -94,7 +94,7 @@ def haarShadow {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) :
 @[simp] theorem matrixOf_unitarySnapshot {d : ℕ}
     (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) :
     matrixOf (unitarySnapshot U b) = ((POVM.unitaryBasis U).mats b).mat := by
-  simp [POVM.unitaryBasis_mats_mat, unitarySnapshot, matrixOf, endOf, basisProjector,
+  simp [POVM.unitaryBasis_mats_mat, unitarySnapshot, matrixOf, basisProjector,
     LinearMap.toMatrix'_comp, Matrix.mul_assoc]
 
 /-- Physlib's probability for the rotated-basis measurement is the snapshot's Born trace.
@@ -102,14 +102,14 @@ Nonnegativity and normalization are supplied by `POVM.measure` and `MState`. -/
 theorem measure_unitaryBasis {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     (ρ : MState (Fin d)) (b : Fin d) :
     (((POVM.unitaryBasis U).measure ρ b : ℝ) : ℂ) =
-      LinearMap.trace ℂ (Fin d → ℂ) (endOf ρ.m ∘ₗ unitarySnapshot U b) := by
+      LinearMap.trace ℂ (Fin d → ℂ) (Matrix.toLin' ρ.m ∘ₗ unitarySnapshot U b) := by
   rw [POVM.measure_eq_trace, ← trace_matrixOf, matrixOf_comp, matrixOf_unitarySnapshot,
-    matrixOf_endOf]
+    matrixOf_toLin']
 
 /-- On a physical state, the Haar channel averages the recorded snapshots with Physlib's
 Born probabilities for each fixed `U` and LeanHaar's Haar probability measure for `U`. -/
 theorem haarMeasurementChannel_eq_integral_measure {d : ℕ} (ρ : MState (Fin d)) :
-    haarMeasurementChannel d (endOf ρ.m) =
+    haarMeasurementChannel d (Matrix.toLin' ρ.m) =
       Matrix.toLin' (Matrix.of fun i j => ∑ b : Fin d,
         ∫ U, (((POVM.unitaryBasis U).measure ρ b : ℝ) : ℂ) *
           matrixOf (unitarySnapshot U b) i j ∂(haarProb d)) := by

@@ -126,11 +126,10 @@ end ContinuousMonoidHom
 
 namespace SchurWeyl
 
-/-- The Haar probability measure on `U(d)` is a Haar measure: it is a positive multiple of
-`Measure.haar`. -/
-instance instIsHaarMeasureHaarProb (d : ℕ) : (haarProb d).IsHaarMeasure :=
-  Measure.IsHaarMeasure.smul _ (ENNReal.inv_ne_zero.mpr (haar_univ_ne_top d))
-    (ENNReal.inv_ne_top.mpr (haar_univ_ne_zero d))
+/-- The Haar probability measure on `U(d)` inherits Mathlib's Haar-measure instance. -/
+instance instIsHaarMeasureHaarProb (d : ℕ) : (haarProb d).IsHaarMeasure := by
+  unfold haarProb
+  infer_instance
 
 /-- The Haar probability measure on `U(d)` is inner regular. -/
 instance instInnerRegularHaarProb (d : ℕ) : (haarProb d).InnerRegular := by

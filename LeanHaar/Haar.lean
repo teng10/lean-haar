@@ -567,11 +567,8 @@ theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensV d k))
 /-- **Property (P1).** The Haar moment operator lies in the span of the permutation
 operators. -/
 theorem momentOp_mem_span (O : Module.End ℂ (TensV d k)) :
-    momentOp O ∈ Submodule.span ℂ (permImage d k) := by
-  have hc : momentOp O ∈ (diagImage d k).centralizer :=
-    mem_centralizer_of_comm_unitary (momentOp O) (momentOp_comm_unitary O)
-  rw [schur_weyl] at hc
-  exact hc
+    momentOp O ∈ Submodule.span ℂ (permImage d k) :=
+  schur_weyl.le (mem_centralizer_of_comm_unitary (momentOp O) (momentOp_comm_unitary O))
 
 /-- **Computing moments (Theorem 10), for the genuine Haar moment operator.** The Haar
 moment operator `momentOp O = 𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]` is a linear combination of the

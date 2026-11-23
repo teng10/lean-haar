@@ -80,11 +80,13 @@ theorem centralizer_diagImage_le_span_permImage :
 
 /-- **Schur-Weyl Duality**.
 The centralizer of `{g^{⊗k} | g ∈ End(V)}` in `End(V^{⊗k})` equals `Span{W_σ | σ ∈ S_k}`,
-for all dimensions `d` and tensor powers `k`. -/
+for all dimensions `d` and tensor powers `k`.
+
+Both sides are subspaces of `Module.End ℂ (TensV d k)`: `Subalgebra.centralizer` is the
+centralizer as a subalgebra, and `toSubmodule` forgets its multiplication. -/
 theorem schur_weyl :
-    (diagImage d k).centralizer =
-    (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))) :=
-  Set.Subset.antisymm centralizer_diagImage_le_span_permImage
+    (Subalgebra.centralizer ℂ (diagImage d k)).toSubmodule = Submodule.span ℂ (permImage d k) :=
+  le_antisymm centralizer_diagImage_le_span_permImage
     span_permImage_le_centralizer_diagImage
 
 end SchurWeyl

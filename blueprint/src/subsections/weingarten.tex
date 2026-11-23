@@ -283,19 +283,10 @@ We define the normalized Haar measure on the unitary group and use it to define 
   The unitary group $U(d)$ is a Borel space.
 \end{theorem}
 
-\begin{theorem}[Haar Measure of Universe is Positive]\label{thm:haar_univ_ne_zero}
-  \lean{SchurWeyl.haar_univ_ne_zero}\leanok
-  The left Haar measure of the entire unitary group is positive.
-\end{theorem}
-
-\begin{theorem}[Haar Measure of Universe is Finite]\label{thm:haar_univ_ne_top}
-  \lean{SchurWeyl.haar_univ_ne_top}\leanok
-  The left Haar measure of the compact unitary group is finite.
-\end{theorem}
-
 \begin{definition}[Haar Probability Measure]\label{def:haarProb}
   \lean{SchurWeyl.haarProb}\leanok
   The Haar probability measure $\mu_H$ is the left Haar measure on the compact unitary group $U(d)$ normalized to total mass 1.
+  {\chat In Lean, this is Mathlib's \texttt{Measure.haarMeasure}, normalized on the whole compact group.}
 \end{definition}
 
 \begin{theorem}[Haar Probability is Probability Measure]\label{thm:instIsProbabilityMeasureHaarProb}
@@ -308,23 +299,10 @@ We define the normalized Haar measure on the unitary group and use it to define 
   The Haar probability measure $\mu_H$ is left-invariant under multiplication.
 \end{theorem}
 
-\begin{definition}[Endomorphism of Matrix]\label{def:endOf}
-  \lean{SchurWeyl.endOf}\leanok
-  The representation of a matrix $U \in \text{Mat}_{d \times d}(\mathbb{C})$ as a linear endomorphism of $\mathbb{C}^d$.
-\end{definition}
-
 {\chat
-\begin{theorem}[Multiplicativity of endOf]\label{thm:endOf_mul}
-  \lean{SchurWeyl.endOf_mul}\uses{def:endOf}\leanok
-  For matrices $A$ and $B$,
-  \[\text{endOf}(A B) = \text{endOf}(A) \circ \text{endOf}(B).\]
-\end{theorem}
+Matrices act on $\mathbb{C}^d$ through Mathlib's \texttt{Matrix.toLin'}.
+This conversion preserves multiplication and the identity matrix.
 } % end revision color
-
-\begin{theorem}[Identity Matrix endOf]\label{thm:endOf_one}
-  \lean{SchurWeyl.endOf_one}\uses{def:endOf}\leanok
-  The map `endOf` maps the identity matrix to the identity endomorphism.
-\end{theorem}
 
 \begin{theorem}[Diagonal Action Composition]\label{thm:diagAction_comp}
   \lean{SchurWeyl.diagAction_comp}\uses{def:diagAction}\leanok
@@ -338,7 +316,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 } % end revision color
 
 \begin{definition}[Conjugation Action]\label{def:actOn}
-  \lean{SchurWeyl.actOn}\uses{def:diagAction, def:endOf}\leanok
+  \lean{SchurWeyl.actOn}\uses{def:diagAction}\leanok
   For $O \in \text{End}(V^{\otimes k})$ and $U \in U(d)$, the conjugation action is:
   \begin{equation}
     U^{\otimes k} O (U^\dagger)^{\otimes k}
@@ -346,15 +324,15 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 \end{definition}
 
 {\chat
-\begin{theorem}[Unitary Diagonal Action Left Inverse]\label{thm:diagAction_endOf_unitary_left}
-  \lean{SchurWeyl.diagAction_endOf_unitary_left}\uses{def:endOf, def:diagAction, thm:diagAction_comp, thm:endOf_mul, thm:endOf_one}\leanok
+\begin{theorem}[Unitary Diagonal Action Left Inverse]\label{thm:diagAction_unitary_left}
+  \lean{SchurWeyl.diagAction_unitary_left}\uses{def:diagAction, thm:diagAction_comp}\leanok
   For any unitary matrix $U$, $(U^\dagger)^{\otimes k} \circ U^{\otimes k} = \text{id}$.
 \end{theorem}
 } % end revision color
 
 {\chat
-\begin{theorem}[Unitary Diagonal Action Right Inverse]\label{thm:diagAction_endOf_unitary_right}
-  \lean{SchurWeyl.diagAction_endOf_unitary_right}\uses{def:endOf, def:diagAction, thm:diagAction_comp, thm:endOf_mul, thm:endOf_one}\leanok
+\begin{theorem}[Unitary Diagonal Action Right Inverse]\label{thm:diagAction_unitary_right}
+  \lean{SchurWeyl.diagAction_unitary_right}\uses{def:diagAction, thm:diagAction_comp}\leanok
   For any unitary matrix $U$, $U^{\otimes k} \circ (U^\dagger)^{\otimes k} = \text{id}$.
 \end{theorem}
 } % end revision color
@@ -385,7 +363,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 \end{theorem}
 
 \begin{theorem}[Pointwise Trace Invariance under Conjugation]\label{thm:trace_permDual_actOn}
-  \lean{SchurWeyl.trace_permDual_actOn}\uses{def:permDual, def:actOn, def:diagAction, def:endOf,thm:diagAction_endOf_unitary_left, thm:permAction_diagAction_comm}\leanok
+  \lean{SchurWeyl.trace_permDual_actOn}\uses{def:permDual, def:actOn, def:diagAction, thm:diagAction_unitary_left, thm:permAction_diagAction_comm}\leanok
   The trace against $V_d^\dagger(\sigma)$ is invariant under unitary conjugation of the operator.
 \end{theorem}
 
@@ -399,19 +377,19 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 
 {\chat
 \begin{theorem}[Translation of Conjugation Action]\label{thm:conj_actOn}
-  \lean{SchurWeyl.conj_actOn}\uses{def:diagAction, def:endOf, def:actOn, thm:diagAction_comp}\leanok
+  \lean{SchurWeyl.conj_actOn}\uses{def:diagAction, def:actOn, thm:diagAction_comp}\leanok
   Conjugating by a unitary matrix $W$ corresponds to left translation:
   \[W^{\otimes k} (\text{actOn}(O, U)) (W^\dagger)^{\otimes k} = \text{actOn}(O, W U).\]
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Unitary Invariance of Haar Moment Operator]\label{thm:momentOp_conj_unitary}
-  \lean{SchurWeyl.momentOp_conj_unitary}\uses{def:actOn, def:endOf, thm:diagAction_comp, def:diagAction, thm:endOf_mul, def:momentOp, def:momentMatrix, thm:toEndMatrix_momentOp, def:toEndMatrix, def:tensorBasis, def:haarProb, thm:integrable_actOn_entry, thm:conj_actOn}\leanok
+  \lean{SchurWeyl.momentOp_conj_unitary}\uses{def:actOn, thm:diagAction_comp, def:diagAction, def:momentOp, def:momentMatrix, thm:toEndMatrix_momentOp, def:toEndMatrix, def:tensorBasis, def:haarProb, thm:integrable_actOn_entry, thm:conj_actOn}\leanok
   The Haar moment operator is invariant under conjugation by any unitary matrix.
 \end{theorem}
 
 \begin{theorem}[Unitary Commutativity of Moment Operator]\label{thm:momentOp_comm_unitary}
-  \lean{SchurWeyl.momentOp_comm_unitary}\uses{def:momentOp, def:diagAction, def:endOf, thm:momentOp_conj_unitary, thm:diagAction_endOf_unitary_left}\leanok
+  \lean{SchurWeyl.momentOp_comm_unitary}\uses{def:momentOp, def:diagAction, thm:momentOp_conj_unitary, thm:diagAction_unitary_left}\leanok
   The moment operator commutes with $W^{\otimes k}$ for any unitary matrix $W \in U(d)$.
 \end{theorem}
 
@@ -460,7 +438,7 @@ We extend this commutation property to all matrices using a diagonal-torus argum
 } % end revision color
 
 \begin{theorem}[Matrix of Diagonal Diagonal Action]\label{thm:toEndMatrix_diagAction_diagonal}
-  \lean{SchurWeyl.toEndMatrix_diagAction_diagonal}\uses{def:toEndMatrix, def:diagAction, def:endOf, lem:diagAction_diagonal}\leanok
+  \lean{SchurWeyl.toEndMatrix_diagAction_diagonal}\uses{def:toEndMatrix, def:diagAction, lem:diagAction_diagonal}\leanok
   The matrix representation of the diagonal action of a diagonal matrix is diagonal in the tensor basis.
 \end{theorem}
 
@@ -481,20 +459,20 @@ We extend this commutation property to all matrices using a diagonal-torus argum
 
 {\chat
 \begin{theorem}[Entrywise Commutation with Diagonal Action]\label{thm:comm_diagAction_diagonal_entry}
-  \lean{SchurWeyl.comm_diagAction_diagonal_entry}\uses{def:diagAction, def:endOf, thm:toEndMatrix_comp, thm:toEndMatrix_diagAction_diagonal, thm:diagonal_mem_unitaryGroup, thm:prod_eq_of_torus}\leanok
+  \lean{SchurWeyl.comm_diagAction_diagonal_entry}\uses{def:diagAction, thm:toEndMatrix_comp, thm:toEndMatrix_diagAction_diagonal, thm:diagonal_mem_unitaryGroup, thm:prod_eq_of_torus}\leanok
   If $X$ commutes with $U^{\otimes k}$ for every unitary $U$, then for every $z:[d]\to\mathbb{C}$ its matrix entries satisfy $X_{I,J}\prod_m z_{J(m)}=(\prod_m z_{I(m)})X_{I,J}$. This is entrywise commutation with the tensor power of $\operatorname{diag}(z)$.
 \end{theorem}
 } % end revision color
 
 {\chat
 \begin{theorem}[Commutation with Tensor Powers of Diagonal Matrices]\label{thm:comm_diagAction_diagonal}
-  \lean{SchurWeyl.comm_diagAction_diagonal}\uses{def:diagAction, def:endOf, def:toEndMatrix, thm:comm_diagAction_diagonal_entry, thm:toEndMatrix_comp, thm:toEndMatrix_diagAction_diagonal}\leanok
+  \lean{SchurWeyl.comm_diagAction_diagonal}\uses{def:diagAction, def:toEndMatrix, thm:comm_diagAction_diagonal_entry, thm:toEndMatrix_comp, thm:toEndMatrix_diagAction_diagonal}\leanok
   An operator commuting with all unitary diagonal actions commutes with the diagonal action of any diagonal matrix.
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Unitary Commutant implies Centralizer]\label{thm:mem_centralizer_of_comm_unitary}
-  \lean{SchurWeyl.mem_centralizer_of_comm_unitary}\uses{def:diagAction, thm:svd_exists, thm:comm_diagAction_diagonal, def:endOf, thm:endOf_mul, thm:diagAction_comp}\leanok
+  \lean{SchurWeyl.mem_centralizer_of_comm_unitary}\uses{def:diagAction, thm:svd_exists, thm:comm_diagAction_diagonal, thm:diagAction_comp}\leanok
   An operator that commutes with all unitary diagonal actions commutes with all diagonal actions.
 \end{theorem}
 

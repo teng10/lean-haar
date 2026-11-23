@@ -133,7 +133,7 @@ theorem haarMeasurementChannel_apply [Fact (2 ≤ d)] (ρ : Module.End ℂ (Fin 
     rw [smul_add, contract_smul_id_add_smul_swap]
     simp [Matrix.one_apply, mul_add]
   rw [haarMeasurementChannel, hmat]
-  simp [show Matrix.toLin' (matrixOf ρ) = ρ from endOf_matrixOf ρ]
+  simp [show Matrix.toLin' (matrixOf ρ) = ρ from toLin'_matrixOf ρ]
 
 /-- **Observation 59**, inverse formula: applying `ρ ↦ (d + 1)ρ - Tr(ρ) I` after
 the Haar measurement channel recovers the input operator. -/
@@ -196,10 +196,10 @@ private lemma integral_bornWeighted_snapshots [Fact (2 ≤ d)] (ρ : MState (Fin
     (∫ U, (∑ b, ((POVM.unitaryBasis U).measure ρ b : ℝ) •
       (POVM.unitaryBasis U).mats b) ∂haarProb d) =
       ((d : ℝ) + 1)⁻¹ • (1 + ρ.M) := by
-  have ht : LinearMap.trace ℂ (Fin d → ℂ) (endOf ρ.m) = 1 := by
-    rw [← trace_matrixOf, matrixOf_endOf]
+  have ht : LinearMap.trace ℂ (Fin d → ℂ) (Matrix.toLin' ρ.m) = 1 := by
+    rw [← trace_matrixOf, matrixOf_toLin']
     exact ρ.tr'
-  have hc := congrArg matrixOf (haarMeasurementChannel_apply (endOf ρ.m))
+  have hc := congrArg matrixOf (haarMeasurementChannel_apply (Matrix.toLin' ρ.m))
   rw [haarMeasurementChannel_eq_integral_measure, ht, one_smul] at hc
   apply HermitianMat.ext
   ext i j
@@ -208,7 +208,7 @@ private lemma integral_bornWeighted_snapshots [Fact (2 ≤ d)] (ρ : MState (Fin
     Matrix.smul_apply]
   rw [integral_finsetSum]
   · have he := congrArg (fun M : Matrix (Fin d) (Fin d) ℂ => M i j) hc
-    simp only [matrixOf, endOf, LinearMap.toMatrix_eq_toMatrix', map_smul, map_add,
+    simp only [matrixOf, LinearMap.toMatrix_eq_toMatrix', map_smul, map_add,
       LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_id, Matrix.of_apply,
       Matrix.smul_apply, Matrix.add_apply, smul_eq_mul] at he
     simpa only [← matrixOf_unitarySnapshot, HermitianMat.mat_smul,

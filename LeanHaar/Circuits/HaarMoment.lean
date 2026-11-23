@@ -63,14 +63,14 @@ theorem vecActOn_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
     vecActOn U (endVec X) = endVec (actOn X U) := by
   let A : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
     fun I J => ∏ c, (U : Matrix (Fin d) (Fin d) ℂ) (I c) (J c)
-  have hU : toEndMatrix d k (diagAction d k (endOf (U : Matrix (Fin d) (Fin d) ℂ))) = A := by
+  have hU : toEndMatrix d k (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) = A := by
     ext I J
-    simp only [toEndMatrix_diagAction, endOf, LinearMap.toMatrix_eq_toMatrix',
+    simp only [toEndMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
       LinearMap.toMatrix'_toLin', A]
   have hstar : (toEndMatrix d k (diagAction d k
-      (endOf (star (U : Matrix (Fin d) (Fin d) ℂ))))).transpose = A.map star := by
+      (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))))).transpose = A.map star := by
     ext I J
-    simp only [Matrix.transpose_apply, toEndMatrix_diagAction, endOf,
+    simp only [Matrix.transpose_apply, toEndMatrix_diagAction,
       LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply,
       Matrix.map_apply, A, star_prod]
   -- Mathlib vectorizes by (column, row), while endVec uses (row, column).
@@ -98,7 +98,7 @@ theorem vecActOn_mul (U V : Matrix.unitaryGroup (Fin d) ℂ) :
   change vecActOn (d := d) (k := k) 1 (endVec X) = endVec X
   rw [vecActOn_endVec]
   have hid : diagAction d k LinearMap.id = LinearMap.id := map_one (diagAction d k)
-  simp [actOn, endOf_one, hid]
+  simp [actOn, Matrix.toLin'_one, hid]
 
 /-- Adjoint conjugation is conjugation by the inverse unitary. -/
 @[simp] theorem vecActOn_adjoint (U : Matrix.unitaryGroup (Fin d) ℂ) :

@@ -81,16 +81,6 @@ noncomputable def wgVal (d : ℂ) (σ : Equiv.Perm (Fin 4)) : ℂ :=
   wgNum (ctIdx σ) d / (d ^ 2 * Pden d)
 
 /-! ### Basic operator lemmas -/
-/-- `weingartenGramNat d 4 1 τ` counts the `τ`-invariant index functions. -/
-lemma wgnat_one_eq (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
-    weingartenGramNat d 4 1 τ = Fintype.card {J : Fin 4 → Fin d // J = J ∘ τ.symm} := by
-  unfold weingartenGramNat
-  apply Fintype.card_congr
-  apply Equiv.subtypeEquivRight
-  intro J
-  constructor
-  · intro h; funext x; have := congr_fun h x; simpa using this
-  · intro h; funext x; have := congr_fun h x; simpa using this
 
 /-- Conjugation invariance of the count of `τ`-invariant index functions. -/
 lemma card_inv_conj (d : ℕ) (g τ : Equiv.Perm (Fin 4)) :
@@ -216,15 +206,15 @@ lemma card_rep_4cyc (d : ℕ) :
 /-- **Combinatorial core.** The number of index functions `J : Fin 4 → Fin d` that are
 invariant under `τ` (equivalently constant on the cycles of `τ`) is `d^{#cycles(τ)}`.
 Proved by reducing to the five conjugacy-class representatives of `S₄`. -/
-lemma weingartenGramNat_one (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
-    weingartenGramNat d 4 1 τ = d ^ numCyc τ := by
+lemma card_invariant_eq_pow_numCyc (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
+    Fintype.card {J : Fin 4 → Fin d // J = J ∘ τ.symm} = d ^ numCyc τ := by
   have hex : ∀ τ : Equiv.Perm (Fin 4),
       ∃ τ' ∈ ([1, Equiv.swap 0 1, Equiv.swap 0 1 * Equiv.swap 2 3,
                Equiv.swap 0 1 * Equiv.swap 1 2,
                Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3] : List _),
         ∃ g, τ = g * τ' * g⁻¹ := by decide
   obtain ⟨τ', hmem, g, rfl⟩ := hex τ
-  rw [wgnat_one_eq, card_inv_conj, ← wgnat_one_eq, numCyc_conj', wgnat_one_eq]
+  rw [card_inv_conj, numCyc_conj']
   fin_cases hmem
   · rw [card_rep_id, show numCyc (1 : Equiv.Perm (Fin 4)) = 4 from by decide]
   · rw [card_rep_swap, show numCyc (Equiv.swap (0 : Fin 4) 1) = 3 from by decide]
@@ -240,9 +230,9 @@ lemma trace_permOp (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
     unfold weingartenGram
     rw [permDual_comp_permOp]
     simp
-  rw [← h, weingartenGram_eq_natCast, weingartenGramNat_one]
-  push_cast
-  ring
+  rw [← h, weingartenGram_eq_card]
+  simp only [Equiv.Perm.one_def, Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
+  exact_mod_cast card_invariant_eq_pow_numCyc d τ
 
 /-- **Closed form of the Weingarten Gram matrix entries** for `k = 4`:
 `Tr(V_d^†(σ) V_d(π)) = d^{#cycles(σ⁻¹π)}`. -/
@@ -468,11 +458,9 @@ noncomputable def coeff (d : ℕ) (O : Module.End ℂ (TensV d 4))
   ∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) * weingartenVec d 4 O σ
 
 /-- The notebook coefficient vector solves the Weingarten linear system. -/
-lemma coeff_mem_solutionSet (d : ℕ) (hd : 4 ≤ d) (O : Module.End ℂ (TensV d 4)) :
-    (coeff d O) ∈ weingartenSolutionSet d 4 O := by
-  show ∀ σ : Equiv.Perm (Fin 4),
-      weingartenVec d 4 O σ = ∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π
-  intro σ
+lemma weingartenVec_eq_sum_coeff (d : ℕ) (hd : 4 ≤ d) (O : Module.End ℂ (TensV d 4))
+    (σ : Equiv.Perm (Fin 4)) :
+    weingartenVec d 4 O σ = ∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π := by
   have hrhs : (∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π)
       = ∑ ρ : Equiv.Perm (Fin 4), weingartenVec d 4 O ρ
           * (∑ π : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * ρ) * weingartenGram d 4 σ π) := by
@@ -493,14 +481,9 @@ expected. -/
 theorem k4_moment (d : ℕ) (hd : 4 ≤ d) (O : Module.End ℂ (TensV d 4)) :
     momentOp O = ∑ π : Equiv.Perm (Fin 4), (coeff d O π) • permOp d π := by
   obtain ⟨c, hmom, hsys⟩ := weingarten_moment_haar O
-  -- `c` solves the Weingarten system
-  have hc_mem : c ∈ weingartenSolutionSet d 4 O := hsys
-  -- so does the notebook coefficient vector
-  have hcoeff_mem : (coeff d O) ∈ weingartenSolutionSet d 4 O := coeff_mem_solutionSet d hd O
-  -- uniqueness of the solution for `4 ≤ d`
-  obtain ⟨c0, _hc0, huniq⟩ := weingarten_solution_unique hd O
-  have h1 : c = c0 := huniq c hc_mem
-  have h2 : coeff d O = c0 := huniq (coeff d O) hcoeff_mem
-  have hcc : c = coeff d O := by rw [h1, h2]
-  rw [hmom, hcc]
+  -- `c` and the notebook coefficients both solve the Weingarten system, whose solution is
+  -- unique for `4 ≤ d`
+  have hc : c = coeff d O :=
+    (weingarten_solution_unique hd O).unique hsys (weingartenVec_eq_sum_coeff d hd O)
+  rw [hmom, hc]
 end SchurWeyl.K4

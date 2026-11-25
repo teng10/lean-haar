@@ -2,350 +2,201 @@
 Copyright (c) 2025. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Aesop
-import Mathlib.Tactic
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
 
 import LeanHaar.Weingarten
 
 /-!
-# Weingarten calculus: the unique solution for `k ≤ d`
+# Weingarten calculus: the Gram matrix and the unique solution for `k ≤ d`
 
-This file complements `Weingarten.lean`. There we proved that the Weingarten linear
-system
+`LeanHaar.Weingarten` proves that the Weingarten linear system
 ```
   Tr(V_d^†(σ) O) = ∑_{π ∈ S_k} c_π · Tr(V_d^†(σ) V_d(π))   for all σ ∈ S_k
 ```
-always has *at least one* solution (the Hilbert–Schmidt projection). Here we prove that
-when `k ≤ d` the solution is **unique**, and we give it explicitly via the *inverse of the
-Gram matrix*.
+has a solution for every `d` and `k`. This file names the matrix and the right-hand side of
+that system and proves that the matrix is invertible when `k ≤ d`. The solution is then
+unique, and it is the inverse matrix applied to the right-hand side.
 
-## Abstract core
+## Main definitions
 
-For a finite family of vectors `v : ι → H` in a finite-dimensional inner product space, the
-*Gram matrix* is `gramMatrix v σ π = ⟪v σ, v π⟫` and the *target vector* is
-`gramVec v w j = ⟪v j, w⟫`. A vector `c : ι → ℂ` solves the Gram system iff
-`gramMatrix v *ᵥ c = gramVec v w` (`SchurWeyl.isGramSolution_iff_mulVec`). When `v` is
-linearly independent the Gram matrix is invertible (`SchurWeyl.gramMatrix_det_ne_zero`), so
-the solution is unique and equals `(gramMatrix v)⁻¹ *ᵥ gramVec v w`
-(`SchurWeyl.gram_solutionSet_eq_singleton`, `SchurWeyl.gram_system_unique`).
+* `SchurWeyl.endVecEquiv`: the vectorization `SchurWeyl.endVec` as a linear equivalence.
+* `SchurWeyl.weingartenGram`: the matrix of the system, with entries `Tr(V_d^†(σ) V_d(π))`.
+* `SchurWeyl.weingartenVec`: the right-hand side `σ ↦ Tr(V_d^†(σ) O)`.
 
-## Concrete Weingarten system (`k ≤ d`)
+## Main statements
 
-Specialising to `v σ = endVec (permOp d σ)` we obtain the Weingarten Gram matrix
-`weingartenGram d k σ π = Tr(V_d^†(σ) V_d(π))` and target
-`weingartenVec d k O σ = Tr(V_d^†(σ) O)`. The permutation operators are linearly
-independent precisely when `k ≤ d` (`SchurWeyl.linearIndependent_permOp`), so:
+* `SchurWeyl.linearIndependent_permOp`: for `k ≤ d` the permutation operators are linearly
+  independent.
+* `SchurWeyl.weingartenGram_eq_gram`: `weingartenGram d k` is the Gram matrix `Matrix.gram` of
+  the vectorized permutation operators.
+* `SchurWeyl.weingartenGram_eq_card`: the entry at `(σ, π)` is the number of index functions
+  `J` with `J ∘ σ⁻¹ = J ∘ π⁻¹`.
+* `SchurWeyl.weingartenGram_det_ne_zero`: for `k ≤ d` the matrix `weingartenGram d k` is
+  invertible.
+* `SchurWeyl.weingarten_solution_iff`: for `k ≤ d`, a vector `c` solves the system with
+  right-hand side `b` if and only if `c = (weingartenGram d k)⁻¹ *ᵥ b`.
+* `SchurWeyl.weingarten_solution_unique`: for `k ≤ d` the Weingarten system has exactly one
+  solution.
 
-* `SchurWeyl.weingartenGram_det_ne_zero` — the Gram matrix is invertible for `k ≤ d`.
-* `SchurWeyl.weingartenSolutionSet` — the abstract set of solutions of the system.
-* `SchurWeyl.weingarten_solutionSet_eq_singleton` — for `k ≤ d` the solution set is the
-  singleton `{(weingartenGram d k)⁻¹ *ᵥ weingartenVec d k O}`.
-* `SchurWeyl.weingarten_solution_unique` — the system has a unique solution for `k ≤ d`.
+## Implementation notes
 
-Because `Equiv.Perm (Fin k)` is a concrete finite type for every concrete `k`, plugging in a
-value of `k` produces the explicit `k!`-by-`k!` system automatically.
+General facts about Gram matrices come from `Mathlib.Analysis.InnerProductSpace.GramMatrix`.
+The inner product space is the Euclidean space of matrix entries that `endVec` maps into, where
+the Hilbert-Schmidt pairing `Tr(A^† B)` is the standard inner product
+(`SchurWeyl.inner_endVec_endVec`, and `SchurWeyl.inner_endVec_perm_eq_trace` for `A = V_d(σ)`).
+
+`weingarten_solution_iff` states the system as a family of sums with the factors in the order
+`c π * weingartenGram d k σ π`. This is the form in which
+`SchurWeyl.weingarten_linear_system_solvable` and `SchurWeyl.weingarten_moment_haar` produce
+it, so their output can be passed to `(weingarten_solution_iff h).mp` as it stands.
 -/
 
 noncomputable section
 
-open scoped TensorProduct InnerProductSpace Matrix
-open Matrix
+open scoped InnerProductSpace Matrix
 
 namespace SchurWeyl
 
-/-! ### Abstract Gram system: matrix form, invertibility and uniqueness -/
-
-section Abstract
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The **Gram matrix** of a finite family of vectors: `gramMatrix v j i = ⟪v j, v i⟫`. -/
-def gramMatrix (v : ι → H) : Matrix ι ι ℂ := fun j i => ⟪v j, v i⟫_ℂ
-
-/-- The **target vector** of the Gram system: `gramVec v w j = ⟪v j, w⟫`. -/
-def gramVec (v : ι → H) (w : H) : ι → ℂ := fun j => ⟪v j, w⟫_ℂ
-
-omit [Fintype ι] [DecidableEq ι] in
-@[simp] theorem gramMatrix_apply (v : ι → H) (j i : ι) :
-    gramMatrix v j i = ⟪v j, v i⟫_ℂ := rfl
-
-omit [Fintype ι] [DecidableEq ι] in
-@[simp] theorem gramVec_apply (v : ι → H) (w : H) (j : ι) :
-    gramVec v w j = ⟪v j, w⟫_ℂ := rfl
-
-omit [DecidableEq ι] in
-/-- A vector `c` solves the Gram system `∀ j, ⟪v j, w⟫ = ∑ i, c i * ⟪v j, v i⟫`
-iff `gramMatrix v *ᵥ c = gramVec v w`. -/
-theorem isGramSolution_iff_mulVec (v : ι → H) (w : H) (c : ι → ℂ) :
-    (∀ j, ⟪v j, w⟫_ℂ = ∑ i, c i * ⟪v j, v i⟫_ℂ) ↔ gramMatrix v *ᵥ c = gramVec v w := by
-  constructor
-  · intro hc
-    funext j
-    rw [gramVec_apply, hc j, Matrix.mulVec, dotProduct]
-    exact Finset.sum_congr rfl (fun i _ => by rw [gramMatrix_apply]; ring)
-  · intro hc j
-    have hj := congrFun hc j
-    rw [gramVec_apply, Matrix.mulVec, dotProduct] at hj
-    rw [← hj]
-    exact Finset.sum_congr rfl (fun i _ => by rw [gramMatrix_apply]; ring)
-
-/-- **The Gram matrix of a linearly independent family is invertible.** -/
-theorem gramMatrix_det_ne_zero (v : ι → H) (hv : LinearIndependent ℂ v) :
-    (gramMatrix v).det ≠ 0 := by
-  intro hdet
-  rw [← Matrix.exists_mulVec_eq_zero_iff] at hdet
-  obtain ⟨c, hc0, hc⟩ := hdet
-  apply hc0
-  set u := ∑ i, c i • v i with hu
-  have hperp : ∀ j, ⟪v j, u⟫_ℂ = 0 := by
-    intro j
-    have hj := congrFun hc j
-    simp only [Matrix.mulVec, gramMatrix, dotProduct, Pi.zero_apply] at hj
-    rw [hu, inner_sum]
-    simp_rw [inner_smul_right]
-    rw [← hj]
-    exact Finset.sum_congr rfl (fun i _ => by ring)
-  have huu : ⟪u, u⟫_ℂ = 0 := by
-    rw [hu, sum_inner]
-    exact Finset.sum_eq_zero (fun i _ => by rw [inner_smul_left, hperp i, mul_zero])
-  have hu0 : u = 0 := inner_self_eq_zero.mp huu
-  funext i
-  exact (Fintype.linearIndependent_iff.mp hv c (by rw [← hu]; exact hu0)) i
-
-/-- The Gram matrix is a unit for a linearly independent family. -/
-theorem gramMatrix_isUnit_det (v : ι → H) (hv : LinearIndependent ℂ v) :
-    IsUnit (gramMatrix v).det :=
-  isUnit_iff_ne_zero.mpr (gramMatrix_det_ne_zero v hv)
-
-/-- For a linearly independent family, the Gram system has the unique solution
-`(gramMatrix v)⁻¹ *ᵥ gramVec v w`. -/
-theorem gram_solution_eq_inv (v : ι → H) (hv : LinearIndependent ℂ v) (w : H)
-    (c : ι → ℂ) (hc : ∀ j, ⟪v j, w⟫_ℂ = ∑ i, c i * ⟪v j, v i⟫_ℂ) :
-    c = (gramMatrix v)⁻¹ *ᵥ gramVec v w := by
-  have hdet : IsUnit (gramMatrix v).det := gramMatrix_isUnit_det v hv
-  have hmv : gramMatrix v *ᵥ c = gramVec v w := (isGramSolution_iff_mulVec v w c).mp hc
-  rw [← hmv, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
-
-/-- **Set of solutions** of the Gram system. -/
-def gramSolutionSet (v : ι → H) (w : H) : Set (ι → ℂ) :=
-  {c | ∀ j, ⟪v j, w⟫_ℂ = ∑ i, c i * ⟪v j, v i⟫_ℂ}
-
-/-- For a linearly independent family, the solution set of the Gram system is the singleton
-`{(gramMatrix v)⁻¹ *ᵥ gramVec v w}`. -/
-theorem gram_solutionSet_eq_singleton (v : ι → H) (hv : LinearIndependent ℂ v) (w : H) :
-    gramSolutionSet v w = {(gramMatrix v)⁻¹ *ᵥ gramVec v w} := by
-  have hdet : IsUnit (gramMatrix v).det := gramMatrix_isUnit_det v hv
-  ext c
-  simp only [gramSolutionSet, Set.mem_setOf_eq, Set.mem_singleton_iff]
-  constructor
-  · exact fun hc => gram_solution_eq_inv v hv w c hc
-  · intro hc
-    rw [isGramSolution_iff_mulVec, hc, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet,
-      Matrix.one_mulVec]
-
-/-- **Uniqueness of the Gram-system solution** for a linearly independent family. -/
-theorem gram_system_unique (v : ι → H) (hv : LinearIndependent ℂ v) (w : H) :
-    ∃! c : ι → ℂ, ∀ j, ⟪v j, w⟫_ℂ = ∑ i, c i * ⟪v j, v i⟫_ℂ := by
-  obtain ⟨c, hc⟩ := gram_system_solvable v w
-  refine ⟨c, hc, fun c' hc' => ?_⟩
-  rw [gram_solution_eq_inv v hv w c' hc', gram_solution_eq_inv v hv w c hc]
-
-end Abstract
-
-/-! ### `endVec` as a linear equivalence -/
-
-section EndVec
-
 variable {d k : ℕ}
 
-/-- Reading off the entries of a matrix as a function on the product index type, as a
-linear equivalence. -/
-def matrixEntriesEquiv (P Q : Type*) : Matrix P Q ℂ ≃ₗ[ℂ] (P × Q → ℂ) where
-  toFun M p := M p.1 p.2
-  invFun f i j := f (i, j)
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+/-! ### Vectorization as a linear equivalence -/
 
-/-- `endVec` as a `ℂ`-linear **equivalence** from operators to the Euclidean space of matrix
-entries. -/
+/-- The vectorization `endVec` as a linear equivalence from operators on `(ℂ^d)^{⊗k}` to the
+Euclidean space of matrix entries. It supplies the injectivity, the surjectivity and the
+inverse of `endVec`. -/
 def endVecEquiv (d k : ℕ) :
     Module.End ℂ (TensV d k) ≃ₗ[ℂ]
       EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) :=
-  (toEndMatrix d k).trans
-    ((matrixEntriesEquiv (Fin k → Fin d) (Fin k → Fin d)).trans
-      (WithLp.linearEquiv 2 ℂ ((Fin k → Fin d) × (Fin k → Fin d) → ℂ)).symm)
+  toEndMatrix d k ≪≫ₗ (Matrix.ofLinearEquiv ℂ).symm ≪≫ₗ
+    (LinearEquiv.curry ℂ ℂ _ _).symm ≪≫ₗ (WithLp.linearEquiv 2 ℂ _).symm
 
-/-- `endVec` as a `ℂ`-linear map from operators to the Euclidean space of matrix entries. -/
-def endVecₗ (d k : ℕ) :
-    Module.End ℂ (TensV d k) →ₗ[ℂ]
-      EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) :=
-  (endVecEquiv d k).toLinearMap
+theorem endVecEquiv_apply (O : Module.End ℂ (TensV d k)) : endVecEquiv d k O = endVec O :=
+  rfl
 
-@[simp] theorem endVecₗ_apply (O : Module.End ℂ (TensV d k)) :
-    endVecₗ d k O = endVec O := rfl
+/-- `endVec` commutes with scalar multiplication. -/
+theorem endVec_smul (a : ℂ) (O : Module.End ℂ (TensV d k)) :
+    endVec (a • O) = a • endVec O :=
+  map_smul (endVecEquiv d k) a O
 
-theorem endVecₗ_injective : Function.Injective (endVecₗ d k) :=
-  (endVecEquiv d k).injective
-
-theorem endVecₗ_ker : LinearMap.ker (endVecₗ d k) = ⊥ :=
-  LinearMap.ker_eq_bot_of_injective endVecₗ_injective
-
-end EndVec
+/-- `endVec` commutes with finite sums. -/
+theorem endVec_sum {ι : Type*} (s : Finset ι) (O : ι → Module.End ℂ (TensV d k)) :
+    endVec (∑ i ∈ s, O i) = ∑ i ∈ s, endVec (O i) :=
+  map_sum (endVecEquiv d k) O s
 
 /-! ### Linear independence of the permutation operators for `k ≤ d` -/
 
-section LinIndep
+/-- Matrix entries of a permutation operator in the computational basis: `V_d(σ)` sends
+`e_J` to `e_{J ∘ σ⁻¹}`, so its `(I, J)` entry is `1` if `I = J ∘ σ⁻¹` and `0` otherwise. -/
+theorem endVec_permOp_apply (σ : Equiv.Perm (Fin k)) (p : (Fin k → Fin d) × (Fin k → Fin d)) :
+    endVec (permOp d σ) p = if p.1 = p.2 ∘ σ.symm then 1 else 0 :=
+  toEndMatrix_permAction σ p.1 p.2
 
-variable {d k : ℕ}
-
-/-
-For `k ≤ d` the vectorised permutation operators `endVec (V_d(σ))` are linearly
+/-- For `k ≤ d` the vectorized permutation operators `endVec (V_d(σ))` are linearly
 independent in the Euclidean space of matrix entries.
 
-Proof: a vanishing combination `∑ σ, g σ • endVec (V_d(σ)) = 0`, read off at the matrix
-coordinate `(I, J)` with `J = Fin.castLE h` (injective) and `I = J ∘ τ⁻¹`, collapses to the
-single term `g τ` because `V_d(σ)` has matrix entry `[I = J ∘ σ⁻¹]` and `J` injective forces
-`σ = τ`. Hence every `g τ = 0`.
--/
+Since `k ≤ d` there is an injective index function `J : Fin k → Fin d`. The entry of
+`V_d(σ)` at the coordinate `(J ∘ τ⁻¹, J)` is `1` if `σ = τ` and `0` otherwise, so reading a
+vanishing combination `∑ σ, g σ • endVec (V_d(σ)) = 0` at that coordinate gives `g τ = 0`. -/
 theorem linearIndependent_endVec_permOp (h : k ≤ d) :
     LinearIndependent ℂ (fun σ : Equiv.Perm (Fin k) => endVec (permOp d σ)) := by
-  refine' Fintype.linearIndependent_iff.2 _;
-  intro g hg i;
-  replace hg := congr_arg ( fun x => x ( ( Fin.castLE h ) ∘ i.symm, Fin.castLE h ) ) hg ; simp_all +decide [ Finset.sum_apply, Pi.smul_apply ];
-  rw [ Finset.sum_eq_single i ] at hg;
-  · simp_all +decide [ endVec ];
-    simp_all +decide [ toEndMatrix_permAction, permOp ];
-  · intro j _ hj; simp_all +decide [ endVec ] ;
-    simp_all +decide [ toEndMatrix_permAction, permOp ];
-    exact Or.inr fun h => hj <| Equiv.symm_bijective.injective <| Equiv.ext fun x => by simpa [ Fin.ext_iff ] using congr_fun h.symm x;
-  · aesop
+  obtain ⟨J, hJ⟩ : ∃ J : Fin k → Fin d, Function.Injective J :=
+    ⟨Fin.castLE h, Fin.castLE_injective h⟩
+  rw [Fintype.linearIndependent_iff]
+  intro g hg τ
+  -- As `J` is injective, the coordinate `(J ∘ τ⁻¹, J)` meets only the entry of `V_d(τ)`.
+  have hJτ (σ : Equiv.Perm (Fin k)) : J ∘ τ.symm = J ∘ σ.symm ↔ τ = σ := by
+    rw [hJ.comp_left.eq_iff, DFunLike.coe_fn_eq, Equiv.symm_bijective.injective.eq_iff]
+  calc g τ = (∑ σ, g σ • endVec (permOp d σ)) (J ∘ τ.symm, J) := by
+        simp [endVec_permOp_apply, hJτ]
+    _ = 0 := by rw [hg, PiLp.zero_apply]
 
-/-- For `k ≤ d` the permutation operators `V_d(π)` are linearly independent in
-`End(V^{⊗k})`. This follows from the linear independence of their vectorisations
-`endVec (V_d(σ))` since `endVec` is injective and linear. -/
+/-- For `k ≤ d` the permutation operators `V_d(σ)` are linearly independent in
+`End((ℂ^d)^{⊗k})`, because their vectorizations are and `endVec` is linear. -/
 theorem linearIndependent_permOp (h : k ≤ d) :
     LinearIndependent ℂ (fun σ : Equiv.Perm (Fin k) => permOp d σ) :=
-  LinearIndependent.of_comp (endVecₗ d k)
-    (by simpa only [Function.comp_def, endVecₗ_apply] using linearIndependent_endVec_permOp h)
+  .of_comp (endVecEquiv d k).toLinearMap (linearIndependent_endVec_permOp h)
 
-end LinIndep
-
-/-! ### The concrete Weingarten system and its unique solution for `k ≤ d` -/
-
-section Weingarten
-
-variable {d k : ℕ}
+/-! ### The Weingarten Gram matrix -/
 
 /-- The **Weingarten Gram matrix**: `weingartenGram d k σ π = Tr(V_d^†(σ) V_d(π))`. -/
 def weingartenGram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
   fun σ π => LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ permOp d π)
 
+/-- The Weingarten Gram matrix is the Gram matrix of the vectorized permutation operators.
+This identity transfers Mathlib's results on `Matrix.gram` to `weingartenGram`. -/
+theorem weingartenGram_eq_gram :
+    weingartenGram d k = Matrix.gram ℂ fun σ : Equiv.Perm (Fin k) => endVec (permOp d σ) :=
+  Matrix.ext fun σ π => (inner_endVec_perm_eq_trace σ (permOp d π)).symm
+
+/-- Closed form of the Gram-matrix entries: `Tr(V_d^†(σ) V_d(π))` is the number of index
+functions `J : Fin k → Fin d` with `J ∘ σ⁻¹ = J ∘ π⁻¹`. The condition is decidable, so the
+entries can be evaluated for concrete `d` and `k`. Such a `J` is constant on the cycles of
+`σ⁻¹π`, so the count is `d ^ c`, where `c` is the number of cycles of `σ⁻¹π` including fixed
+points. That form is not proved here.
+
+The entry is the Hilbert-Schmidt inner product of `V_d(σ)` and `V_d(π)`, a sum over the
+coordinates `(I, J)` of products of two `0`/`1` matrix entries. A product is `1` exactly
+when `I = J ∘ σ⁻¹` and `I = J ∘ π⁻¹`. -/
+theorem weingartenGram_eq_card (σ π : Equiv.Perm (Fin k)) :
+    weingartenGram d k σ π =
+      (Fintype.card {J : Fin k → Fin d // J ∘ σ.symm = J ∘ π.symm} : ℂ) := by
+  calc weingartenGram d k σ π
+      = ⟪endVec (permOp d σ), endVec (permOp d π)⟫_ℂ :=
+        (inner_endVec_perm_eq_trace σ (permOp d π)).symm
+    _ = ∑ J : Fin k → Fin d, ∑ I : Fin k → Fin d,
+          (if I = J ∘ σ.symm then 1 else 0) * (if I = J ∘ π.symm then 1 else 0) := by
+        rw [PiLp.inner_apply, Fintype.sum_prod_type_right]
+        simp only [endVec_permOp_apply, RCLike.inner_apply, MonoidWithZeroHom.map_ite_one_zero,
+          mul_comm]
+    _ = ∑ J : Fin k → Fin d, if J ∘ σ.symm = J ∘ π.symm then 1 else 0 := by
+        simp only [boole_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    _ = Fintype.card {J : Fin k → Fin d // J ∘ σ.symm = J ∘ π.symm} := by
+        rw [Finset.sum_boole, Fintype.card_subtype]
+
+/-- The diagonal entries of the Weingarten Gram matrix are `Tr(1) = d ^ k`. -/
+@[simp]
+theorem weingartenGram_apply_self (σ : Equiv.Perm (Fin k)) :
+    weingartenGram d k σ σ = (d : ℂ) ^ k := by
+  simp [weingartenGram_eq_card]
+
+/-- For `k ≤ d` the Weingarten Gram matrix is invertible. -/
+theorem weingartenGram_det_ne_zero (h : k ≤ d) : (weingartenGram d k).det ≠ 0 := by
+  rw [weingartenGram_eq_gram]
+  exact Matrix.det_gram_ne_zero_iff_linearIndependent.mpr (linearIndependent_endVec_permOp h)
+
+/-! ### The Weingarten system and its unique solution for `k ≤ d` -/
+
 /-- The **Weingarten target vector**: `weingartenVec d k O σ = Tr(V_d^†(σ) O)`. -/
 def weingartenVec (d k : ℕ) (O : Module.End ℂ (TensV d k)) : Equiv.Perm (Fin k) → ℂ :=
   fun σ => LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O)
 
-/-- The Weingarten Gram matrix is the Gram matrix of the vectorised permutation operators. -/
-theorem weingartenGram_eq_gramMatrix :
-    weingartenGram d k = gramMatrix (fun σ : Equiv.Perm (Fin k) => endVec (permOp d σ)) := by
-  ext σ π
-  rw [weingartenGram, gramMatrix_apply, inner_endVec_perm_eq_trace]
+/-- For `k ≤ d`, a coefficient vector `c` solves the linear system with matrix
+`weingartenGram d k` and right-hand side `b` if and only if `c = (weingartenGram d k)⁻¹ *ᵥ b`.
 
-/-- The Weingarten target vector is the Gram target of the vectorised permutation operators. -/
-theorem weingartenVec_eq_gramVec (O : Module.End ℂ (TensV d k)) :
-    weingartenVec d k O =
-      gramVec (fun σ : Equiv.Perm (Fin k) => endVec (permOp d σ)) (endVec O) := by
-  funext σ
-  rw [weingartenVec, gramVec_apply, inner_endVec_perm_eq_trace]
+With `b = weingartenVec d k O` this is the Weingarten system. The equations produced by
+`weingarten_linear_system_solvable` and `weingarten_moment_haar`,
+`∀ σ, Tr(V_d^†(σ) O) = ∑ π, c π * Tr(V_d^†(σ) V_d(π))`, are the left-hand side up to unfolding
+`weingartenVec` and `weingartenGram`, so `(weingarten_solution_iff h).mp` applies to them.
+When the type of the result is not given, `b` is inferred in unfolded form, as
+`fun σ => Tr(V_d^†(σ) O)`. State the result type or pass `(b := weingartenVec d k O)` to
+obtain `weingartenVec d k O`. -/
+theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ} :
+    (∀ σ, b σ = ∑ π, c π * weingartenGram d k σ π) ↔ c = (weingartenGram d k)⁻¹ *ᵥ b := by
+  have hdet : IsUnit (weingartenGram d k).det := (weingartenGram_det_ne_zero h).isUnit
+  have hmul :
+      (∀ σ, b σ = ∑ π, c π * weingartenGram d k σ π) ↔ b = weingartenGram d k *ᵥ c := by
+    simp only [funext_iff, Matrix.mulVec, dotProduct, mul_comm]
+  rw [hmul]
+  constructor <;> rintro rfl
+  · rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+  · rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
 
-/-
-**Closed form of the Gram-matrix entries.** The entry `Tr(V_d^†(σ) V_d(π))` equals the
-number of index functions `J : Fin k → Fin d` satisfying the coincidence condition
-`J ∘ σ⁻¹ = J ∘ π⁻¹` (equivalently, `J` is constant on the cycles of `σ⁻¹π`; this count is
-`d ^ (number of cycles of σ⁻¹π)`). The right-hand side is decidable and computable, so for
-concrete `d` and `k` the entire Weingarten system can be written down automatically.
--/
-theorem weingartenGram_eq_card (σ π : Equiv.Perm (Fin k)) :
-    weingartenGram d k σ π =
-      (Fintype.card {J : Fin k → Fin d // J ∘ σ.symm = J ∘ π.symm} : ℂ) := by
-  convert inner_endVec_perm_eq_trace σ ( permOp d π ) |> Eq.symm using 1;
-  simp +decide [ inner, endVec ];
-  simp +decide [ toEndMatrix_permAction, permOp ];
-  simp +decide [ Fintype.card_subtype, Finset.sum_ite ];
-  refine' Finset.card_bij ( fun x hx => ( x ∘ σ.symm, x ) ) _ _ _ <;> aesop
-
-/-- A **computable** form of the Weingarten Gram matrix: each entry is the natural-number
-coincidence count `#{J : Fin k → Fin d // J ∘ σ⁻¹ = J ∘ π⁻¹}`. For concrete `d` and `k` this
-evaluates to explicit integers (see the examples below), so the Weingarten system can be
-written down automatically just by plugging in `k` (and `d`). -/
-def weingartenGramNat (d k : ℕ) :
-    Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℕ :=
-  fun σ π => Fintype.card {J : Fin k → Fin d // J ∘ σ.symm = J ∘ π.symm}
-
-/-- The complex Weingarten Gram matrix is the natural-number coincidence-count matrix,
-cast to `ℂ`. -/
-theorem weingartenGram_eq_natCast (σ π : Equiv.Perm (Fin k)) :
-    weingartenGram d k σ π = (weingartenGramNat d k σ π : ℂ) :=
-  weingartenGram_eq_card σ π
-
-/-- The diagonal entries of the Gram matrix are `d ^ k` (this is `Tr(V_d^†(σ) V_d(σ)) =
-Tr(\mathrm{id}) = d^k`). -/
-@[simp] theorem weingartenGramNat_diag (σ : Equiv.Perm (Fin k)) :
-    weingartenGramNat d k σ σ = d ^ k := by
-  rw [weingartenGramNat,
-    Fintype.card_congr (Equiv.subtypeUnivEquiv (fun J : Fin k → Fin d => rfl)),
-    Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
-
--- Examples: plugging in `k = 2` (so `S_2 = {id, swap}`) and `d = 5`, the Gram matrix is
--- `[[25, 5], [5, 25]]`, computed automatically.
-example : weingartenGramNat 5 2 (Equiv.refl (Fin 2)) (Equiv.refl (Fin 2)) = 25 := by decide
-example : weingartenGramNat 5 2 (Equiv.refl (Fin 2)) (Equiv.swap 0 1) = 5 := by decide
-example : weingartenGramNat 5 2 (Equiv.swap 0 1) (Equiv.swap 0 1) = 25 := by decide
-
-/-- **For `k ≤ d` the Weingarten Gram matrix is invertible.** -/
-theorem weingartenGram_det_ne_zero (h : k ≤ d) : (weingartenGram d k).det ≠ 0 := by
-  rw [weingartenGram_eq_gramMatrix]
-  exact gramMatrix_det_ne_zero _ (linearIndependent_endVec_permOp h)
-
-/-- The **set of solutions** of the Weingarten linear system. -/
-def weingartenSolutionSet (d k : ℕ) (O : Module.End ℂ (TensV d k)) :
-    Set (Equiv.Perm (Fin k) → ℂ) :=
-  {c | ∀ σ : Equiv.Perm (Fin k),
-      weingartenVec d k O σ = ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π}
-
-/-- **The Weingarten system has a unique solution for `k ≤ d`, given by the inverse Gram
-matrix.** The solution set is the singleton
-`{(weingartenGram d k)⁻¹ *ᵥ weingartenVec d k O}`. -/
-theorem weingarten_solutionSet_eq_singleton (h : k ≤ d) (O : Module.End ℂ (TensV d k)) :
-    weingartenSolutionSet d k O =
-      {(weingartenGram d k)⁻¹ *ᵥ weingartenVec d k O} := by
-  have hv := linearIndependent_endVec_permOp h
-  rw [weingartenSolutionSet]
-  simp only [weingartenGram_eq_gramMatrix, weingartenVec_eq_gramVec]
-  exact gram_solutionSet_eq_singleton _ hv _
-
-/-- **Uniqueness of the Weingarten coefficients for `k ≤ d`.** -/
+/-- For `k ≤ d` the Weingarten system has exactly one solution. By `weingarten_solution_iff`
+it is `(weingartenGram d k)⁻¹ *ᵥ weingartenVec d k O`. -/
 theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (TensV d k)) :
     ∃! c : Equiv.Perm (Fin k) → ℂ, ∀ σ : Equiv.Perm (Fin k),
-      weingartenVec d k O σ = ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π := by
-  have hv := linearIndependent_endVec_permOp h
-  simp only [weingartenGram_eq_gramMatrix, weingartenVec_eq_gramVec]
-  exact gram_system_unique _ hv _
-
-/-- The unique Weingarten coefficient vector for `k ≤ d` is `(weingartenGram)⁻¹ *ᵥ
-weingartenVec`, and it indeed solves the system. -/
-theorem weingarten_solution_eq_inv (h : k ≤ d) (O : Module.End ℂ (TensV d k))
-    (c : Equiv.Perm (Fin k) → ℂ)
-    (hc : ∀ σ : Equiv.Perm (Fin k),
-      weingartenVec d k O σ = ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π) :
-    c = (weingartenGram d k)⁻¹ *ᵥ weingartenVec d k O := by
-  have hmem : c ∈ weingartenSolutionSet d k O := hc
-  rw [weingarten_solutionSet_eq_singleton h O] at hmem
-  exact hmem
-
-end Weingarten
+      weingartenVec d k O σ = ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π :=
+  ⟨_, (weingarten_solution_iff h).mpr rfl, fun _ hc => (weingarten_solution_iff h).mp hc⟩
 
 end SchurWeyl
 

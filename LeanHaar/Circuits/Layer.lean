@@ -262,12 +262,6 @@ theorem circuitMoment_single_apply_of_cover (q : ℕ) (sites : Fin m → (Fin s 
 
 /-! ### The stable range: a Weingarten sum over site-permutation kets -/
 
-private theorem endVec_permOp_apply {d : ℕ} (σ : Equiv.Perm (Fin k))
-    (p : (Fin k → Fin d) × (Fin k → Fin d)) :
-    endVec (permOp d σ) p = if p.1 = p.2 ∘ σ.symm then 1 else 0 := by
-  rw [endVec_apply]
-  simp only [permOp, toEndMatrix_permAction]
-
 /-- If every site belongs to the gate `gateOf` assigns it, the tensor product of the
 gates' permutation kets is the site-permutation ket. -/
 private theorem endVec_sitePerm_gateOf (q : ℕ) (sites : Fin m → (Fin s ↪ Fin n)) (gateOf : Fin n → Fin m)

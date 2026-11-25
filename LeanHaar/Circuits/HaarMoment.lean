@@ -316,14 +316,12 @@ theorem haarMoment_eq_weingarten_sum {d k : ℕ} (h : k ≤ d) :
   apply ContinuousLinearMap.ext
   intro x
   obtain ⟨X, rfl⟩ := (endVecEquiv d k).surjective x
-  have hX : (endVecEquiv d k) X = endVec X := rfl
-  rw [hX, haarMoment_endVec]
+  rw [endVecEquiv_apply, haarMoment_endVec]
   obtain ⟨c, hmom, hsys⟩ := weingarten_moment_haar X
   have hc : c = (weingartenGram d k)⁻¹ *ᵥ weingartenVec d k X :=
-    weingarten_solution_eq_inv h X c hsys
+    (weingarten_solution_iff h).mp hsys
   have hlin : endVec (momentOp X) = ∑ σ : Equiv.Perm (Fin k), c σ • endVec (permOp d σ) := by
-    rw [← endVecₗ_apply, hmom]
-    simp only [map_sum, map_smul, endVecₗ_apply]
+    simp only [hmom, endVec_sum, endVec_smul]
   rw [hlin, hc]
   simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, rankOne_apply,
     smul_smul, inner_endVec_perm_eq_trace, Matrix.mulVec, dotProduct, weingartenVec,

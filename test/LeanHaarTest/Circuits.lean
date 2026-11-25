@@ -131,6 +131,14 @@ theorem zeroCopyEnsemble :
 
 theorem emptyBrickwork (q m : ℕ) : brickworkMoment q 0 m 0 = 1 := by simp
 
+-- Gram entries are evaluated by counting index functions: for `d = 5` and `k = 2` the
+-- off-diagonal entry is `5`.
+theorem gramEntryByCounting :
+    weingartenGram 5 2 (Equiv.refl (Fin 2)) (Equiv.swap 0 1) = 5 := by
+  rw [weingartenGram_eq_card]
+  exact_mod_cast (by decide : Fintype.card {J : Fin 2 → Fin 5 //
+    J ∘ (Equiv.refl (Fin 2)).symm = J ∘ (Equiv.swap (0 : Fin 2) 1).symm} = 5)
+
 -- Three independent two-qubit gates depolarize all six qubits at one copy.
 theorem oneCopyMatching :
     circuitMoment 2 1 (oddEdge 3) = (1 / 64 : ℂ) •
@@ -138,8 +146,8 @@ theorem oneCopyMatching :
   rw [circuitMoment_oddEdge 2 3 (by decide), Fintype.sum_unique, Fintype.sum_unique]
   have hinv : (weingartenGram 4 1)⁻¹ (default : Equiv.Perm (Fin 1)) default = (1 / 4 : ℂ) := by
     rw [Matrix.inv_def, Matrix.det_unique, Matrix.adjugate_subsingleton, Matrix.smul_apply,
-      Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', weingartenGram_eq_natCast,
-      weingartenGramNat_diag, pow_one]
+      Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', weingartenGram_apply_self,
+      pow_one]
     norm_num
   have hone : (fun i => (default : Fin 3 → Equiv.Perm (Fin 1)) (oddGate 3 i)) = fun _ => 1 :=
     funext fun i => Subsingleton.elim _ _

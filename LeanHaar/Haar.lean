@@ -171,24 +171,10 @@ def momentMatrix (O : Module.End ℂ (TensV d k)) :
     Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
   fun I J => ∫ U, toEndMatrix d k (actOn O U) I J ∂(haarProb d)
 
-/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`, linear in `O`.
+/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`.
 Its matrix in the computational basis is the entrywise Haar average of `actOn O U`. -/
-def momentOp : Module.End ℂ (TensV d k) →ₗ[ℂ] Module.End ℂ (TensV d k) where
-  toFun O := (toEndMatrix d k).symm (momentMatrix O)
-  map_add' O P := by
-    apply (toEndMatrix d k).injective
-    simp only [map_add, LinearEquiv.apply_symm_apply]
-    ext I J
-    simp only [momentMatrix, actOn, LinearMap.comp_add, LinearMap.add_comp,
-      map_add, Matrix.add_apply]
-    exact integral_add (integrable_actOn_entry O I J) (integrable_actOn_entry P I J)
-  map_smul' c O := by
-    apply (toEndMatrix d k).injective
-    simp only [map_smul, LinearEquiv.apply_symm_apply, RingHom.id_apply]
-    ext I J
-    simp only [momentMatrix, actOn, LinearMap.comp_smul, LinearMap.smul_comp,
-      map_smul, Matrix.smul_apply]
-    exact integral_smul c _
+def momentOp (O : Module.End ℂ (TensV d k)) : Module.End ℂ (TensV d k) :=
+  (toEndMatrix d k).symm (momentMatrix O)
 
 /-- The matrix of `momentOp O` is `momentMatrix O`. -/
 theorem toEndMatrix_momentOp (O : Module.End ℂ (TensV d k)) :

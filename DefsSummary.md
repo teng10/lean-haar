@@ -193,7 +193,7 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | `endOf` | A matrix regarded as an endomorphism. | **Keep unchanged in core.** It is exactly `Matrix.toLin'`; replacement is deferred. |
 | `actOn` | Conjugates an operator by the tensor power of a unitary. | **Keep.** This is a meaningful operation. A more descriptive name and linearity in the operator would improve the public API; restoring `unitaryAction` is not required. |
 | `momentMatrix` | Entrywise integral defining the Haar-averaged matrix. | **Keep unchanged for now.** Making it private behind a public integral formula is a deferred core proposal. |
-| `momentOp` | Haar twirling/moment operator. | **Keep as the principal public moment operator.** Linearity bundling and changes to the coordinate implementation are deferred. |
+| `momentOp` | Haar twirling applied to an operator. | **Keep as the principal public moment operator.** Uses an ordinary function with the same entrywise-integral implementation; current consumers do not require bundled linearity. |
 
 ### SupportingDocs/TensorPowerTraces.lean — 4 definitions
 

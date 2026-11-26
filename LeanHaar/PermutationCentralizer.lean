@@ -132,25 +132,11 @@ private theorem pairCount_eq_iff_exists_perm (I J I' J' : Fin k → Fin d) :
         · simp +decide [ List.countP_eq_length_filter, pairCount ];
           congr with m ; simp +decide [ eq_comm ]
       have h_exists_perm : ∀ (l1 l2 : List (Fin d × Fin d)), List.Perm l1 l2 → ∃ σ : Fin l1.length ≃ Fin l2.length, ∀ m : Fin l1.length, l1.get m = l2.get (σ m) := by
-        intros l1 l2 h_perm
-        induction' h_perm with l1 l2 h_perm ih;
-        · exact ⟨ Equiv.refl _, by simp +decide ⟩;
-        · obtain ⟨ σ, hσ ⟩ := ‹_›;
-          refine' ⟨ Equiv.ofBijective ( fun m => Fin.cases ⟨ 0, by simp +decide ⟩ ( fun m => Fin.succ ( σ m ) ) m ) ⟨ _, _ ⟩, _ ⟩ <;> simp +decide [ Fin.forall_fin_succ ];
-          · intro m n hmn; induction m using Fin.inductionOn <;> induction n using Fin.inductionOn <;> simp +decide at hmn ⊢;
-            · exact absurd hmn ( ne_of_lt ( Fin.succ_pos _ ) );
-            · exact hmn;
-          · intro m; induction' m using Fin.inductionOn with m ih; simp +decide [ Fin.exists_fin_succ ] ;
-            exact ⟨ Fin.succ ( σ.symm m ), by simp +decide ⟩;
-          · exact hσ;
-        · refine' ⟨ Equiv.swap ⟨ 0, by simp +decide ⟩ ⟨ 1, by simp +decide ⟩, _ ⟩ ; simp +decide [ Fin.forall_fin_succ ];
-          exact fun i => by cases i ; rfl;
-        · rename_i h₁ h₂ h₃ h₄;
-          obtain ⟨ σ₁, hσ₁ ⟩ := h₃
-          obtain ⟨ σ₂, hσ₂ ⟩ := h₄
-          use σ₁.trans σ₂
-          intro m
-          grind;
+        intro l1 l2 h
+        refine ⟨⟨h.idxBij, h.symm.idxBij, h.idxBij_rightInverse_idxBij_symm,
+          h.idxBij_leftInverse_idxBij_symm⟩, ?_⟩
+        intro m
+        exact (h.getElem_idxBij_eq_getElem m).symm
       obtain ⟨ σ, hσ ⟩ := h_exists_perm ( List.ofFn fun m => ( I' m, J' m ) ) ( List.ofFn fun m => ( I m, J m ) ) ( by simpa using h_multiset );
       simp +zetaDelta at *;
       use Equiv.ofBijective (fun m : Fin k => ⟨σ ⟨m, by simp⟩, by

@@ -51,10 +51,14 @@ and five elementary lemmas form one mathematical API. The former `Defs.lean` and
 - [x] Keep `permOp` beside `permAction` in `TensorPower.lean`, as the underlying
   endomorphism used by core and example formulas. Use `permOp d σ⁻¹` directly
   for adjoints; the redundant `permDual` definition and its alias-specific helpers are removed.
-- [x] Keep `permRep`, `PermModule`, `permAlgHom`, and the range/span helpers private
+- [x] Keep `permRep`, `PermModule`, and the range/span proof private
   to `DCT.lean`, where they support Maschke and density. Derive `permRep` from
   `permAction` using Mathlib's standard conversion and remove `permMonoidHom`.
   No separate representation module is needed.
+- [x] Use `Representation.asAlgebraHom` directly in DCT; remove `permAlgHom`,
+  its forwarding lemma, and the one-use range-membership wrapper.
+- [x] Reuse `List.Perm.idxBij` for the index bijection in `PermutationCentralizer`,
+  preserving `pairCount` and the public centralizer statement.
 - [x] Remove the unused `centralizer_to_endModule`; make the remaining DCT
   conversion private and turn semisimplicity/density proof definitions into
   private theorems with explicit result types. Keep explicit module-instance

@@ -41,38 +41,24 @@ private def permRep : Representation ℂ (Equiv.Perm (Fin k)) (TensV d k) :=
 /-- Abbreviation for the `ℂ[S_k]`-module structure on `V^{⊗k}`. -/
 private abbrev PermModule := (permRep d k).asModule
 
-/-- The algebra homomorphism `ℂ[S_k] →ₐ[ℂ] End(V^{⊗k})`. -/
-private def permAlgHom : MonoidAlgebra ℂ (Equiv.Perm (Fin k)) →ₐ[ℂ] Module.End ℂ (TensV d k) :=
-  (permRep d k).asAlgebraHom
-
-private theorem permAlgHom_of (σ : Equiv.Perm (Fin k)) :
-    permAlgHom d k (MonoidAlgebra.of ℂ _ σ) = (permAction d k σ).toLinearMap :=
-  (permRep d k).asAlgebraHom_of σ
-
 /-! ### Range of the algebra homomorphism equals Span(permImage) -/
 
 /-
 The image of `ℂ[S_k] →ₐ[ℂ] End(V^{⊗k})` as a submodule equals `Span(permImage)`.
 -/
 private theorem permAlgHom_range_eq :
-    (permAlgHom d k).range.toSubmodule = Submodule.span ℂ (permImage d k) := by
+    ((permRep d k).asAlgebraHom).range.toSubmodule = Submodule.span ℂ (permImage d k) := by
   refine' le_antisymm _ _ <;> intro x <;> simp_all +decide [ Submodule.mem_span ];
   · rintro x rfl p hp; exact (by
     induction' x using MonoidAlgebra.induction_on with x y hx hy;
     · convert hp ⟨ x, rfl ⟩ using 1;
-      convert permAlgHom_of d k x using 1;
+      convert (permRep d k).asAlgebraHom_of x using 1;
     · simpa using p.add_mem hy ‹_›;
     · aesop);
   · intro hx;
     contrapose! hx;
-    refine' ⟨ Submodule.map ( permAlgHom d k |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;> simp_all +decide [ Set.subset_def ];
-    rintro _ ⟨ σ, rfl ⟩ ; exact ⟨ MonoidAlgebra.of ℂ _ σ, permAlgHom_of d k σ ⟩ ;
-
-/-- Every element in the range of `permAlgHom` is in `Span(permImage)`. -/
-private theorem mem_span_permImage_of_mem_range {f : Module.End ℂ (TensV d k)}
-    (hf : f ∈ Set.range (permAlgHom d k)) :
-    f ∈ (Submodule.span ℂ (permImage d k) : Submodule ℂ _) := by
-  rw [← permAlgHom_range_eq d k]; exact hf
+    refine' ⟨ Submodule.map ( (permRep d k).asAlgebraHom |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;> simp_all +decide [ Set.subset_def ];
+    rintro _ ⟨ σ, rfl ⟩ ; exact ⟨ MonoidAlgebra.of ℂ _ σ, (permRep d k).asAlgebraHom_of σ ⟩ ;
 
 /-! ### Local hypotheses for Maschke and density -/
 
@@ -165,8 +151,9 @@ theorem double_centralizer_permImage {d k : ℕ} :
   intro T hT
   obtain ⟨r, hr⟩ := permModule_toModuleEnd_surjective d k
     (doubleCentralizerToEndEndModule d k T hT)
-  suffices h : T = permAlgHom d k r by
-    rw [h]; exact mem_span_permImage_of_mem_range d k ⟨r, rfl⟩
+  suffices h : T = (permRep d k).asAlgebraHom r by
+    rw [h, ← permAlgHom_range_eq d k]
+    exact ⟨r, rfl⟩
   refine LinearMap.ext fun m => ?_
   have := congr_fun (congr_arg DFunLike.coe hr) m
   -- Evaluate the equality of module endomorphisms on the underlying tensor space.

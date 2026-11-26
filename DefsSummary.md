@@ -21,8 +21,8 @@ and [README.md](README.md) for import migrations. The monomial coefficient lemma
 formerly in `PolyIndep` now lives beside its proof consumer in `PermutationCentralizer`;
 its public global name and statement are unchanged.
 
-- Keep the public `permAction`, `permOp`, and `diagAction` API. `permRep`,
-  `PermModule`, and `permAlgHom` are private DCT implementation details. The
+- Keep the public `permAction`, `permOp`, and `diagAction` API. `permRep` and
+  `PermModule` are private DCT implementation details. The
   separate public representation module remains deferred in its Git stash.
 - Reuse the shared matrix and Haar constructions, Mathlib's `Matrix.gram`, and
   the single `endVec` equivalence. Further core redesigns remain deferred.
@@ -117,7 +117,7 @@ Source: [TensorPower.lean](LeanHaar/TensorPower.lean).
 commented out. Restore a wrapper only if a concrete consumer needs its additional
 structure; the current application extraction introduces none.
 
-### DCT.lean — 4 private definitions
+### DCT.lean — 3 private definitions
 
 Source: [DCT.lean](LeanHaar/DCT.lean).
 
@@ -125,13 +125,15 @@ Source: [DCT.lean](LeanHaar/DCT.lean).
 | --- | --- | --- |
 | `permRep` | Permutation representation derived from `permAction` through Mathlib's standard conversion. | **Keep private.** Required by the Maschke/density proof. |
 | `PermModule` | Group-algebra module associated with `permRep`. | **Keep private.** Uses `Representation.asModule`. |
-| `permAlgHom` | Induced group-algebra action. | **Keep private**, with its range/span helpers. |
 | `doubleCentralizerToEndEndModule` | Converts a double-centralizer element into an endomorphism over the endomorphism ring. | **Keep private.** Serves the DCT proof. |
 
 `permModule_isSemisimple` and `permModule_toModuleEnd_surjective` are private
 theorems, not definitions. `permMonoidHom` and `centralizer_to_endModule` were
 removed. Both DCT-specific instances are local; the reusable finite-dimensionality
 instance lives beside the tensor basis.
+The `permAlgHom` shorthand and its forwarding/membership helpers are removed;
+the proof uses `(permRep d k).asAlgebraHom` directly. `permRep` forgets the
+explicit inverse data supplied by `permAction` to use Mathlib’s representation/module API.
 
 ### TensorPower/Matrix.lean — 2 definitions
 

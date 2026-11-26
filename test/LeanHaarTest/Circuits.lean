@@ -157,8 +157,8 @@ theorem oneCopyMatching :
   norm_num
 
 -- A uniform permutation of each qubit agrees with the core permutation of the copies.
-theorem regPermUniform (σ : Equiv.Perm (Fin 4)) :
-    MagicMonotone.regPerm (fun _ => σ) = permOp 16 σ :=
+theorem sitePermUniform (σ : Equiv.Perm (Fin 4)) :
+    sitePerm (n := 4) 2 (fun _ => σ) = permOp 16 σ :=
   sitePerm_const (q := 2) (n := 4) σ
 
 -- Each sample acts on its stated ordered pair, in the register's actual bit coordinates.

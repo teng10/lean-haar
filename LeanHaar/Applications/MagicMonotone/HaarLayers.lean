@@ -41,15 +41,13 @@ private theorem sum_fin_two_arrow {α M : Type*} [Fintype α] [AddCommMonoid M]
 /-! ### The application's layer sums are the circuit moments of the two matchings -/
 
 private theorem inv_gram (σ π : Equiv.Perm (Fin 4)) :
-    (weingartenGram (2 ^ 2) 4)⁻¹ σ π = wg (σ⁻¹ * π) := by
-  have h := SchurWeyl.K4.inv_weingartenGram_four 4 (by norm_num) σ π
-  simpa [wg] using h
+    (weingartenGram (2 ^ 2) 4)⁻¹ σ π = SchurWeyl.K4.wgVal 4 (σ⁻¹ * π) := by
+  exact SchurWeyl.K4.inv_weingartenGram_four 4 (by norm_num) σ π
 
 private theorem oddKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
     endVec (sitePerm 2 (fun i => σ (oddGate 2 i))) = layerAKet (σ 0) (σ 1) := by
   unfold layerAKet
-  rw [layerA_regPerm]
-  change endVec (regPerm fun i => σ (oddGate 2 i)) = _
+  rw [layerA_sitePerm]
   congr 2
   funext i
   fin_cases i <;> rfl
@@ -57,8 +55,7 @@ private theorem oddKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
 private theorem evenKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
     endVec (sitePerm 2 (fun i => σ (evenGate 2 i))) = layerBKet (σ 0) (σ 1) := by
   unfold layerBKet
-  rw [layerB_regPerm]
-  change endVec (regPerm fun i => σ (evenGate 2 i)) = _
+  rw [layerB_sitePerm]
   congr 2
   funext i
   fin_cases i <;> rfl

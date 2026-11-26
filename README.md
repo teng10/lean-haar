@@ -88,7 +88,8 @@ The MagicMonotone coordinate aliases `bitsEquiv` and `regIndexEquiv` are now
 `QubitIdx` type as `Fin 4 → Fin 4 → Fin 2`. The raw `regPermMat` construction and its
 lemmas are private to `Circuits.SitePermutation`. Use `endVec_sitePerm_apply` for entries,
 `sitePerm_one`/`sitePerm_mul` for composition, and `inner_endVec_sitePerm` for overlaps.
-The application's `regPerm_one`, `regPerm_mul` and `hsOverlap_regPerm` remain available.
+The application uses `sitePerm 2` and its shared identity/multiplication laws directly;
+`hsOverlap_sitePerm` records the four-qubit overlap formula.
 
 ## Project notes
 

@@ -18,13 +18,12 @@ multiply, how the conjugation action `SchurWeyl.actOn` acts on them, and the two
 * the swap identity `Tr(𝔽 (A ⊗ B)) = Tr(A B)`, hence `Tr(𝔽 g^{⊗2}) = Tr(g ∘ g)`.
 
 They are proved here once, for matrices, and transferred to endomorphisms through the matrix
-`matrixOf g` of `g` in the computational basis. The swap operator comes from
+`LinearMap.toMatrix' g` of `g` in the computational basis. The swap operator comes from
 `Shared.Swap`; this file imports no particular Haar moment formula.
 
 ## Main definitions
 
 * `SchurWeyl.tensorOp`, `SchurWeyl.tensorPow`: tensor products and tensor powers of matrices.
-* `SchurWeyl.matrixOf`: the matrix of `g : End(ℂ^d)` in the computational basis.
 * `SchurWeyl.conjBy`: the unitary conjugate `U M U†` of a matrix.
 
 ## Main results
@@ -35,7 +34,7 @@ They are proved here once, for matrices, and transferred to endomorphisms throug
   tensor powers `g^{⊗k}` of an endomorphism.
 * `SchurWeyl.actOn_tensorOp`: conjugating a tensor product conjugates each factor.
 * `SchurWeyl.trace_comp_eq_sum`: the trace of a composition on `ℂ^d`, in matrix entries.
-* `SchurWeyl.trace_comp_mul_matrixOf`: the Born-weighted operator `Tr(ρ S) · S` is, entrywise,
+* `SchurWeyl.trace_comp_mul_toMatrix'`: the Born-weighted operator `Tr(ρ S) · S` is, entrywise,
   the contraction of `S^{⊗2}` against `ρ` in the first tensor factor.
 -/
 
@@ -141,97 +140,80 @@ theorem trace_tensorOp_two (f : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
 
 /-! ### Tensor powers of an endomorphism of `ℂ^d` -/
 
-/-- The matrix of `g : End(ℂ^d)` in the computational basis. -/
-def matrixOf (g : Module.End ℂ (Fin d → ℂ)) : Matrix (Fin d) (Fin d) ℂ :=
-  LinearMap.toMatrix (Pi.basisFun ℂ (Fin d)) (Pi.basisFun ℂ (Fin d)) g
-
-/-- An endomorphism of `ℂ^d` is the endomorphism attached to its matrix. -/
-@[simp] theorem toLin'_matrixOf (g : Module.End ℂ (Fin d → ℂ)) : Matrix.toLin' (matrixOf g) = g := by
-  simp [matrixOf, Matrix.toLin'_toMatrix']
-
-/-- The matrix of the endomorphism attached to a matrix is the original matrix. -/
-@[simp] theorem matrixOf_toLin' (M : Matrix (Fin d) (Fin d) ℂ) : matrixOf (Matrix.toLin' M) = M := by
-  simp [matrixOf, LinearMap.toMatrix_eq_toMatrix']
-
-/-- The matrix of a composition is the product of the matrices. -/
-theorem matrixOf_comp (g h : Module.End ℂ (Fin d → ℂ)) :
-    matrixOf (g ∘ₗ h) = matrixOf g * matrixOf h :=
-  LinearMap.toMatrix_comp _ _ _ g h
-
 /-- The tensor power `g^{⊗k}` of an endomorphism is the tensor power of its matrix. -/
-theorem diagAction_eq_tensorPow_matrixOf (g : Module.End ℂ (Fin d → ℂ)) :
-    diagAction d k g = tensorPow d k (matrixOf g) := by
-  rw [← diagAction_eq_tensorPow, toLin'_matrixOf]
+theorem diagAction_eq_tensorPow_toMatrix' (g : Module.End ℂ (Fin d → ℂ)) :
+    diagAction d k g = tensorPow d k (LinearMap.toMatrix' g) := by
+  rw [← diagAction_eq_tensorPow, Matrix.toLin'_toMatrix']
 
 /-- The trace is the sum of the diagonal matrix entries. -/
 theorem trace_eq_sum_diag (g : Module.End ℂ (Fin d → ℂ)) :
-    LinearMap.trace ℂ (Fin d → ℂ) g = ∑ i, matrixOf g i i :=
+    LinearMap.trace ℂ (Fin d → ℂ) g = ∑ i, LinearMap.toMatrix' g i i :=
   LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin d)) g
 
 /-- The trace of an endomorphism is the trace of its matrix. -/
-theorem trace_matrixOf (g : Module.End ℂ (Fin d → ℂ)) :
-    (matrixOf g).trace = LinearMap.trace ℂ (Fin d → ℂ) g :=
+theorem trace_toMatrix' (g : Module.End ℂ (Fin d → ℂ)) :
+    (LinearMap.toMatrix' g).trace = LinearMap.trace ℂ (Fin d → ℂ) g :=
   (trace_eq_sum_diag g).symm
 
 /-- The trace of a tensor power is the power of the trace: `Tr(g^{⊗k}) = Tr(g)^k`. -/
 theorem trace_diagAction (g : Module.End ℂ (Fin d → ℂ)) :
     LinearMap.trace ℂ (TensV d k) (diagAction d k g)
       = LinearMap.trace ℂ (Fin d → ℂ) g ^ k := by
-  rw [diagAction_eq_tensorPow_matrixOf, tensorPow, trace_tensorOp, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin, trace_matrixOf]
+  rw [diagAction_eq_tensorPow_toMatrix', tensorPow, trace_tensorOp, Finset.prod_const,
+    Finset.card_univ, Fintype.card_fin, trace_toMatrix']
 
 /-- Contracting a twofold tensor power with the swap operator squares the operator:
 `Tr(𝔽 g^{⊗2}) = Tr(g ∘ g)`. -/
 theorem trace_swap_comp_diagAction (g : Module.End ℂ (Fin d → ℂ)) :
     LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ diagAction d 2 g)
       = LinearMap.trace ℂ (Fin d → ℂ) (g ∘ₗ g) := by
-  rw [diagAction_eq_tensorPow_matrixOf, tensorPow, trace_swap_comp_tensorOp,
-    ← matrixOf_comp, trace_matrixOf]
+  rw [diagAction_eq_tensorPow_toMatrix', tensorPow, trace_swap_comp_tensorOp,
+    ← LinearMap.toMatrix'_comp, trace_toMatrix']
 
 /-! ### Traces of compositions, in matrix entries -/
 
 /-- The trace of a product on `ℂ^d`, in matrix entries: `Tr(ρ S) = ∑_{a,c} ρ_{ac} S_{ca}`. -/
 theorem trace_comp_eq_sum (ρ S : Module.End ℂ (Fin d → ℂ)) :
     LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ S)
-      = ∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 * matrixOf S p.2 p.1 := by
-  rw [trace_eq_sum_diag, matrixOf_comp]
+      = ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 * LinearMap.toMatrix' S p.2 p.1 := by
+  rw [trace_eq_sum_diag, LinearMap.toMatrix'_comp]
   simp [Matrix.mul_apply, Fintype.sum_prod_type]
 
 /-- The Born-weighted snapshot `Tr(ρ S) · S` is the contraction of `S^{⊗2}` against `ρ` in the
 first tensor factor; this is the pointwise form of the partial-trace step of Observation 58. -/
-theorem trace_comp_mul_matrixOf (ρ S : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
-    LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ S) * matrixOf S i j =
-      ∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 *
+theorem trace_comp_mul_toMatrix' (ρ S : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
+    LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ S) * LinearMap.toMatrix' S i j =
+      ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
         toEndMatrix d 2 (diagAction d 2 S) ![p.2, i] ![p.1, j] := by
   rw [trace_comp_eq_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [toEndMatrix_diagAction]
-  simp [Fin.prod_univ_two, matrixOf, mul_assoc]
+  simp [Fin.prod_univ_two, mul_assoc]
 
 /-- Entrywise form of `Tr₁((ρ ⊗ I) · (a I + b 𝔽)) = a Tr(ρ) I + b ρ`.
 The identity and swap coefficients are independent; no Haar moment formula is used. -/
 theorem contract_smul_id_add_smul_swap (a b : ℂ)
     (ρ : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
-    ∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 *
+    ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
         toEndMatrix d 2 (a • (LinearMap.id : Module.End ℂ (TensV d 2)) + b • 𝔽 d)
           ![p.2, i] ![p.1, j] =
       a * LinearMap.trace ℂ (Fin d → ℂ) ρ * (if i = j then 1 else 0) +
-        b * matrixOf ρ i j := by
-  have h_id : ∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 *
+        b * LinearMap.toMatrix' ρ i j := by
+  have h_id : ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
       toEndMatrix d 2 (LinearMap.id : Module.End ℂ (TensV d 2)) ![p.2, i] ![p.1, j] =
       LinearMap.trace ℂ (Fin d → ℂ) ρ * (if i = j then 1 else 0) := by
     rw [trace_eq_sum_diag]
     by_cases h : i = j <;> simp [toEndMatrix, Matrix.one_apply, Fintype.sum_prod_type,
       funext_iff, Fin.forall_fin_two, h, eq_comm]
-  have h_swap : ∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 *
-      toEndMatrix d 2 (𝔽 d) ![p.2, i] ![p.1, j] = matrixOf ρ i j := by
+  have h_swap : ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
+      toEndMatrix d 2 (𝔽 d) ![p.2, i] ![p.1, j] = LinearMap.toMatrix' ρ i j := by
     simp [toEndMatrix_swap, Fintype.sum_prod_type, funext_iff, Fin.forall_fin_two,
       and_comm, ite_and]
   simp only [_root_.map_smul, _root_.map_add, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
   calc _ = a *
-        (∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 *
+        (∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
           toEndMatrix d 2 (LinearMap.id : Module.End ℂ (TensV d 2)) ![p.2, i] ![p.1, j]) +
-        b * ∑ p : Fin d × Fin d, matrixOf ρ p.1 p.2 *
+        b * ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
           toEndMatrix d 2 (𝔽 d) ![p.2, i] ![p.1, j] := by
           rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun p _ => by ring

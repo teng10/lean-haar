@@ -69,7 +69,7 @@ linearly to arbitrary operators and takes the Haar average entrywise. -/
 def haarMeasurementChannel (d : ℕ) (ρ : Module.End ℂ (Fin d → ℂ)) : Module.End ℂ (Fin d → ℂ) :=
   Matrix.toLin' (Matrix.of fun i j => ∑ b : Fin d,
     ∫ U, LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ unitarySnapshot U b) *
-      matrixOf (unitarySnapshot U b) i j ∂(haarProb d))
+      LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d))
 
 /-- The reconstructed snapshot `(d + 1) U†|b⟩⟨b|U - I` for a global Haar basis measurement.
 The setting and observed outcome determine the estimate; the unknown state does not. -/
@@ -91,10 +91,10 @@ def haarShadow {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) :
   rw [basisProjector, ← Matrix.toLin'_mul, Matrix.single_mul_single_same, one_mul]
 
 /-- The endomorphism snapshot and Physlib's rotated-basis effect have the same matrix. -/
-@[simp] theorem matrixOf_unitarySnapshot {d : ℕ}
+@[simp] theorem toMatrix'_unitarySnapshot {d : ℕ}
     (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) :
-    matrixOf (unitarySnapshot U b) = ((POVM.unitaryBasis U).mats b).mat := by
-  simp [POVM.unitaryBasis_mats_mat, unitarySnapshot, matrixOf, basisProjector,
+    LinearMap.toMatrix' (unitarySnapshot U b) = ((POVM.unitaryBasis U).mats b).mat := by
+  simp [POVM.unitaryBasis_mats_mat, unitarySnapshot, basisProjector,
     LinearMap.toMatrix'_comp, Matrix.mul_assoc]
 
 /-- Physlib's probability for the rotated-basis measurement is the snapshot's Born trace.
@@ -103,8 +103,8 @@ theorem measure_unitaryBasis {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     (ρ : MState (Fin d)) (b : Fin d) :
     (((POVM.unitaryBasis U).measure ρ b : ℝ) : ℂ) =
       LinearMap.trace ℂ (Fin d → ℂ) (Matrix.toLin' ρ.m ∘ₗ unitarySnapshot U b) := by
-  rw [POVM.measure_eq_trace, ← trace_matrixOf, matrixOf_comp, matrixOf_unitarySnapshot,
-    matrixOf_toLin']
+  rw [POVM.measure_eq_trace, ← trace_toMatrix', LinearMap.toMatrix'_comp, toMatrix'_unitarySnapshot,
+    LinearMap.toMatrix'_toLin']
 
 /-- On a physical state, the Haar channel averages the recorded snapshots with Physlib's
 Born probabilities for each fixed `U` and LeanHaar's Haar probability measure for `U`. -/
@@ -112,7 +112,7 @@ theorem haarMeasurementChannel_eq_integral_measure {d : ℕ} (ρ : MState (Fin d
     haarMeasurementChannel d (Matrix.toLin' ρ.m) =
       Matrix.toLin' (Matrix.of fun i j => ∑ b : Fin d,
         ∫ U, (((POVM.unitaryBasis U).measure ρ b : ℝ) : ℂ) *
-          matrixOf (unitarySnapshot U b) i j ∂(haarProb d)) := by
+          LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d)) := by
   simp_rw [measure_unitaryBasis]
   rfl
 

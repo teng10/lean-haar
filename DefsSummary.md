@@ -49,7 +49,7 @@ removed. DCT semisimplicity and density proofs are now private theorems.
 | --- | --- |
 | [SupportingDocs/TensorPowerBasics](LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation identities, `trace_id_tensV`, and matrix compatibility. Vectorization entries and Hilbert–Schmidt inner products now live beside `endVec` in Weingarten. No new definitions. |
 | [SupportingDocs/Swap](LeanHaar/SupportingDocs/Swap.lean) | The existing `𝔽` definition, swap identities, matrix entries, and traces, extracted from the second-moment example and tensor traces. |
-| [SupportingDocs/TensorPowerTraces](LeanHaar/SupportingDocs/TensorPowerTraces.lean) | The existing `tensorOp`, `tensorPow`, `conjBy`, and `matrixOf` definitions and their trace/conjugation API. It no longer imports `Moments/k1Moment` or `Moments/k2Moment`. |
+| [SupportingDocs/TensorPowerTraces](LeanHaar/SupportingDocs/TensorPowerTraces.lean) | The existing `tensorOp`, `tensorPow`, and `conjBy` definitions and their trace/conjugation API. It no longer imports `Moments/k1Moment` or `Moments/k2Moment`. |
 | [MagicMonotone/RankOneCalculus](LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) | Generic rank-one sum composition and kernel theorems used by Equation24, under the unchanged `InnerProductSpace` namespace. Summation bookkeeping is private; no new definitions. |
 | [SupportingDocs/HaarInvariance](LeanHaar/SupportingDocs/HaarInvariance.lean) | The existing four auxiliary Haar instances, compact-group invariance facts, and integration support. Each instance has one declaration. No new measure is defined. |
 | [Moments/TraceMoments](LeanHaar/Moments/TraceMoments.lean) | First and second Haar moments of arbitrary matrices, including `cId`, `cSwap` and the identity/swap and contracted formulas. Uses the existing k1/k2 results; public names remain under `SchurWeyl`. |
@@ -198,7 +198,7 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | `momentMatrix` | Entrywise integral defining the Haar-averaged matrix. | **Keep unchanged for now.** Making it private behind a public integral formula is a deferred core proposal. |
 | `momentOp` | Haar twirling applied to an operator. | **Keep as the principal public moment operator.** Uses an ordinary function with the same entrywise-integral implementation; current consumers do not require bundled linearity. |
 
-### SupportingDocs/TensorPowerTraces.lean — 4 definitions
+### SupportingDocs/TensorPowerTraces.lean — 3 definitions
 
 Source: [TensorPowerTraces.lean](LeanHaar/SupportingDocs/TensorPowerTraces.lean).
 
@@ -207,7 +207,10 @@ Source: [TensorPowerTraces.lean](LeanHaar/SupportingDocs/TensorPowerTraces.lean)
 | `tensorOp` | Tensor product of a family of matrix operators. | **Keep in shared application support.** Varying tensor factors are useful; the definition and its implementation remain unchanged. |
 | `tensorPow` | Constant-family specialization of `tensorOp`. | **Keep as the existing matrix-facing specialization.** `diagAction_eq_tensorPow` already supplies the bridge; no core change or new wrapper is needed. Further simplification is optional. |
 | `conjBy` | Matrix conjugation `U M U†`. | **Keep the shared conjugation interface for now.** An existing bundled conjugation API is a possible later application-level simplification, not part of this extraction. |
-| `matrixOf` | Matrix of an endomorphism of a function space. | **Candidate for a later shared-layer simplification** using `LinearMap.toMatrix'`. Its definition remains unchanged in this pass. |
+
+`matrixOf` and its duplicate round-trip/composition lemmas are removed. Use
+Mathlib's `LinearMap.toMatrix'` and its existing conversion laws directly; the
+substantive tensor and trace identities remain.
 
 ### SupportingDocs/Swap.lean — 1 definition
 
@@ -400,8 +403,8 @@ its Born probabilities with the snapshot trace coefficients, and
 `haarMeasurementChannel_eq_integral_measure` connects these probabilities to the
 Haar average on physical `MState` inputs. The channel retains its linear extension
 to arbitrary operators; there is no new local probability or weight definition.
-`POVM.unitaryBasis_mats_mat` exposes the effect matrix; `matrixOf_unitarySnapshot`
-connects the raw snapshot to it. `SchurWeyl.matrixOf_endOf` cancels the
+`POVM.unitaryBasis_mats_mat` exposes the effect matrix; `toMatrix'_unitarySnapshot`
+connects the raw snapshot to it. `LinearMap.toMatrix'_toLin'` cancels the
 matrix–endomorphism–matrix round trip. These replace duplicate unfolding in the
 Born-rule and Haar proofs. The Pauli-only `POVM.unitaryBasis_mats_apply` is removed.
 
@@ -464,7 +467,7 @@ Source: [SingleGateMoment.lean](LeanHaar/Applications/MagicMonotone/SingleGateMo
 | --- | --- | --- |
 | `vecMomentOp` | Fourth-moment formula as a sum of continuous rank-one operators. | **Keep the bundling.** Its genuine Haar-moment interpretation relies on `d ≥ 4`; the totalized rational formula does not supply the desired moment in smaller dimensions. |
 
-### BrickworkLayers.lean — 18 definitions/abbreviations
+### BrickworkLayers.lean — 16 definitions/abbreviations
 
 Source: [BrickworkLayers.lean](LeanHaar/Applications/MagicMonotone/BrickworkLayers.lean).
 
@@ -475,7 +478,6 @@ Source: [BrickworkLayers.lean](LeanHaar/Applications/MagicMonotone/BrickworkLaye
 | `RegOp` | Endomorphisms of the replicated register. | **Keep.** Direct use of the standard endomorphism type. |
 | `Vecs` | Euclidean space of vectorized operator entries. | **Keep**, though a more descriptive public name would help. |
 | `PermPair` | Pair of copy permutations. | **Keep.** Useful canonical index type. |
-| `regPerm` | Four-qubit site-permutation operator. | **Keep as paper vocabulary.** A thin specialization of `Circuits.sitePerm 2`; its multiplication and Gram factorization are shared. |
 | `gateOn` | Copy permutation supported on chosen qubits. | **Keep**, clarifying that it is a replica permutation operator, not a physical unitary gate parameter. |
 | `V12` | Specialization to qubits 1–2. | **Keep as application vocabulary.** Paper notation can be scoped over a descriptive name. |
 | `V34` | Specialization to qubits 3–4. | **Same assessment.** |
@@ -484,10 +486,12 @@ Source: [BrickworkLayers.lean](LeanHaar/Applications/MagicMonotone/BrickworkLaye
 | `hsOverlap` | Inner product of vectorized endomorphisms. | **Keep as application vocabulary.** Its general trace identity now comes from `SupportingDocs/TensorPowerBasics`; the wrapper itself need not move into the core. |
 | `layerAKet` | Vectorized permutation operator for layer A. | **Keep the curried family.** It appears directly in the paper-facing statements; typed lambdas adapt it to pair-indexed calculus. |
 | `layerBKet` | Corresponding family for layer B. | **Same assessment.** |
-| `wg` | Fourth-order Weingarten value at gate dimension four. | **Reasonable local specialization.** A transparent abbreviation or local notation may suffice. |
 | `layerA` | Explicit rank-one sum for layer A. | **Keep.** A continuous linear map on the vectorized operator space. `MagicMonotone.integral_vecActOn_layerA` proves its independent-gate Haar interpretation. |
 | `layerB` | Corresponding layer B operator. | **Same assessment.** |
 | `wgPair` | Product of two gate weights. | **Keep.** An explicit matrix on `PermPair` may simplify contractions. |
+
+The aliases `regPerm` and `wg` and their forwarding lemmas are removed. Use
+`sitePerm 2` and `K4.wgVal 4` directly; the named gate positions and layer formulas remain.
 
 The redundant public adapters `ketA` and `ketB` were removed on 2026-11-03.
 Use `(fun s : PermPair => layerAKet s.1 s.2)` and similarly for layer B.
@@ -589,7 +593,7 @@ and the corresponding modules linked above.
 
 These are review candidates, not changes already implemented:
 
-1. **Shared conveniences:** assess whether `matrixOf`, `conjBy`, or `tensorPow`
+1. **Shared conveniences:** assess whether `conjBy` or `tensorPow`
    would become clearer by using existing constructions more directly. Preserve
    useful application names and conversion equations; do not change core `endOf`,
    `diagAction`, or the vectorization implementation for this work.

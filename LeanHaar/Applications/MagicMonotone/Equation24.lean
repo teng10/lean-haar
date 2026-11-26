@@ -87,7 +87,7 @@ def twoLayerMoment : Vecs →L[ℂ] Vecs := layerA ∘L layerB
 It carries a Weingarten factor on both sides, one for each layer. -/
 def twoLayerKernel (σ₁ σ₂ τ₁ τ₂ : Equiv.Perm Copies) : ℂ :=
   ∑ π₁, ∑ π₂, ∑ γ₁, ∑ γ₂,
-    (wg (σ₁⁻¹ * π₁) * wg (σ₂⁻¹ * π₂)) * (wg (γ₁⁻¹ * τ₁) * wg (γ₂⁻¹ * τ₂)) *
+    (wgVal 4 (σ₁⁻¹ * π₁) * wgVal 4 (σ₂⁻¹ * π₂)) * (wgVal 4 (γ₁⁻¹ * τ₁) * wgVal 4 (γ₂⁻¹ * τ₂)) *
       hsOverlap (V12 π₁ * V34 π₂) (V23 γ₁ * V41 γ₂)
 
 set_option maxRecDepth 1024 in
@@ -98,7 +98,7 @@ mixing factor. -/
 theorem twoLayerMoment_eq_contraction :
     twoLayerMoment =
       ∑ σ₁, ∑ σ₂, ∑ π₁, ∑ π₂, ∑ γ₁, ∑ γ₂, ∑ τ₁, ∑ τ₂,
-        ((wg (σ₁⁻¹ * π₁) * wg (σ₂⁻¹ * π₂)) * (wg (γ₁⁻¹ * τ₁) * wg (γ₂⁻¹ * τ₂)) *
+        ((wgVal 4 (σ₁⁻¹ * π₁) * wgVal 4 (σ₂⁻¹ * π₂)) * (wgVal 4 (γ₁⁻¹ * τ₁) * wgVal 4 (γ₂⁻¹ * τ₂)) *
             hsOverlap (V12 π₁ * V34 π₂) (V23 γ₁ * V41 γ₂)) •
           rankOne ℂ (layerAKet σ₁ σ₂) (layerBKet τ₁ τ₂) := by
   rw [twoLayerMoment, layerA_eq_pairSum, layerB_eq_pairSum,
@@ -132,7 +132,7 @@ Weingarten values `SchurWeyl.K4.wgVal` and powers of two:
 theorem twoLayerKernel_eq_two_pow_sum (σ₁ σ₂ τ₁ τ₂ : Equiv.Perm Copies) :
     twoLayerKernel σ₁ σ₂ τ₁ τ₂ =
       ∑ π₁, ∑ π₂, ∑ γ₁, ∑ γ₂,
-        (wg (σ₁⁻¹ * π₁) * wg (σ₂⁻¹ * π₂)) * (wg (γ₁⁻¹ * τ₁) * wg (γ₂⁻¹ * τ₂)) *
+        (wgVal 4 (σ₁⁻¹ * π₁) * wgVal 4 (σ₂⁻¹ * π₂)) * (wgVal 4 (γ₁⁻¹ * τ₁) * wgVal 4 (γ₂⁻¹ * τ₂)) *
           2 ^ (numCyc (π₁⁻¹ * γ₁) + numCyc (π₁⁻¹ * γ₂) +
             numCyc (π₂⁻¹ * γ₁) + numCyc (π₂⁻¹ * γ₂)) := by
   simp only [twoLayerKernel, hsOverlap_layer_eq_two_pow]

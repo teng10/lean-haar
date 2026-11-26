@@ -35,7 +35,7 @@ operator space. Concretely:
 
 ## Main definitions
 
-* `MagicMonotone.regPerm g`: the permutation operator `⨂_j V₂(g j)^{(j)}` of Eq. (13) that
+* `SchurWeyl.Circuits.sitePerm 2 g`: the permutation operator `⨂_j V₂(g j)^{(j)}` of Eq. (13) that
   permutes the `k = 4` copies of qubit `j` by `g j`; each tensor factor is the matrix of the
   repository's permutation operator `SchurWeyl.permOp 2 (g j)` on `(ℂ²)^{⊗4}`.
 * `MagicMonotone.gateOn S σ`: the copy-permutation operator supported on the qubits in `S`.
@@ -53,17 +53,15 @@ operator space. Concretely:
 
 ## Main results
 
-* `MagicMonotone.regPerm_one`, `MagicMonotone.regPerm_mul`: the operators of Eq. (13) form a
-  representation of the group of qubitwise permutations.
-* `MagicMonotone.hsOverlap_regPerm`: the overlap of two such operators factorizes over the
+* `MagicMonotone.hsOverlap_sitePerm`: the overlap of two such operators factorizes over the
   qubits into entries of the repository's Weingarten Gram matrix `weingartenGram 2 4`.
 * `MagicMonotone.hsOverlap_layer_eq_gram`, `MagicMonotone.hsOverlap_layer_eq_two_pow`:
   **Eq. (23)**, the interlayer overlap of the two brickwork layers, first as a product of
   four Gram entries and then, through the repository's closed form for those entries, as
   `2^{#(π₁⁻¹γ₁) + #(π₁⁻¹γ₂) + #(π₂⁻¹γ₁) + #(π₂⁻¹γ₂)}`.
-* `MagicMonotone.hsOverlap_layerA_layerA`, `MagicMonotone.wg_inverts_gram`: two labellings of
-  the *same* layer overlap in the `d = 4` Gram entries of the repository's fourth-moment
-  system, which the weights `MagicMonotone.wg` invert.
+* `MagicMonotone.hsOverlap_layerA_layerA`: two labellings of the *same* layer overlap
+  in the `d = 4` Gram entries of the repository's fourth-moment system. The layer weights
+  `SchurWeyl.K4.wgVal 4` invert this Gram matrix by `SchurWeyl.K4.wgVal_inverts_gram`.
 * `MagicMonotone.layerA_eq_pairSum`, `MagicMonotone.layerB_eq_pairSum`: the layer moment
   operators written as double sums over *pairs* of permutations, the form in which the
   ket-bra calculus of `Applications/MagicMonotone/RankOneCalculus.lean` applies.
@@ -98,25 +96,11 @@ abbrev PermPair : Type := Equiv.Perm Copies × Equiv.Perm Copies
 
 /-! ### Permutation operators, qubit by qubit (Eq. (13)) -/
 
-/-- **The qubitwise permutation operator of Eq. (13)**, `⨂_{j} V₂(g j)^{(j)}`:
-the shared site-permutation operator specialized to four qubits and four copies. -/
-def regPerm (g : Qubits → Equiv.Perm Copies) : RegOp :=
-  sitePerm 2 g
-
-/-- Every qubit carrying the identity permutation gives the identity operator. -/
-lemma regPerm_one : regPerm (fun _ => 1) = 1 :=
-  sitePerm_one
-
-/-- Applying `h` and then `g`, qubit by qubit, multiplies the local permutations. -/
-lemma regPerm_mul (g h : Qubits → Equiv.Perm Copies) :
-    regPerm g * regPerm h = regPerm (fun j => g j * h j) :=
-  sitePerm_mul g h
-
 /-- The copy-permutation operator supported on `S`: it permutes the copies of each qubit
 in `S` by `σ` and leaves the others untouched. The operators
 `V₄^{(12)}(σ) = V₂(σ)^{(1)} ⊗ V₂(σ)^{(2)}` of Eq. (15) are of this form. -/
 def gateOn (S : Finset Qubits) (σ : Equiv.Perm Copies) : RegOp :=
-  regPerm fun j => if j ∈ S then σ else 1
+  sitePerm 2 fun j => if j ∈ S then σ else 1
 
 /-- The copy permutation `V₄^{(12)}(σ)` supported on qubits `0, 1` of layer `A`. -/
 def V12 (σ : Equiv.Perm Copies) : RegOp := gateOn {0, 1} σ
@@ -133,7 +117,7 @@ def V41 (σ : Equiv.Perm Copies) : RegOp := gateOn {3, 0} σ
 /-- A gate with the identity permutation is the identity operator. -/
 lemma gateOn_one (S : Finset Qubits) : gateOn S 1 = 1 := by
   rw [gateOn, show (fun j => if j ∈ S then (1 : Equiv.Perm Copies) else 1) = fun _ => 1 from
-    funext fun j => by simp, regPerm_one]
+    funext fun j => by simp, sitePerm_one]
 
 /-! ### Hilbert–Schmidt overlaps and the Weingarten Gram matrix -/
 
@@ -150,26 +134,26 @@ lemma hsOverlap_eq_trace (X Y : RegOp) :
 factor being an entry of the repository's Weingarten Gram matrix
 `weingartenGram 2 4 σ π = Tr(V₂(σ)† V₂(π))`. This is the "local qubit dimension enters
 Eq. (11)" step of `magic_monotones.pdf`. -/
-theorem hsOverlap_regPerm (a b : Qubits → Equiv.Perm Copies) :
-    hsOverlap (regPerm a) (regPerm b) = ∏ j : Qubits, weingartenGram 2 4 (a j) (b j) := by
-  rw [hsOverlap, regPerm, regPerm, inner_endVec_sitePerm]
+theorem hsOverlap_sitePerm (a b : Qubits → Equiv.Perm Copies) :
+    hsOverlap (sitePerm 2 a) (sitePerm 2 b) = ∏ j : Qubits, weingartenGram 2 4 (a j) (b j) := by
+  rw [hsOverlap, inner_endVec_sitePerm]
 
 /-! ### Equation (23): the interlayer overlap -/
 
 /-- The qubitwise permutation data of the first layer: qubits `0, 1` carry `π₁`, qubits
 `2, 3` carry `π₂`. -/
-lemma layerA_regPerm (π₁ π₂ : Equiv.Perm Copies) :
-    V12 π₁ * V34 π₂ = regPerm ![π₁, π₁, π₂, π₂] := by
-  rw [V12, V34, gateOn, gateOn, regPerm_mul]
+lemma layerA_sitePerm (π₁ π₂ : Equiv.Perm Copies) :
+    V12 π₁ * V34 π₂ = sitePerm 2 ![π₁, π₁, π₂, π₂] := by
+  rw [V12, V34, gateOn, gateOn, sitePerm_mul]
   congr 1
   funext j
   fin_cases j <;> simp
 
 /-- The qubitwise permutation data of the second layer: qubits `1, 2` carry `γ₁`, qubits
 `3, 0` carry `γ₂`. -/
-lemma layerB_regPerm (γ₁ γ₂ : Equiv.Perm Copies) :
-    V23 γ₁ * V41 γ₂ = regPerm ![γ₂, γ₁, γ₁, γ₂] := by
-  rw [V23, V41, gateOn, gateOn, regPerm_mul]
+lemma layerB_sitePerm (γ₁ γ₂ : Equiv.Perm Copies) :
+    V23 γ₁ * V41 γ₂ = sitePerm 2 ![γ₂, γ₁, γ₁, γ₂] := by
+  rw [V23, V41, gateOn, gateOn, sitePerm_mul]
   congr 1
   funext j
   fin_cases j <;> simp
@@ -181,7 +165,7 @@ theorem hsOverlap_layer_eq_gram (π₁ π₂ γ₁ γ₂ : Equiv.Perm Copies) :
     hsOverlap (V12 π₁ * V34 π₂) (V23 γ₁ * V41 γ₂)
       = weingartenGram 2 4 π₁ γ₁ * weingartenGram 2 4 π₁ γ₂ *
           (weingartenGram 2 4 π₂ γ₁ * weingartenGram 2 4 π₂ γ₂) := by
-  rw [layerA_regPerm, layerB_regPerm, hsOverlap_regPerm, Fin.prod_univ_four]
+  rw [layerA_sitePerm, layerB_sitePerm, hsOverlap_sitePerm, Fin.prod_univ_four]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two,
     Matrix.tail_cons, Matrix.cons_val_three]
   ring
@@ -218,7 +202,7 @@ the `d = 4` Weingarten values `SchurWeyl.K4.wgVal 4`. -/
 theorem hsOverlap_layerA_layerA (π₁ π₂ γ₁ γ₂ : Equiv.Perm Copies) :
     hsOverlap (V12 π₁ * V34 π₂) (V12 γ₁ * V34 γ₂)
       = weingartenGram 4 4 π₁ γ₁ * weingartenGram 4 4 π₂ γ₂ := by
-  rw [layerA_regPerm, layerA_regPerm, hsOverlap_regPerm, Fin.prod_univ_four]
+  rw [layerA_sitePerm, layerA_sitePerm, hsOverlap_sitePerm, Fin.prod_univ_four]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two,
     Matrix.tail_cons, Matrix.cons_val_three]
   rw [mul_assoc, gram_two_sq_eq_gram_four π₂ γ₂, gram_two_sq_eq_gram_four π₁ γ₁]
@@ -244,20 +228,6 @@ lemma inner_layerAKet_layerBKet (π₁ π₂ γ₁ γ₂ : Equiv.Perm Copies) :
 
 /-! ### The layer moment operators -/
 
-/-- The Weingarten coefficient `Wg(σ, 4)` of a two-qubit Haar gate (`d = 4`, `k = 4`), taken
-from the fourth-moment computation of `LeanHaar/Moments/k4Moment.lean`. It is the coefficient appearing in the
-single-gate moment operator `MagicMonotone.vecMomentOp 4` of Eq. (17). -/
-def wg (σ : Equiv.Perm Copies) : ℂ := wgVal 4 σ
-
-/-- **The layer weights invert the intralayer Gram matrix.** This is the repository's
-`SchurWeyl.K4.wgVal_inverts_gram` at `d = 4`, the defining property of the Weingarten
-coefficients: paired with `MagicMonotone.hsOverlap_layerA_layerA`, it says that the weights
-`wg` used in `layerA` and `layerB` are exactly the ones that invert the overlaps of the
-gate operators of a layer. -/
-theorem wg_inverts_gram (σ ρ : Equiv.Perm Copies) :
-    ∑ π : Equiv.Perm Copies, wg (π⁻¹ * ρ) * weingartenGram 4 4 σ π = if σ = ρ then 1 else 0 := by
-  simpa [wg] using wgVal_inverts_gram 4 (by norm_num) σ ρ
-
 /-- **The algebraic layer `A` sum**, Eq. (21) of `magic_monotones.pdf`, for pairs `(1,2)`
 and `(3,4)`:
 `∑ Wg(σ₁⁻¹π₁, 4) Wg(σ₂⁻¹π₂, 4) |V^{(12)}(σ₁) V^{(34)}(σ₂)⟩⟩⟨⟨V^{(12)}(π₁) V^{(34)}(π₂)|`.
@@ -265,7 +235,7 @@ Its identification with the average over two independent Haar gates is proved in
 `HaarLayers` (`integral_vecActOn_layerA`). -/
 def layerA : Vecs →L[ℂ] Vecs :=
   ∑ σ₁, ∑ σ₂, ∑ π₁, ∑ π₂,
-    (wg (σ₁⁻¹ * π₁) * wg (σ₂⁻¹ * π₂)) • rankOne ℂ (layerAKet σ₁ σ₂) (layerAKet π₁ π₂)
+    (wgVal 4 (σ₁⁻¹ * π₁) * wgVal 4 (σ₂⁻¹ * π₂)) • rankOne ℂ (layerAKet σ₁ σ₂) (layerAKet π₁ π₂)
 
 /-- **The algebraic layer `B` sum**, Eq. (20) of `magic_monotones.pdf`, for staggered
 pairs `(2,3)` and `(4,1)`:
@@ -274,11 +244,11 @@ Its identification with the average over two independent Haar gates is proved in
 `HaarLayers` (`integral_vecActOn_layerB`). -/
 def layerB : Vecs →L[ℂ] Vecs :=
   ∑ γ₁, ∑ γ₂, ∑ τ₁, ∑ τ₂,
-    (wg (γ₁⁻¹ * τ₁) * wg (γ₂⁻¹ * τ₂)) • rankOne ℂ (layerBKet γ₁ γ₂) (layerBKet τ₁ τ₂)
+    (wgVal 4 (γ₁⁻¹ * τ₁) * wgVal 4 (γ₂⁻¹ * τ₂)) • rankOne ℂ (layerBKet γ₁ γ₂) (layerBKet τ₁ τ₂)
 
 /-- The Weingarten weight of a layer, `Wg(σ₁⁻¹π₁, 4) Wg(σ₂⁻¹π₂, 4)`, as a function of the two
 pairs of permutations labelling the layer. -/
-def wgPair (s p : PermPair) : ℂ := wg (s.1⁻¹ * p.1) * wg (s.2⁻¹ * p.2)
+def wgPair (s p : PermPair) : ℂ := wgVal 4 (s.1⁻¹ * p.1) * wgVal 4 (s.2⁻¹ * p.2)
 
 set_option maxRecDepth 1024 in
 /-- Layer `A` as a double sum over pairs of permutations. -/

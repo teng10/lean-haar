@@ -37,6 +37,7 @@ silently omitted from the build. The existing CI runs this target.
 Import everything with `import LeanHaar`, or select only the needed module:
 
 ```lean
+import LeanHaar.TensorPower.Vectorization -- endVec and its inverse
 import LeanHaar.SchurWeyl
 import LeanHaar.Haar
 import LeanHaar.Moments.k2Moment
@@ -67,7 +68,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; the independence theorem keeps its name and statement. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; the physical tensor construction and laws keep their names. |
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Retained action and Haar results are in `LeanHaar.Circuits.HaarMoment`; the unused tensor-averaging route is retired. |
-| `LeanHaar.SupportingDocs.Vectorization` | Vectorization entry/inner-product lemmas are in `LeanHaar.Weingarten`; matrix compatibility remains in `LeanHaar.SupportingDocs.TensorPowerBasics`. Names and statements are unchanged. |
+| `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. The former `endVecEquiv` is now `endVec`; use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarMoments` | General trace/integral bridge in `LeanHaar.Haar`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; inverse/commutator results in `LeanHaar.Applications.QML.CommutatorMoments`. Public names are unchanged. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | `LeanHaar.Applications.MagicMonotone.RankOneCalculus`; declaration names and proofs are unchanged. |

@@ -85,7 +85,7 @@ theorem vecActOn_mul (U V : Matrix.unitaryGroup (Fin d) ℂ) :
     vecActOn (k := k) (U * V) = (vecActOn U).comp (vecActOn V) := by
   apply ContinuousLinearMap.ext
   intro x
-  obtain ⟨X, rfl⟩ := (endVecEquiv d k).surjective x
+  obtain ⟨X, rfl⟩ := endVec.surjective x
   change vecActOn (U * V) (endVec X) = vecActOn U (vecActOn V (endVec X))
   rw [vecActOn_endVec, vecActOn_endVec, vecActOn_endVec]
   exact congrArg endVec (conj_actOn X U V).symm
@@ -94,8 +94,7 @@ theorem vecActOn_mul (U V : Matrix.unitaryGroup (Fin d) ℂ) :
 @[simp] theorem vecActOn_one : vecActOn (d := d) (k := k) 1 = 1 := by
   apply ContinuousLinearMap.ext
   intro x
-  obtain ⟨X, rfl⟩ := (endVecEquiv d k).surjective x
-  change vecActOn (d := d) (k := k) 1 (endVec X) = endVec X
+  obtain ⟨X, rfl⟩ := endVec.surjective x
   rw [vecActOn_endVec]
   have hid : diagAction d k LinearMap.id = LinearMap.id := map_one (diagAction d k)
   simp [actOn, Matrix.toLin'_one, hid]
@@ -286,13 +285,13 @@ theorem gateMoment_endVec (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.un
 /-- Express a vectorized superoperator as a linear map on ordinary operators. -/
 def operatorMap {d k : ℕ} (T : MomentOperator d k) :
     Module.End ℂ (TensV d k) →ₗ[ℂ] Module.End ℂ (TensV d k) :=
-  (endVecEquiv d k).symm.toLinearMap.comp
-    (T.toLinearMap.comp (endVecEquiv d k).toLinearMap)
+  endVec.symm.toLinearMap.comp
+    (T.toLinearMap.comp endVec.toLinearMap)
 
 @[simp] theorem endVec_operatorMap {d k : ℕ} (T : MomentOperator d k)
     (X : Module.End ℂ (TensV d k)) :
     endVec (operatorMap T X) = T (endVec X) :=
-  (endVecEquiv d k).apply_symm_apply _
+  endVec.apply_symm_apply _
 
 set_option maxRecDepth 1024 in
 /-- Matrix entries can be read directly from the vectorized result. -/
@@ -303,7 +302,7 @@ theorem toEndMatrix_operatorMap {d k : ℕ} (T : MomentOperator d k)
 
 @[simp] theorem operatorMap_haarMoment {d k : ℕ} (X : Module.End ℂ (TensV d k)) :
     operatorMap (haarMoment d k) X = momentOp X := by
-  apply (endVecEquiv d k).injective
+  apply endVec.injective
   exact (endVec_operatorMap _ _).trans (haarMoment_endVec X)
 
 open InnerProductSpace ContinuousLinearMap in
@@ -315,13 +314,13 @@ theorem haarMoment_eq_weingarten_sum {d k : ℕ} (h : k ≤ d) :
           rankOne ℂ (endVec (permOp d σ)) (endVec (permOp d π)) := by
   apply ContinuousLinearMap.ext
   intro x
-  obtain ⟨X, rfl⟩ := (endVecEquiv d k).surjective x
-  rw [endVecEquiv_apply, haarMoment_endVec]
+  obtain ⟨X, rfl⟩ := endVec.surjective x
+  rw [haarMoment_endVec]
   obtain ⟨c, hmom, hsys⟩ := weingarten_moment_haar X
   have hc : c = (weingartenGram d k)⁻¹ *ᵥ weingartenVec d k X :=
     (weingarten_solution_iff h).mp hsys
   have hlin : endVec (momentOp X) = ∑ σ : Equiv.Perm (Fin k), c σ • endVec (permOp d σ) := by
-    simp only [hmom, endVec_sum, endVec_smul]
+    simp only [hmom, map_sum, map_smul]
   rw [hlin, hc]
   simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, rankOne_apply,
     smul_smul, inner_endVec_perm_eq_trace, Matrix.mulVec, dotProduct, weingartenVec,

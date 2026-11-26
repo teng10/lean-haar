@@ -25,7 +25,10 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 
 \begin{definition}[Matrix Vectorization]\label{def:endVec}
   \lean{SchurWeyl.endVec}\uses{def:toEndMatrix, def:TensV}\leanok
-  The vectorization $\text{endVec}(O)$ of an operator $O \in \text{End}(V^{\otimes k})$ is the vector of its matrix entries in the computational basis, viewed as an element of the Euclidean space.
+  {\chat The linear equivalence $\text{endVec}$ sends an operator $O \in \text{End}(V^{\otimes k})$ to the vector of its matrix entries in the computational basis, viewed as an element of the Euclidean space in row--column order.
+  It preserves scalar multiplication and finite sums:
+  $\text{endVec}(aO)=a\,\text{endVec}(O)$ and
+  $\text{endVec}(\sum_i O_i)=\sum_i\text{endVec}(O_i)$. In Lean, these are instances of \texttt{map\_smul} and \texttt{map\_sum}.} % end revision color
 \end{definition}
 
 \begin{theorem}[The Trace Bridge]\label{thm:inner_endVec_perm_eq_trace}
@@ -79,27 +82,7 @@ When the number of tensor factors $k$ is at most the dimension $d$, the permutat
 The general facts about Gram matrices are taken from Mathlib. The Gram matrix of a family $v$ is $G_{j, i} = \langle v_j, v_i \rangle$ (\texttt{Matrix.gram}), and it is invertible if and only if the family is linearly independent (\texttt{Matrix.det\_gram\_ne\_zero\_iff\_linearIndependent}).
 } % end revision color
 
-\begin{definition}[Endomorphism Vectorization Equivalence]\label{def:endVecEquiv}
-  \lean{SchurWeyl.endVecEquiv}\uses{def:toEndMatrix, def:TensV}\leanok
-  The linear equivalence between endomorphisms and the Euclidean space of their matrix entries.
-\end{definition}
-
 {\chat
-\begin{theorem}[Vectorization Equivalence Application]\label{thm:endVecEquiv_apply}
-  \lean{SchurWeyl.endVecEquiv_apply}\uses{def:endVecEquiv, def:endVec}\leanok
-  The vectorization equivalence agrees with the vectorization: $\text{endVecEquiv}(O) = \text{endVec}(O)$.
-\end{theorem}
-
-\begin{theorem}[Vectorization of a Scalar Multiple]\label{thm:endVec_smul}
-  \lean{SchurWeyl.endVec_smul}\uses{def:endVecEquiv, def:endVec}\leanok
-  Vectorization commutes with scalar multiplication: $\text{endVec}(a\,O) = a\,\text{endVec}(O)$.
-\end{theorem}
-
-\begin{theorem}[Vectorization of a Finite Sum]\label{thm:endVec_sum}
-  \lean{SchurWeyl.endVec_sum}\uses{def:endVecEquiv, def:endVec}\leanok
-  Vectorization commutes with finite sums: $\text{endVec}\bigl(\sum_i O_i\bigr) = \sum_i \text{endVec}(O_i)$.
-\end{theorem}
-
 \begin{theorem}[Entries of a Vectorized Permutation Operator]\label{thm:endVec_permOp_apply}
   \lean{SchurWeyl.endVec_permOp_apply}\uses{def:endVec, def:permOp, lem:toEndMatrix_permAction}\leanok
   The entry of $\text{endVec}(V_d(\sigma))$ at the coordinate $(I, J)$ is $1$ if $I = J\circ\sigma^{-1}$ and $0$ otherwise.
@@ -112,7 +95,7 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 \end{theorem}
 
 \begin{theorem}[Linear Independence of Permutation Operators]\label{thm:linearIndependent_permOp}
-  \lean{SchurWeyl.linearIndependent_permOp}\uses{def:permOp, thm:linearIndependent_endVec_permOp, def:endVecEquiv}\leanok
+  \lean{SchurWeyl.linearIndependent_permOp}\uses{def:permOp, thm:linearIndependent_endVec_permOp, def:endVec}\leanok
   For $k \le d$, the permutation operators $V_d(\sigma)$ are linearly independent in $\text{End}(V^{\otimes k})$.
 \end{theorem}
 

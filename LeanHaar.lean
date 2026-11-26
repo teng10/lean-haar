@@ -39,5 +39,6 @@ import LeanHaar.SupportingDocs.TensorPowerTraces
 import LeanHaar.SupportingDocs.TraceContractions
 import LeanHaar.TensorPower
 import LeanHaar.TensorPower.Matrix
+import LeanHaar.TensorPower.Vectorization
 import LeanHaar.Weingarten
 import LeanHaar.WeingartenInverse

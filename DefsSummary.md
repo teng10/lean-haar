@@ -24,8 +24,8 @@ its public global name and statement are unchanged.
 - Keep the public `permAction`, `permOp`, and `diagAction` API. `permRep`,
   `PermModule`, and `permAlgHom` are private DCT implementation details. The
   separate public representation module remains deferred in its Git stash.
-- Reuse the existing core matrix, vectorization, Gram, and Haar constructions.
-  Their possible redesigns below are explicitly deferred.
+- Reuse the shared matrix and Haar constructions, Mathlib's `Matrix.gram`, and
+  the single `endVec` equivalence. Further core redesigns remain deferred.
 - Put reusable circuit support in `LeanHaar/Circuits` and neutral application support
   in `LeanHaar/SupportingDocs`.
   Elementary tensor support remains independent of computed moment formulas.
@@ -47,7 +47,7 @@ removed. DCT semisimplicity and density proofs are now private theorems.
 
 | Module | Current contents and role |
 | --- | --- |
-| [SupportingDocs/TensorPowerBasics](LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation identities, `trace_id_tensV`, and matrix compatibility. Vectorization entries and Hilbert–Schmidt inner products now live beside `endVec` in Weingarten. No new definitions. |
+| [SupportingDocs/TensorPowerBasics](LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation identities, `trace_id_tensV`, and matrix compatibility. Vectorization entries and Hilbert–Schmidt inner products now live beside `endVec` in `TensorPower/Vectorization`. No new definitions. |
 | [SupportingDocs/Swap](LeanHaar/SupportingDocs/Swap.lean) | The existing `𝔽` definition, swap identities, matrix entries, and traces, extracted from the second-moment example and tensor traces. |
 | [SupportingDocs/TensorPowerTraces](LeanHaar/SupportingDocs/TensorPowerTraces.lean) | The existing `tensorOp`, `tensorPow`, and `conjBy` definitions and their trace/conjugation API. It no longer imports `Moments/k1Moment` or `Moments/k2Moment`. |
 | [MagicMonotone/RankOneCalculus](LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) | Generic rank-one sum composition and kernel theorems used by Equation24, under the unchanged `InnerProductSpace` namespace. Summation bookkeeping is private; no new definitions. |
@@ -61,8 +61,8 @@ The existing `SupportingDocs` directory retains its name and now has six modules
 The former `HaarMoments` contents are divided between `Haar`, `Moments/TraceMoments`
 and `QML/CommutatorMoments`; `RankOneCalculus` is local to MagicMonotone. The generic
 trace-expansion and integral bridge are in `Haar`; `endVec_apply` and
-`inner_endVec_endVec` are beside `endVec` in `Weingarten`. Declaration names,
-statements and proof bodies are preserved; old import paths are retired.
+`inner_endVec_endVec` are beside `endVec` in `TensorPower/Vectorization`. The earlier
+helper relocation preserved names, statements and proof bodies; old import paths are retired.
 
 These folder-owned helpers keep `k1Moment`, `k2Moment`, `k4Moment`, Observation57
 and Equation24 focused on their main results. The main moment files are unchanged;
@@ -95,11 +95,10 @@ separate files. **Keep** means that a definition earns its place, not necessaril
 that it is ready for upstream submission. Existing-API comparisons were made
 against this repository's pinned Mathlib source.
 
-## Core algebra — retained unchanged
+## Core algebra
 
-The tables below describe the current definitions. Suggestions to replace or
-rebundle a core construction are deferred; the application shared layer uses
-the existing API.
+The tables below record the completed Gram-system and vectorization cleanups.
+Further changes to core constructions remain deferred.
 
 ### TensorPower.lean — 6 definitions
 
@@ -151,34 +150,47 @@ Source: [PermutationCentralizer.lean](LeanHaar/PermutationCentralizer.lean).
 | --- | --- | --- |
 | `pairCount` | Joint multiplicities of index pairs as finitely supported exponents. | **Keep private**, with the polynomial/orbit bookkeeping. The proof works for all dimensions. |
 
-### Weingarten.lean — 1 definition
+### TensorPower/Vectorization.lean — 1 definition
 
-Source: [Weingarten.lean](LeanHaar/Weingarten.lean).
+Source: [TensorPower/Vectorization.lean](LeanHaar/TensorPower/Vectorization.lean).
 
 | Definition | Meaning | Current assessment |
 | --- | --- | --- |
-| `endVec` | Vectorizes an endomorphism using its matrix entries. | **Keep the core implementation unchanged.** Shared vectorization theorems reuse it; consolidation with `endVecEquiv` is deferred. |
+| `endVec` | Linear equivalence from tensor-power endomorphisms to their matrix entries in Euclidean space. | **Keep one shared vectorization.** Its inverse, injectivity and surjectivity are used by the circuit API; `endVec O` preserves the existing row–column convention. |
+
+The separate `endVecEquiv` and its application bridge are removed. Use `endVec.symm`
+for the inverse and Mathlib's `map_sum`/`map_smul` for linearity, replacing the
+specialized `endVec_sum`/`endVec_smul` lemmas.
+
+### Weingarten.lean — 0 definitions
+
+Source: [Weingarten.lean](LeanHaar/Weingarten.lean).
+
+Proves Gram-system solvability and the permutation trace bridge using shared vectorization.
 
 `permDual` was removed: write `permOp d σ⁻¹` directly. The adjoint identity remains
 `permOp_inv_eq_conjTranspose`; identity, swap and composition calculations use the
 existing permutation laws.
 
-### WeingartenInverse.lean — 10 definitions
+### WeingartenInverse.lean — 2 definitions
 
 Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
 | Definition | Meaning | Assessment |
 | --- | --- | --- |
-| `gramMatrix` | Matrix of inner products of a vector family. | **Keep for now; replacement deferred.** `Matrix.gram` and its invertibility results are candidates for a later core pass. |
-| `gramVec` | Inner products of a vector against a family. | **Keep unchanged.** Further bundling or extraction of this generic core infrastructure is deferred. |
-| `gramSolutionSet` | Solutions of the Gram linear system. | **Reasonable when public theorems discuss the whole solution set.** Otherwise an equation or fiber of a linear map may suffice. |
-| `matrixEntriesEquiv` | Uncurries a matrix into a function on pairs. | **Keep for now; replacement deferred.** The appropriate direction of `LinearEquiv.curry` could replace the handwritten construction in a later core pass. |
-| `endVecEquiv` | Bundled linear equivalence implementing vectorization. | **Keep the existing bundled vectorization.** Relocation and consolidation with `endVec` are deferred. |
-| `endVecₗ` | Linear-map projection of `endVecEquiv`. | **Keep the existing projection.** It has consumers; removing or changing this convenience definition is deferred. |
-| `weingartenGram` | Trace-pairing Gram matrix of permutation operators. | **Keep unchanged.** A connection to `Matrix.gram` is a later core task. |
-| `weingartenVec` | Trace pairings of an operator with permutation operators. | **Keep unchanged.** Additional bundling is deferred until a consumer needs it. |
-| `weingartenGramNat` | Natural-number counting version of the Gram matrix. | **Keep.** It has distinct computational value. |
-| `weingartenSolutionSet` | Solutions of the specialized Weingarten system. | **Keep.** It specifies the current Weingarten system, including singular cases; restructuring the general solution API is deferred. |
+| `weingartenGram` | Trace-pairing Gram matrix of permutation operators. | **Keep.** It is the matrix whose inverse gives the Weingarten coefficients, it is printed in the paper, and it is used by moment formulas and circuit calculations. |
+| `weingartenVec` | Trace pairings of an operator with permutation operators. | **Keep.** It names the right-hand side of the Weingarten system in statements of `Moments/k4Moment` and `MagicMonotone/SingleGateMoment`, and in the proof of `Circuits.haarMoment_eq_weingarten_sum`. |
+
+Removed in the 2026-11-25 cleanup, with what replaces each:
+
+| Removed | Replacement |
+| --- | --- |
+| `gramMatrix` | Mathlib's `Matrix.gram ℂ` (equal by `rfl`). |
+| `gramVec`, `gramSolutionSet` and the abstract Gram-system theorems | Not needed: `Matrix.det_gram_ne_zero_iff_linearIndependent` gives invertibility and `weingarten_solution_iff` does the inverse-matrix step directly. |
+| `matrixEntriesEquiv` | `(LinearEquiv.curry ℂ ℂ _ _).symm`, inlined into `endVec`. |
+| `endVecₗ` | `endVec.toLinearMap`; consumers use `map_sum` and `map_smul`. |
+| `weingartenGramNat` | `weingartenGram_eq_card` and the complex-valued `weingartenGram_apply_self`. |
+| `weingartenSolutionSet` | The system itself: the left side of `weingarten_solution_iff` and the predicate under `∃!` in `weingarten_solution_unique`. |
 
 The current `endVec` uses a different coordinate ordering from Mathlib's
 `Matrix.vec`. A direct substitution would change conventions; transpose/reindexing
@@ -616,10 +628,10 @@ These are review candidates, not changes already implemented:
 
 ## Deferred core and prototype work
 
-The earlier suggestions to replace `gramMatrix`, `matrixEntriesEquiv`, or `endOf`,
-rebundle `toEndMatrix`/`endVec`/`momentOp`, hide `momentMatrix`, generalize the base
+The earlier suggestions to replace `endOf`,
+rebundle `toEndMatrix`/`momentOp`, hide `momentMatrix`, generalize the base
 field/module, or restore GL/unitary representation wrappers are deferred under
-the current decision to keep the core unchanged. There is no pending task to
+the current scope of further core work. There is no pending task to
 restore the stashed public permutation representation module.
 
 The obsolete wrappers and duplicate prototypes are now removed. Further changes

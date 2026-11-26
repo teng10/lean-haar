@@ -49,16 +49,12 @@ private theorem oddKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
   unfold layerAKet
   rw [layerA_sitePerm]
   congr 2
-  funext i
-  fin_cases i <;> rfl
 
 private theorem evenKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
     endVec (sitePerm 2 (fun i => σ (evenGate 2 i))) = layerBKet (σ 0) (σ 1) := by
   unfold layerBKet
   rw [layerB_sitePerm]
   congr 2
-  funext i
-  fin_cases i <;> rfl
 
 set_option maxRecDepth 1024 in
 /-- The algebraic layer-A sum is the moment of the odd matching on four qubits. -/

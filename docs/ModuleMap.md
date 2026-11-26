@@ -62,7 +62,8 @@ flowchart TD
   C --> S["SchurWeyl"]
   D --> S
   P --> S
-  M --> W["Weingarten"]
+  M --> V["TensorPower/Vectorization"]
+  V --> W["Weingarten"]
   S --> H["Haar"]
   W --> H
   W --> I["WeingartenInverse"]
@@ -72,12 +73,13 @@ flowchart TD
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
 | [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; computes action entries. | Gives centralizer proofs, integration and vectorization a common coordinate system. |
+| [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
 | [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Proves monomial coefficient independence, then identifies operators commuting with permutations as combinations of diagonal tensor actions. | Provides the polynomial half of duality for all `d,k`. Includes the former `PolyIndep` theorem under its unchanged public name. |
 | [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private. |
 | [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer(diagImage) = span(permImage)`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
-| [Weingarten](../LeanHaar/Weingarten.lean) | Defines vectorization, its entry/inner-product laws and the trace/Gram system; proves solvability by orthogonal projection. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
-| [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides vectorization equivalences, Gram invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
+| [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
+| [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
 | [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, `actOn` and `momentOp`; proves invariance, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
 
 ## Evaluated moments and shared support
@@ -99,7 +101,7 @@ helpers live in the application folders.
 
 | Module in `SupportingDocs` | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
-| [TensorPowerBasics](../LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation composition, identity traces and matrix compatibility. | Shared by moment calculations and swap theory. Vectorization entry/inner-product laws now live beside `endVec` in Weingarten. |
+| [TensorPowerBasics](../LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation composition, identity traces and matrix compatibility. | Shared by moment calculations and swap theory. Vectorization entry/inner-product laws now live beside `endVec` in `TensorPower/Vectorization`. |
 | [Swap](../LeanHaar/SupportingDocs/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment` and tensor trace calculations together. |
 | [TensorPowerTraces](../LeanHaar/SupportingDocs/TensorPowerTraces.lean) | Matrix tensor products, conjugation, tensor traces and contraction of identity/swap combinations. | Converts core operators into the matrix calculations used by Haar averages and shadows. It imports `Haar`, but no evaluated moment formula. |
 | [HaarInvariance](../LeanHaar/SupportingDocs/HaarInvariance.lean) | Haar regularity, right/inverse invariance and integration of continuous group actions. | Justifies changes of Haar variables and the projection laws used by circuits, QML and shadows. |
@@ -263,7 +265,7 @@ monotone has not yet been evaluated.
 | [Examples/UnitaryCommutant](../LeanHaar/Examples/UnitaryCommutant.lean) | Proves the two-dimensional unitary commutant result through an irreducible representation. | Retains a distinct elementary Schur-lemma example; not used by core `SchurWeyl`. |
 | [Examples/PauliTwirling](../LeanHaar/Examples/PauliTwirling.lean) | Computes a finite Pauli average of a Bloch-form matrix. | Retains the standalone finite-twirling example. It is neither the Haar theorem nor a Pauli-shadow protocol. |
 | [Examples/EulerAngleIntegral](../LeanHaar/Examples/EulerAngleIntegral.lean) | Evaluates an unnormalized sine-weighted coordinate integral. | Retains the explicit integration example. Its measure is not proved equal to `haarProb`. |
-| [LeanHaar.lean](../LeanHaar.lean) | Imports all 43 library modules. | Provides a complete import and lets CI check module coverage. |
+| [LeanHaar.lean](../LeanHaar.lean) | Imports all library modules. | Provides a complete import and lets CI check module coverage. |
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
 | [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples, layer laws and the four-qubit connection. | Checks the circuit user interface and its semantics. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
@@ -273,8 +275,10 @@ monotone has not yet been evaluated.
 The first/second matrix corollaries now live in `Moments/TraceMoments`, the
 commutator calculation in `QML/CommutatorMoments`, and rank-one sum calculus in
 `MagicMonotone/RankOneCalculus`. The general trace/integral bridge is in `Haar`;
-vectorization entry/inner-product laws are beside `endVec` in `Weingarten`.
-The main moment and application theorem bodies are unchanged. Two old support
+vectorization entry/inner-product laws are beside `endVec` in `TensorPower/Vectorization`.
+The earlier helper relocation left the main moment and application theorem bodies
+unchanged. The following count records that earlier layout; extracting vectorization
+adds one module. Two old support
 files become three folder-owned helpers, so the library now has 43 modules.
 
 Earlier consolidations moved `PolyIndep` into `PermutationCentralizer`,

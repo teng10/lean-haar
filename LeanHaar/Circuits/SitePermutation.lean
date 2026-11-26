@@ -99,8 +99,7 @@ theorem endVec_sitePerm_apply (g : Fin n → Equiv.Perm (Fin k))
 /-- Applying one copy permutation at every site is the global copy permutation. -/
 theorem sitePerm_const (σ : Equiv.Perm (Fin k)) :
     sitePerm q (fun _ : Fin n => σ) = permOp (q ^ n) σ := by
-  apply (endVecEquiv (q ^ n) k).injective
-  change endVec _ = endVec _
+  apply endVec.injective
   ext p
   rw [endVec_sitePerm_apply, endVec_apply]
   simp only [permOp, toEndMatrix_permAction]

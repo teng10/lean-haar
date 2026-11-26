@@ -19,7 +19,6 @@ unique, and it is the inverse matrix applied to the right-hand side.
 
 ## Main definitions
 
-* `SchurWeyl.endVecEquiv`: the vectorization `SchurWeyl.endVec` as a linear equivalence.
 * `SchurWeyl.weingartenGram`: the matrix of the system, with entries `Tr(V_d^†(σ) V_d(π))`.
 * `SchurWeyl.weingartenVec`: the right-hand side `σ ↦ Tr(V_d^†(σ) O)`.
 
@@ -59,30 +58,6 @@ namespace SchurWeyl
 
 variable {d k : ℕ}
 
-/-! ### Vectorization as a linear equivalence -/
-
-/-- The vectorization `endVec` as a linear equivalence from operators on `(ℂ^d)^{⊗k}` to the
-Euclidean space of matrix entries. It supplies the injectivity, the surjectivity and the
-inverse of `endVec`. -/
-def endVecEquiv (d k : ℕ) :
-    Module.End ℂ (TensV d k) ≃ₗ[ℂ]
-      EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) :=
-  toEndMatrix d k ≪≫ₗ (Matrix.ofLinearEquiv ℂ).symm ≪≫ₗ
-    (LinearEquiv.curry ℂ ℂ _ _).symm ≪≫ₗ (WithLp.linearEquiv 2 ℂ _).symm
-
-theorem endVecEquiv_apply (O : Module.End ℂ (TensV d k)) : endVecEquiv d k O = endVec O :=
-  rfl
-
-/-- `endVec` commutes with scalar multiplication. -/
-theorem endVec_smul (a : ℂ) (O : Module.End ℂ (TensV d k)) :
-    endVec (a • O) = a • endVec O :=
-  map_smul (endVecEquiv d k) a O
-
-/-- `endVec` commutes with finite sums. -/
-theorem endVec_sum {ι : Type*} (s : Finset ι) (O : ι → Module.End ℂ (TensV d k)) :
-    endVec (∑ i ∈ s, O i) = ∑ i ∈ s, endVec (O i) :=
-  map_sum (endVecEquiv d k) O s
-
 /-! ### Linear independence of the permutation operators for `k ≤ d` -/
 
 /-- Matrix entries of a permutation operator in the computational basis: `V_d(σ)` sends
@@ -114,7 +89,7 @@ theorem linearIndependent_endVec_permOp (h : k ≤ d) :
 `End((ℂ^d)^{⊗k})`, because their vectorizations are and `endVec` is linear. -/
 theorem linearIndependent_permOp (h : k ≤ d) :
     LinearIndependent ℂ (fun σ : Equiv.Perm (Fin k) => permOp d σ) :=
-  .of_comp (endVecEquiv d k).toLinearMap (linearIndependent_endVec_permOp h)
+  .of_comp endVec.toLinearMap (linearIndependent_endVec_permOp h)
 
 /-! ### The Weingarten Gram matrix -/
 

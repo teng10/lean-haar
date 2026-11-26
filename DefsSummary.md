@@ -184,7 +184,7 @@ Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
 The optional `weingartenVec` wrapper is removed. Operator statements use the trace
 pairing directly; vectorized application formulas use `inner` with `endVec`.
-The theorem name `K4.weingartenVec_eq_sum_coeff` is retained for compatibility.
+The existing public theorem name `K4.weingartenVec_eq_sum_coeff` is retained to avoid an unrelated rename.
 
 Removed in the 2026-11-25 cleanup, with what replaces each:
 

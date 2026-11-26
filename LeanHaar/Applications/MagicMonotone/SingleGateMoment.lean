@@ -79,9 +79,9 @@ def vecMomentOp (d : ℕ) :
   ∑ σ : Equiv.Perm (Fin 4), ∑ π : Equiv.Perm (Fin 4),
     wgVal (d : ℂ) (σ⁻¹ * π) • rankOne ℂ (endVec (permOp d σ)) (endVec (permOp d π))
 
-/-- Applying the ket-bra operator to a vectorized operator: each bra `⟨⟨V_d(π)|` contracts
-with `|X⟩⟩` into the Weingarten trace `Tr(V_d(π)† X)`, by the repository's trace bridge
-`SchurWeyl.inner_endVec_perm_eq_trace`. -/
+/-- Applying the ket-bra operator to a vectorized operator gives the inner products
+`⟪endVec (permOp d π), endVec X⟫`. The lemma `SchurWeyl.inner_endVec_perm_eq_trace`
+identifies each inner product with the trace `Tr(V_d(π)† X)`. -/
 lemma vecMomentOp_apply (X : Module.End ℂ (TensV d 4)) :
     vecMomentOp d (endVec X) =
       ∑ σ : Equiv.Perm (Fin 4), ∑ π : Equiv.Perm (Fin 4),

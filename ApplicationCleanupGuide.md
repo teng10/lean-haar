@@ -61,7 +61,8 @@ Evaluate private abbreviations separately: they may keep complex local types
 readable without expanding the public interface.
 
 Changing `def` to `abbrev` keeps the declaration and changes reducibility; it is
-not removal. Test elaboration and simplification before adopting that change.
+not removal. For both wrapper removal and reducibility changes, test elaboration
+and simplification in representative consumers.
 
 Automation should identify candidates and present representative before/after
 uses for review. Reference counts determine migration scope, not the verdict.

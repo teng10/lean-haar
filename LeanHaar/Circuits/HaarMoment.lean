@@ -317,13 +317,12 @@ theorem haarMoment_eq_weingarten_sum {d k : ℕ} (h : k ≤ d) :
   obtain ⟨X, rfl⟩ := endVec.surjective x
   rw [haarMoment_endVec]
   obtain ⟨c, hmom, hsys⟩ := weingarten_moment_haar X
-  have hc : c = (weingartenGram d k)⁻¹ *ᵥ weingartenVec d k X :=
-    (weingarten_solution_iff h).mp hsys
+  have hc := (weingarten_solution_iff h).mp hsys
   have hlin : endVec (momentOp X) = ∑ σ : Equiv.Perm (Fin k), c σ • endVec (permOp d σ) := by
     simp only [hmom, map_sum, map_smul]
   rw [hlin, hc]
   simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, rankOne_apply,
-    smul_smul, inner_endVec_perm_eq_trace, Matrix.mulVec, dotProduct, weingartenVec,
+    smul_smul, inner_endVec_perm_eq_trace, Matrix.mulVec, dotProduct,
     Finset.sum_smul]
 
 end SchurWeyl.Circuits

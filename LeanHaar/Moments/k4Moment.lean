@@ -455,14 +455,16 @@ theorem inv_weingartenGram_four (d : ℕ) (hd : 4 ≤ d) (σ π : Equiv.Perm (Fi
 /-- The notebook coefficient `c_π(O) = ∑_σ Wg(π⁻¹σ) · Tr(V_d^†(σ) O)`. -/
 noncomputable def coeff (d : ℕ) (O : Module.End ℂ (TensV d 4))
     (π : Equiv.Perm (Fin 4)) : ℂ :=
-  ∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) * weingartenVec d 4 O σ
+  ∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) *
+    LinearMap.trace ℂ (TensV d 4) (permOp d σ⁻¹ ∘ₗ O)
 
 /-- The notebook coefficient vector solves the Weingarten linear system. -/
 lemma weingartenVec_eq_sum_coeff (d : ℕ) (hd : 4 ≤ d) (O : Module.End ℂ (TensV d 4))
     (σ : Equiv.Perm (Fin 4)) :
-    weingartenVec d 4 O σ = ∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π := by
+    LinearMap.trace ℂ (TensV d 4) (permOp d σ⁻¹ ∘ₗ O) =
+      ∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π := by
   have hrhs : (∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π)
-      = ∑ ρ : Equiv.Perm (Fin 4), weingartenVec d 4 O ρ
+      = ∑ ρ : Equiv.Perm (Fin 4), LinearMap.trace ℂ (TensV d 4) (permOp d ρ⁻¹ ∘ₗ O)
           * (∑ π : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * ρ) * weingartenGram d 4 σ π) := by
     simp only [coeff, Finset.sum_mul]
     rw [Finset.sum_comm]

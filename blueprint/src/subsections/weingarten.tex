@@ -105,11 +105,10 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 \end{definition}
 
 {\chat
-\begin{definition}[Weingarten Target Vector]\label{def:weingartenVec}
-  \lean{SchurWeyl.weingartenVec}\uses{def:permOp, def:TensV}\leanok
-  For an operator $O$, the target vector is
-  \[u_\sigma = \text{Tr}(V_d^\dagger(\sigma) O).\]
-\end{definition}
+For an operator $O$, write
+\[u_\sigma = \text{Tr}(V_d^\dagger(\sigma) O)
+  = \langle \text{endVec}(V_d(\sigma)), \text{endVec}(O)\rangle.\]
+These trace pairings form the right-hand side of the Weingarten system.
 } % end revision color
 
 {\chat
@@ -140,13 +139,13 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 
 {\chat
 \begin{theorem}[Inverse Solution Form]\label{thm:weingarten_solution_iff}
-  \lean{SchurWeyl.weingarten_solution_iff}\uses{def:weingartenGram, def:weingartenVec, thm:weingartenGram_det_ne_zero}\leanok
+  \lean{SchurWeyl.weingarten_solution_iff}\uses{def:weingartenGram, thm:weingartenGram_det_ne_zero}\leanok
   For $k \le d$, a coefficient vector $c$ solves the linear system $b_\sigma = \sum_{\pi} c_\pi\, G_{\sigma, \pi}$ if and only if $c = G^{-1} b$. With $b = u$ this is the Weingarten system.
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Unique Weingarten Solution]\label{thm:weingarten_solution_unique}
-  \lean{SchurWeyl.weingarten_solution_unique}\uses{def:weingartenVec, def:weingartenGram, thm:weingarten_solution_iff}\leanok
+  \lean{SchurWeyl.weingarten_solution_unique}\uses{def:permOp, def:TensV, def:weingartenGram, thm:weingarten_solution_iff}\leanok
   For $k \le d$, the Weingarten system has a unique solution.
 \end{theorem}
 

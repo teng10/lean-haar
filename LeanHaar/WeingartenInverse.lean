@@ -13,14 +13,13 @@ import LeanHaar.Weingarten
 ```
   Tr(V_d^†(σ) O) = ∑_{π ∈ S_k} c_π · Tr(V_d^†(σ) V_d(π))   for all σ ∈ S_k
 ```
-has a solution for every `d` and `k`. This file names the matrix and the right-hand side of
-that system and proves that the matrix is invertible when `k ≤ d`. The solution is then
-unique, and it is the inverse matrix applied to the right-hand side.
+has a solution for every `d` and `k`. This file names the matrix of that system and proves
+that it is invertible when `k ≤ d`. The solution is then unique: the inverse matrix applied
+to the trace pairings on the right-hand side.
 
 ## Main definitions
 
 * `SchurWeyl.weingartenGram`: the matrix of the system, with entries `Tr(V_d^†(σ) V_d(π))`.
-* `SchurWeyl.weingartenVec`: the right-hand side `σ ↦ Tr(V_d^†(σ) O)`.
 
 ## Main statements
 
@@ -141,20 +140,12 @@ theorem weingartenGram_det_ne_zero (h : k ≤ d) : (weingartenGram d k).det ≠ 
 
 /-! ### The Weingarten system and its unique solution for `k ≤ d` -/
 
-/-- The **Weingarten target vector**: `weingartenVec d k O σ = Tr(V_d^†(σ) O)`. -/
-def weingartenVec (d k : ℕ) (O : Module.End ℂ (TensV d k)) : Equiv.Perm (Fin k) → ℂ :=
-  fun σ => LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O)
-
 /-- For `k ≤ d`, a coefficient vector `c` solves the linear system with matrix
 `weingartenGram d k` and right-hand side `b` if and only if `c = (weingartenGram d k)⁻¹ *ᵥ b`.
 
-With `b = weingartenVec d k O` this is the Weingarten system. The equations produced by
-`weingarten_linear_system_solvable` and `weingarten_moment_haar`,
-`∀ σ, Tr(V_d^†(σ) O) = ∑ π, c π * Tr(V_d^†(σ) V_d(π))`, are the left-hand side up to unfolding
-`weingartenVec` and `weingartenGram`, so `(weingarten_solution_iff h).mp` applies to them.
-When the type of the result is not given, `b` is inferred in unfolded form, as
-`fun σ => Tr(V_d^†(σ) O)`. State the result type or pass `(b := weingartenVec d k O)` to
-obtain `weingartenVec d k O`. -/
+Taking `b σ = Tr(V_d^†(σ) O)` gives the Weingarten system. The equations produced by
+`weingarten_linear_system_solvable` and `weingarten_moment_haar` are the left-hand side
+up to unfolding `weingartenGram`, so `(weingarten_solution_iff h).mp` applies to them. -/
 theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ} :
     (∀ σ, b σ = ∑ π, c π * weingartenGram d k σ π) ↔ c = (weingartenGram d k)⁻¹ *ᵥ b := by
   have hdet : IsUnit (weingartenGram d k).det := (weingartenGram_det_ne_zero h).isUnit
@@ -167,10 +158,11 @@ theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ}
   · rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
 
 /-- For `k ≤ d` the Weingarten system has exactly one solution. By `weingarten_solution_iff`
-it is `(weingartenGram d k)⁻¹ *ᵥ weingartenVec d k O`. -/
+its solution is the inverse Gram matrix applied to `σ ↦ Tr(V_d^†(σ) O)`. -/
 theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (TensV d k)) :
     ∃! c : Equiv.Perm (Fin k) → ℂ, ∀ σ : Equiv.Perm (Fin k),
-      weingartenVec d k O σ = ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π :=
+      LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) =
+        ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π :=
   ⟨_, (weingarten_solution_iff h).mpr rfl, fun _ hc => (weingarten_solution_iff h).mp hc⟩
 
 end SchurWeyl

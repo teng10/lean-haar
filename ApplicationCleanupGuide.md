@@ -32,15 +32,42 @@ currently receive indirectly.
 - **Provide the complete interface.** Review constructors, conversions, inverse
   maps, evaluation rules and essential laws together. Users should not need to
   unfold implementation details for routine operations.
-- **Make definitions earn their place.** A definition should name an object,
-  encode a useful distinction, bundle meaningful laws or provide readable
-  application vocabulary. Avoid layers of aliases that add no useful interface.
+- **Make definitions earn their place.** A definition should provide a
+  demonstrably useful interface or vocabulary, encode a useful distinction, or
+  bundle meaningful laws. Avoid layers of aliases that add no useful interface.
 - **Reuse established infrastructure.** Check the standard library and pinned
   dependencies before introducing another construction or proof.
 
 A generic helper can remain with its sole application consumer. Conversely,
 application-facing names can remain as thin specializations of shared machinery
 when they make the mathematics easier to read. Reassess ownership when use expands.
+
+## Compare wrappers with direct use
+
+Before keeping a wrapper, write its replacement using existing operations in
+representative statements and proofs. Compare the resulting code, including
+conversion lemmas, imports and documentation. Repeated use and shorter formulas
+establish convenience; they do not establish that a separate definition is needed.
+
+Distinguish the required operation from its optional name. Different input or
+output types may require composition, conversion or an inner product; they do not
+by themselves require another wrapper around those existing operations.
+
+Retain a wrapper when concrete consumers benefit from its laws, invariant,
+implementation boundary, type inference, or recognizable mathematical vocabulary.
+State that benefit explicitly. Prefer direct use when removing the name leaves
+clear statements and eliminates forwarding lemmas or unfolding instructions.
+Evaluate private abbreviations separately: they may keep complex local types
+readable without expanding the public interface.
+
+Changing `def` to `abbrev` keeps the declaration and changes reducibility; it is
+not removal. Test elaboration and simplification before adopting that change.
+
+Automation should identify candidates and present representative before/after
+uses for review. Reference counts determine migration scope, not the verdict.
+Check semantic conventions, assumptions, public compatibility and all consumers;
+do not erase meaningful distinctions merely because expressions are equal.
+Report whether keeping a name is technically required or a design preference.
 
 ## Keep representations and assumptions explicit
 

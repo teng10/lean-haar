@@ -35,7 +35,6 @@ SchurWeyl.endVec_permOp_apply
 SchurWeyl.linearIndependent_endVec_permOp
 SchurWeyl.linearIndependent_permOp
 SchurWeyl.weingartenGram
-SchurWeyl.weingartenVec
 SchurWeyl.weingartenGram_eq_gram
 SchurWeyl.weingartenGram_eq_card
 SchurWeyl.weingartenGram_apply_self

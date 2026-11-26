@@ -174,14 +174,17 @@ Proves Gram-system solvability and the permutation trace bridge using shared vec
 `permOp_inv_eq_conjTranspose`; identity, swap and composition calculations use the
 existing permutation laws.
 
-### WeingartenInverse.lean — 2 definitions
+### WeingartenInverse.lean — 1 definition
 
 Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
 | Definition | Meaning | Assessment |
 | --- | --- | --- |
 | `weingartenGram` | Trace-pairing Gram matrix of permutation operators. | **Keep.** It is the matrix whose inverse gives the Weingarten coefficients, it is printed in the paper, and it is used by moment formulas and circuit calculations. |
-| `weingartenVec` | Trace pairings of an operator with permutation operators. | **Keep.** It names the right-hand side of the Weingarten system in statements of `Moments/k4Moment` and `MagicMonotone/SingleGateMoment`, and in the proof of `Circuits.haarMoment_eq_weingarten_sum`. |
+
+The optional `weingartenVec` wrapper is removed. Operator statements use the trace
+pairing directly; vectorized application formulas use `inner` with `endVec`.
+The theorem name `K4.weingartenVec_eq_sum_coeff` is retained for compatibility.
 
 Removed in the 2026-11-25 cleanup, with what replaces each:
 

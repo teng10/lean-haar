@@ -57,12 +57,12 @@ variable {d : ℕ}
 
 For `d = 4` this is the two-qubit gate of Section III A of the source. The statement is the
 repository's `SchurWeyl.K4.k4_moment` with its coefficient
-`c_σ(X) = ∑_π Wg(σ⁻¹π, d) Tr(V_d(π)† X)` written out; the Weingarten traces
-`Tr(V_d(π)† X)` are the repository's `SchurWeyl.weingartenVec`. -/
+`c_σ(X) = ∑_π Wg(σ⁻¹π, d) Tr(V_d(π)† X)` written out. -/
 theorem momentOp_eq_weingarten_sum (hd : 4 ≤ d) (X : Module.End ℂ (TensV d 4)) :
     momentOp X =
       ∑ σ : Equiv.Perm (Fin 4), ∑ π : Equiv.Perm (Fin 4),
-        (wgVal (d : ℂ) (σ⁻¹ * π) * weingartenVec d 4 X π) • permOp d σ := by
+        (wgVal (d : ℂ) (σ⁻¹ * π) *
+          LinearMap.trace ℂ (TensV d 4) (permOp d π⁻¹ ∘ₗ X)) • permOp d σ := by
   rw [k4_moment d hd X]
   exact Finset.sum_congr rfl fun σ _ => by rw [coeff, Finset.sum_smul]
 
@@ -85,9 +85,10 @@ with `|X⟩⟩` into the Weingarten trace `Tr(V_d(π)† X)`, by the repository'
 lemma vecMomentOp_apply (X : Module.End ℂ (TensV d 4)) :
     vecMomentOp d (endVec X) =
       ∑ σ : Equiv.Perm (Fin 4), ∑ π : Equiv.Perm (Fin 4),
-        (wgVal (d : ℂ) (σ⁻¹ * π) * weingartenVec d 4 X π) • endVec (permOp d σ) := by
+        (wgVal (d : ℂ) (σ⁻¹ * π) * inner ℂ (endVec (permOp d π)) (endVec X)) •
+          endVec (permOp d σ) := by
   simp only [vecMomentOp, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-    rankOne_apply, smul_smul, inner_endVec_perm_eq_trace, weingartenVec]
+    rankOne_apply, smul_smul]
 
 open MeasureTheory
 

@@ -151,14 +151,17 @@ Source: [PermutationCentralizer.lean](LeanHaar/PermutationCentralizer.lean).
 | --- | --- | --- |
 | `pairCount` | Joint multiplicities of index pairs as finitely supported exponents. | **Keep private**, with the polynomial/orbit bookkeeping. The proof works for all dimensions. |
 
-### Weingarten.lean — 2 definitions
+### Weingarten.lean — 1 definition
 
 Source: [Weingarten.lean](LeanHaar/Weingarten.lean).
 
 | Definition | Meaning | Current assessment |
 | --- | --- | --- |
-| `permDual` | `permOp` evaluated at the inverse permutation. | **Keep.** Its matrix is the conjugate transpose of the permutation operator. |
 | `endVec` | Vectorizes an endomorphism using its matrix entries. | **Keep the core implementation unchanged.** Shared vectorization theorems reuse it; consolidation with `endVecEquiv` is deferred. |
+
+`permDual` was removed: write `permOp d σ⁻¹` directly. The adjoint identity remains
+`permOp_inv_eq_conjTranspose`; identity, swap and composition calculations use the
+existing permutation laws.
 
 ### WeingartenInverse.lean — 10 definitions
 

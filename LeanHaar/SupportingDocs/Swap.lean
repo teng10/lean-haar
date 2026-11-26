@@ -34,16 +34,6 @@ lemma permOp_k2_id : permOp d (Equiv.refl (Fin 2)) = LinearMap.id :=
 lemma permOp_k2_swap : permOp d (Equiv.swap 0 1) = 𝔽 d := by
   rfl
 
-/-- The conjugate transpose of the identity is itself.-/
-lemma permDual_k2_id : permDual d (Equiv.refl (Fin 2)) = LinearMap.id :=
-  SchurWeyl.permDual_one d 2
-
-/-- The conjugate transpose of the SWAP operator is itself.-/
-lemma permDual_k2_swap : permDual d (Equiv.swap 0 1) = 𝔽 d := by
-  unfold permDual
-  rw [Equiv.swap_inv]
-  exact permOp_k2_swap
-
 /-- SWAP composed with SWAP is the identity.-/
 lemma swap_swap : 𝔽 d ∘ₗ 𝔽 d = LinearMap.id := by
   unfold 𝔽

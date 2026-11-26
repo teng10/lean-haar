@@ -49,8 +49,8 @@ and five elementary lemmas form one mathematical API. The former `Defs.lean` and
   endpoint axiom reports remain `[propext, Classical.choice, Quot.sound]`.
 
 - [x] Keep `permOp` beside `permAction` in `TensorPower.lean`, as the underlying
-  endomorphism used by core and example formulas. Define `permDual` using `permOp`
-  at inverse permutations.
+  endomorphism used by core and example formulas. Use `permOp d σ⁻¹` directly
+  for adjoints; the redundant `permDual` definition and its alias-specific helpers are removed.
 - [x] Keep `permRep`, `PermModule`, `permAlgHom`, and the range/span helpers private
   to `DCT.lean`, where they support Maschke and density. Derive `permRep` from
   `permAction` using Mathlib's standard conversion and remove `permMonoidHom`.

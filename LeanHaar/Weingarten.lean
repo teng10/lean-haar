@@ -41,7 +41,7 @@ coefficient vector of the orthogonal projection.
 
 * `SchurWeyl.gram_system_solvable` — abstract Gram-system solvability in any finite
   dimensional inner product space (orthogonal projection onto a finite-dimensional span).
-* `SchurWeyl.permDual_eq_conjTranspose` — `V_d^†(σ)` is the conjugate transpose of
+* `SchurWeyl.permOp_inv_eq_conjTranspose` — `V_d^†(σ)` is the conjugate transpose of
   `V_d(σ)` in the computational basis (so it is the genuine Hermitian adjoint).
 * `SchurWeyl.endVec_apply`, `SchurWeyl.inner_endVec_endVec` — vectorization reads the
   matrix entries and preserves the Hilbert–Schmidt inner product.
@@ -89,25 +89,19 @@ theorem gram_system_solvable {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
 
 /-! ### Permutation operators and their Hermitian adjoints -/
 
-/-- The Hermitian adjoint `V_d^†(σ)` of the permutation operator, defined as the inverse
-permutation operator `V_d(σ⁻¹)`. The lemma `permDual_eq_conjTranspose` confirms this is the
-conjugate transpose of `V_d(σ)` in the computational basis. -/
-def permDual (d : ℕ) {k : ℕ} (σ : Equiv.Perm (Fin k)) : Module.End ℂ (TensV d k) :=
-  permOp d σ⁻¹
-
 /-- Notation for the Hilbert–Schmidt pairing `⟪V_d(σ), O⟫ = Tr(V_d^†(σ) O)`, which is the
 quantity every statement below is phrased in. It is `local`, so it only abbreviates the
 statements in this file: the underlying term is literally
-`LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O)`, unchanged for downstream users.
+`LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O)`, unchanged for downstream users.
 `inner_endVec_perm_eq_trace` justifies reading it as an inner product. -/
-local notation "⟪" σ ", " O "⟫_HS" => LinearMap.trace ℂ _ (permDual _ σ ∘ₗ O)
+local notation "⟪" σ ", " O "⟫_HS" => LinearMap.trace ℂ _ (permOp _ σ⁻¹ ∘ₗ O)
 
 /-- `V_d^†(σ)` is the conjugate transpose of `V_d(σ)` in the computational basis, i.e. it
 is the genuine Hermitian adjoint of the permutation operator. -/
-theorem permDual_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
-    toEndMatrix d k (permDual d σ) = (toEndMatrix d k (permOp d σ))ᴴ := by
+theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
+    toEndMatrix d k (permOp d σ⁻¹) = (toEndMatrix d k (permOp d σ))ᴴ := by
   ext I J
-  simp only [permDual, permOp, Matrix.conjTranspose_apply, toEndMatrix_permAction]
+  simp only [permOp, Matrix.conjTranspose_apply, toEndMatrix_permAction]
   have e1 : ((σ⁻¹ : Equiv.Perm (Fin k)).symm) = σ := by simp [Equiv.Perm.inv_def]
   rw [e1]
   have hiff : (J = I ∘ σ.symm) ↔ (I = J ∘ σ) := by
@@ -159,30 +153,8 @@ lemma inner_endVec_endVec {d k : ℕ} (X Y : Module.End ℂ (TensV d k)) :
 equals the Hilbert–Schmidt inner product `Tr(V_d^†(σ) O)`. -/
 theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)) :
     ⟪endVec (permOp d σ), endVec O⟫_ℂ = ⟪σ, O⟫_HS := by
-  rw [PiLp.inner_apply]
-  simp only [RCLike.inner_apply, endVec]
-  rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
-  rw [show ((permDual d σ) ∘ₗ O) = (permDual d σ).comp O from rfl]
-  rw [LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)]
-  rw [Matrix.trace]
-  simp only [Matrix.diag_apply, Matrix.mul_apply]
-  rw [Fintype.sum_prod_type]
-  have key : ∀ I J : Fin k → Fin d,
-      (starRingEnd ℂ) (toEndMatrix d k (permOp d σ) I J) = toEndMatrix d k (permDual d σ) J I := by
-    intro I J
-    simp only [permDual, permOp, toEndMatrix_permAction]
-    have e1 : ((σ⁻¹ : Equiv.Perm (Fin k)).symm) = σ := by simp [Equiv.Perm.inv_def]
-    rw [e1]
-    have hiff : (I = J ∘ σ.symm) ↔ (J = I ∘ σ) := by
-      constructor
-      · intro h; funext x; rw [h]; simp [Function.comp]
-      · intro h; funext x; rw [h]; simp [Function.comp]
-    by_cases h : I = J ∘ σ.symm
-    · rw [if_pos h, if_pos (hiff.mp h)]; simp
-    · rw [if_neg h, if_neg (fun hh => h (hiff.mpr hh))]; simp
-  simp_rw [key]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl (fun y _ => Finset.sum_congr rfl (fun x _ => mul_comm _ _))
+  rw [inner_endVec_endVec, ← permOp_inv_eq_conjTranspose, ← toEndMatrix_comp]
+  exact (LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k) _).symm
 
 /-! ### The Weingarten moment system -/
 
@@ -204,12 +176,12 @@ theorem weingarten_linear_system_solvable (O : Module.End ℂ (TensV d k)) :
 
 /-- Trace against `V_d^†(σ)` of a linear combination of permutation operators expands
 linearly over the combination. -/
-theorem trace_permDual_comp_sum (σ : Equiv.Perm (Fin k)) (c : Equiv.Perm (Fin k) → ℂ) :
+theorem trace_permOp_inv_comp_sum (σ : Equiv.Perm (Fin k)) (c : Equiv.Perm (Fin k) → ℂ) :
     ⟪σ, (∑ π, c π • permOp d π)⟫_HS = ∑ π, c π * ⟪σ, permOp d π⟫_HS := by
   set T : Module.End ℂ (TensV d k) →ₗ[ℂ] ℂ :=
     (LinearMap.trace ℂ (TensV d k)).comp
-      (LinearMap.llcomp ℂ (TensV d k) (TensV d k) (TensV d k) (permDual d σ))
-  have hT : ∀ g, T g = LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ g) := fun g => rfl
+      (LinearMap.llcomp ℂ (TensV d k) (TensV d k) (TensV d k) (permOp d σ⁻¹))
+  have hT : ∀ g, T g = LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ g) := fun g => rfl
   rw [← hT, map_sum]
   simp_rw [map_smul, smul_eq_mul, hT]
 
@@ -234,21 +206,19 @@ theorem weingarten_moment_operator_spec (O : Module.End ℂ (TensV d k)) :
       ∀ σ, ⟪σ, (∑ π, c π • permOp d π)⟫_HS = ⟪σ, O⟫_HS := by
   obtain ⟨c, hc⟩ := weingarten_linear_system_solvable O
   refine ⟨c, sum_smul_permOp_mem_span c, fun σ => ?_⟩
-  rw [trace_permDual_comp_sum, ← hc σ]
+  rw [trace_permOp_inv_comp_sum, ← hc σ]
 
 /-! ### Connection to the Haar moment operator
 
-The actual moment operator `M = 𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]` (a Bochner integral over the
-Haar probability measure on the unitary group `U(d)`) is not constructed here, as Mathlib
-currently lacks the compactness/measurability instances and Haar measure on
-`Matrix.unitaryGroup`. However, two properties of that integral are exactly what is needed
-to deduce Theorem 10, and the theorem below proves the full conclusion from them:
+`LeanHaar.Haar` constructs the moment operator `M = 𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`
+by integrating matrix entries against the Haar probability measure on `U(d)`.
+The theorem below derives its Weingarten decomposition from two properties,
+proved there for that integral:
 
-* **(P1)** `M ∈ span (permImage d k)`. For the Haar integral this is Schur–Weyl duality:
-  by left/right invariance of the Haar measure, `W^{⊗k} M W^{†⊗k} = M` for every unitary
-  `W`, so `M` commutes with all `g^{⊗k}` (every operator is a `ℂ`-combination of unitaries),
-  i.e. `M` lies in the centralizer of the diagonal action, which equals `span (permImage)`
-  by `SchurWeyl.schur_weyl`.
+* **(P1)** `M ∈ span (permImage d k)`. Left invariance of Haar measure gives
+  `W^{⊗k} M W^{†⊗k} = M` for every unitary `W`. The diagonal-torus argument and
+  singular value decomposition extend commutation to every `g^{⊗k}`.
+  Schur–Weyl duality then gives span membership (`SchurWeyl.momentOp_mem_span`).
 * **(P2)** `Tr(V_d^†(σ) M) = Tr(V_d^†(σ) O)` for all `σ`. For the Haar integral the
   integrand `Tr(V_d^†(σ) U^{⊗k} O U^{†⊗k}) = Tr(U^{†⊗k} V_d^†(σ) U^{⊗k} O) = Tr(V_d^†(σ) O)`
   is constant in `U` (since `V_d(σ)` commutes with `U^{⊗k}`), and the Haar measure is a
@@ -274,7 +244,7 @@ theorem weingarten_moment_decomposition_of_props (O M : Module.End ℂ (TensV d 
   rw [hperm] at hMspan
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hMspan
   refine ⟨c, hc.symm, fun σ => ?_⟩
-  rw [← hMtrace σ, ← hc, trace_permDual_comp_sum]
+  rw [← hMtrace σ, ← hc, trace_permOp_inv_comp_sum]
 
 end SchurWeyl
 

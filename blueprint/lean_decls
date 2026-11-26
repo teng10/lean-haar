@@ -23,12 +23,11 @@ SchurWeyl.span_permImage_le_centralizer_diagImage
 SchurWeyl.schur_weyl
 SchurWeyl.gram_system_solvable
 SchurWeyl.permOp
-SchurWeyl.permDual
-SchurWeyl.permDual_eq_conjTranspose
+SchurWeyl.permOp_inv_eq_conjTranspose
 SchurWeyl.endVec
 SchurWeyl.inner_endVec_perm_eq_trace
 SchurWeyl.weingarten_linear_system_solvable
-SchurWeyl.trace_permDual_comp_sum
+SchurWeyl.trace_permOp_inv_comp_sum
 SchurWeyl.sum_smul_permOp_mem_span
 SchurWeyl.weingarten_moment_operator_spec
 SchurWeyl.weingarten_moment_decomposition_of_props
@@ -65,7 +64,7 @@ SchurWeyl.integrable_actOn_entry
 SchurWeyl.momentMatrix
 SchurWeyl.momentOp
 SchurWeyl.toEndMatrix_momentOp
-SchurWeyl.trace_permDual_actOn
+SchurWeyl.trace_permOp_inv_actOn
 SchurWeyl.momentOp_trace
 SchurWeyl.conj_actOn
 SchurWeyl.momentOp_conj_unitary

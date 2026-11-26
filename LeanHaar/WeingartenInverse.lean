@@ -120,7 +120,7 @@ theorem linearIndependent_permOp (h : k ≤ d) :
 
 /-- The **Weingarten Gram matrix**: `weingartenGram d k σ π = Tr(V_d^†(σ) V_d(π))`. -/
 def weingartenGram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
-  fun σ π => LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ permOp d π)
+  fun σ π => LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ permOp d π)
 
 /-- The Weingarten Gram matrix is the Gram matrix of the vectorized permutation operators.
 This identity transfers Mathlib's results on `Matrix.gram` to `weingartenGram`. -/
@@ -168,7 +168,7 @@ theorem weingartenGram_det_ne_zero (h : k ≤ d) : (weingartenGram d k).det ≠ 
 
 /-- The **Weingarten target vector**: `weingartenVec d k O σ = Tr(V_d^†(σ) O)`. -/
 def weingartenVec (d k : ℕ) (O : Module.End ℂ (TensV d k)) : Equiv.Perm (Fin k) → ℂ :=
-  fun σ => LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O)
+  fun σ => LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O)
 
 /-- For `k ≤ d`, a coefficient vector `c` solves the linear system with matrix
 `weingartenGram d k` and right-hand side `b` if and only if `c = (weingartenGram d k)⁻¹ *ᵥ b`.

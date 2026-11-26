@@ -18,14 +18,9 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
   The permutation operator $V_d(\sigma) \in \text{End}(V^{\otimes k})$ is the linear map corresponding to $\sigma \in S_k$.
 \end{definition}
 
-\begin{definition}[Adjoint Permutation Operators]\label{def:permDual}
-  \lean{SchurWeyl.permDual}\uses{def:permAction, def:TensV}\leanok
-  The dual permutation operator $V_d^\dagger(\sigma)$ is defined as the permutation operator of $\sigma^{-1}$.
-\end{definition}
-
-\begin{theorem}[Hermitian Adjoint Agreement]\label{thm:permDual_eq_conjTranspose}
-  \lean{SchurWeyl.permDual_eq_conjTranspose}\uses{def:toEndMatrix, def:permOp, def:permDual, lem:toEndMatrix_permAction}\leanok
-  In the computational basis of $V^{\otimes k}$, the matrix representation of $V_d^\dagger(\sigma)$ is the conjugate transpose of the matrix representation of $V_d(\sigma)$.
+\begin{theorem}[Hermitian Adjoint Agreement]\label{thm:permOp_inv_eq_conjTranspose}
+  \lean{SchurWeyl.permOp_inv_eq_conjTranspose}\uses{def:toEndMatrix, def:permOp, lem:toEndMatrix_permAction}\leanok
+  {\chat In the computational basis of $V^{\otimes k}$, the matrix of $V_d(\sigma^{-1})$ is the conjugate transpose of the matrix of $V_d(\sigma)$. We therefore write $V_d(\sigma)^\dagger$ mathematically and use \texttt{permOp d $\sigma^{-1}$} in Lean.}
 \end{theorem}
 
 \begin{definition}[Matrix Vectorization]\label{def:endVec}
@@ -34,7 +29,7 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{definition}
 
 \begin{theorem}[The Trace Bridge]\label{thm:inner_endVec_perm_eq_trace}
-  \lean{SchurWeyl.inner_endVec_perm_eq_trace}\uses{def:permOp, def:permDual, def:tensorBasis, def:endVec, lem:toEndMatrix_permAction}\leanok
+  \lean{SchurWeyl.inner_endVec_perm_eq_trace}\uses{def:permOp, def:tensorBasis, def:endVec, thm:permOp_inv_eq_conjTranspose}\leanok
   The Euclidean inner product of the vectorizations of $V_d(\sigma)$ and $O$ equals the trace of their product:
   \begin{equation}
     \langle \text{endVec}(V_d(\sigma)), \text{endVec}(O) \rangle = \text{Tr}(V_d^\dagger(\sigma) O)
@@ -50,8 +45,8 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
   always has at least one solution $c: S_k \to \mathbb{C}$.
 \end{theorem}
 
-\begin{lemma}[Adjoint Trace Linearity]\label{lem:trace_permDual_comp_sum}
-  \lean{SchurWeyl.trace_permDual_comp_sum}\uses{def:permDual, def:permOp}\leanok
+\begin{lemma}[Adjoint Trace Linearity]\label{lem:trace_permOp_inv_comp_sum}
+  \lean{SchurWeyl.trace_permOp_inv_comp_sum}\uses{def:permOp}\leanok
   The trace against $V_d^\dagger(\sigma)$ is linear in combinations of permutation operators.
 \end{lemma}
 
@@ -61,7 +56,7 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{lemma}
 
 \begin{theorem}[Existence of Moment Representation Operator]\label{thm:weingarten_moment_operator_spec}
-  \lean{SchurWeyl.weingarten_moment_operator_spec}\uses{thm:weingarten_linear_system_solvable, lem:sum_smul_permOp_mem_span, lem:trace_permDual_comp_sum, def:permOp, def:permImage, def:permDual}\leanok
+  \lean{SchurWeyl.weingarten_moment_operator_spec}\uses{thm:weingarten_linear_system_solvable, lem:sum_smul_permOp_mem_span, lem:trace_permOp_inv_comp_sum, def:permOp, def:permImage}\leanok
   There exists a linear combination $M = \sum_{\pi} c_\pi V_d(\pi)$ lying in $\text{Span}(\mathcal{P}_{d,k})$ whose traces match $O$:
   \begin{equation}
     \text{Tr}(V_d^\dagger(\sigma) M) = \text{Tr}(V_d^\dagger(\sigma) O) \quad \text{for all } \sigma \in S_k
@@ -70,7 +65,7 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 
 {\chat
 \begin{theorem}[Moment Operator Decomposition from Trace and Span Properties]\label{thm:weingarten_moment_decomposition_of_props}
-  \lean{SchurWeyl.weingarten_moment_decomposition_of_props}\uses{lem:trace_permDual_comp_sum, def:permImage, def:permOp, def:permDual}\leanok
+  \lean{SchurWeyl.weingarten_moment_decomposition_of_props}\uses{lem:trace_permOp_inv_comp_sum, def:permImage, def:permOp}\leanok
   If $M$ lies in $\text{Span}(\mathcal{P}_{d,k})$ and has $\text{Tr}(V_d^\dagger(\sigma) M) = \text{Tr}(V_d^\dagger(\sigma) O)$ for all $\sigma$, then there exist coefficients $c$ such that $M=\sum_\pi c_\pi V_d(\pi)$ and $c$ solves the Weingarten system.
 \end{theorem}
 } % end revision color
@@ -122,13 +117,13 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 \end{theorem}
 
 \begin{definition}[Weingarten Gram Matrix]\label{def:weingartenGram}
-  \lean{SchurWeyl.weingartenGram}\uses{def:permDual, def:permOp, def:TensV}\leanok
+  \lean{SchurWeyl.weingartenGram}\uses{def:permOp, def:TensV}\leanok
   The Weingarten Gram matrix is defined by $G_{\sigma, \pi} = \text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$.
 \end{definition}
 
 {\chat
 \begin{definition}[Weingarten Target Vector]\label{def:weingartenVec}
-  \lean{SchurWeyl.weingartenVec}\uses{def:permDual, def:TensV}\leanok
+  \lean{SchurWeyl.weingartenVec}\uses{def:permOp, def:TensV}\leanok
   For an operator $O$, the target vector is
   \[u_\sigma = \text{Tr}(V_d^\dagger(\sigma) O).\]
 \end{definition}
@@ -285,13 +280,13 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
   The matrix representation of the Haar moment operator matches the Haar moment matrix.
 \end{theorem}
 
-\begin{theorem}[Pointwise Trace Invariance under Conjugation]\label{thm:trace_permDual_actOn}
-  \lean{SchurWeyl.trace_permDual_actOn}\uses{def:permDual, def:actOn, def:diagAction, thm:diagAction_unitary_left, thm:permAction_diagAction_comm}\leanok
+\begin{theorem}[Pointwise Trace Invariance under Conjugation]\label{thm:trace_permOp_inv_actOn}
+  \lean{SchurWeyl.trace_permOp_inv_actOn}\uses{def:permOp, def:actOn, def:diagAction, thm:diagAction_unitary_left, thm:permAction_diagAction_comm}\leanok
   The trace against $V_d^\dagger(\sigma)$ is invariant under unitary conjugation of the operator.
 \end{theorem}
 
 \begin{theorem}[Trace Invariance of Moment Operator]\label{thm:momentOp_trace}
-  \lean{SchurWeyl.momentOp_trace}\uses{def:momentOp, def:permDual, def:toEndMatrix, def:actOn, thm:trace_permDual_actOn, thm:toEndMatrix_momentOp, thm:integrable_actOn_entry, def:haarProb}\leanok
+  \lean{SchurWeyl.momentOp_trace}\uses{def:momentOp, def:permOp, def:toEndMatrix, def:actOn, thm:trace_permOp_inv_actOn, thm:toEndMatrix_momentOp, thm:integrable_actOn_entry, def:haarProb}\leanok
   The moment operator preserves the traces:
   \begin{equation}
     \text{Tr}(V_d^\dagger(\sigma) \mathbb{E}[U^{\otimes k} O (U^\dagger)^{\otimes k}]) = \text{Tr}(V_d^\dagger(\sigma) O)
@@ -408,6 +403,6 @@ We extend this commutation property to all matrices using a diagonal-torus argum
 \end{theorem}
 
 \begin{theorem}[Weingarten Moments for Haar Integral]\label{thm:weingarten_moment_haar}
-  \lean{SchurWeyl.weingarten_moment_haar}\uses{def:momentOp, def:permOp, def:permDual, thm:momentOp_mem_span, thm:momentOp_trace, thm:weingarten_moment_decomposition_of_props}\leanok
+  \lean{SchurWeyl.weingarten_moment_haar}\uses{def:momentOp, def:permOp, thm:momentOp_mem_span, thm:momentOp_trace, thm:weingarten_moment_decomposition_of_props}\leanok
   The Haar moment operator is a linear combination of the permutation operators whose coefficients solve the Weingarten system.
 \end{theorem}

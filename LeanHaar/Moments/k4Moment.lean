@@ -228,7 +228,7 @@ lemma trace_permOp (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
     LinearMap.trace ℂ (TensV d 4) (permOp d τ) = (d : ℂ) ^ (numCyc τ) := by
   have h : weingartenGram d 4 1 τ = LinearMap.trace ℂ (TensV d 4) (permOp d τ) := by
     unfold weingartenGram
-    rw [permDual_comp_permOp]
+    rw [← permOp_mul]
     simp
   rw [← h, weingartenGram_eq_card]
   simp only [Equiv.Perm.one_def, Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
@@ -239,7 +239,7 @@ lemma trace_permOp (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
 lemma weingartenGram_closed (d : ℕ) (σ π : Equiv.Perm (Fin 4)) :
     weingartenGram d 4 σ π = (d : ℂ) ^ (numCyc (σ⁻¹ * π)) := by
   unfold weingartenGram
-  rw [permDual_comp_permOp, trace_permOp]
+  rw [← permOp_mul, trace_permOp]
 
 /-! ### The core inversion identity (Part 1)
 The heart of the computation is the identity `∑_μ Wg(μ⁻¹ν) · d^{#cycles(μ)} = [ν = 1]`

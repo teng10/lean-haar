@@ -9,17 +9,16 @@ import LeanHaar.TensorPower.Matrix
 # Elementary identities on the tensor power `(ℂ^d)^{⊗k}`
 
 The permutation operators `SchurWeyl.permOp` are the underlying linear maps of
-`SchurWeyl.permAction`, and `SchurWeyl.permDual` uses inverse permutations. The
+`SchurWeyl.permAction`; their adjoints are `permOp d σ⁻¹`. The
 moment computations for `k = 1, 2, 4` share these identities and the trace of the
 identity operator. They are proved here for every `k`, independently of Haar
 integration and any particular moment formula.
 
 ## Main results
 
-* `SchurWeyl.permOp_one`, `SchurWeyl.permDual_one`: the operators attached to the identity
-  permutation are the identity map.
+* `SchurWeyl.permOp_one`: the operator attached to the identity permutation is the
+  identity map.
 * `SchurWeyl.permOp_mul`: `V_d(σ π) = V_d(σ) V_d(π)`.
-* `SchurWeyl.permDual_comp_permOp`: `V_d^†(σ) V_d(π) = V_d(σ⁻¹ π)`.
 * `SchurWeyl.trace_id_tensV`: `Tr(id) = d^k` on `(ℂ^d)^{⊗k}`.
 -/
 
@@ -38,21 +37,11 @@ theorem permOp_one (k : ℕ) : permOp d (1 : Equiv.Perm (Fin k)) = LinearMap.id 
   exact congrArg (fun e : TensV d k ≃ₗ[ℂ] TensV d k => e.toLinearMap)
     (map_one (permAction d k))
 
-/-- The dual permutation operator attached to the identity permutation is the identity map. -/
-theorem permDual_one (k : ℕ) : permDual d (1 : Equiv.Perm (Fin k)) = LinearMap.id := by
-  rw [permDual, inv_one]
-  exact permOp_one d k
-
 /-- The permutation operators form a representation: `V_d(σ π) = V_d(σ) V_d(π)`. -/
 theorem permOp_mul (σ π : Equiv.Perm (Fin k)) :
     permOp d (σ * π) = permOp d σ ∘ₗ permOp d π := by
   exact congrArg (fun e : TensV d k ≃ₗ[ℂ] TensV d k => e.toLinearMap)
     (map_mul (permAction d k) σ π)
-
-/-- `V_d^†(σ) V_d(π) = V_d(σ⁻¹ π)`: the permutation operators form a representation. -/
-theorem permDual_comp_permOp (σ π : Equiv.Perm (Fin k)) :
-    permDual d σ ∘ₗ permOp d π = permOp d (σ⁻¹ * π) := by
-  rw [permDual, permOp_mul]
 
 /-- The trace of the identity of `(ℂ^d)^{⊗k}` is the dimension `d^k` of that space. -/
 theorem trace_id_tensV (d k : ℕ) :

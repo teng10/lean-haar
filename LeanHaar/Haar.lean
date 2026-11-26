@@ -188,35 +188,35 @@ theorem toEndMatrix_momentOp (O : Module.End ℂ (TensV d k)) :
 `(U†)^{⊗k} ∘ U^{⊗k} = id`, conjugating `O` by `U` does not change the value
 `Tr(V_d^†(σ) · )`.
 -/
-theorem trace_permDual_actOn (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k))
+theorem trace_permOp_inv_actOn (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k))
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ actOn O U) =
-      LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O) := by
-  convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) ( diagAction d k ( Matrix.toLin' U ) ) using 1;
-  · convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ diagAction d k ( Matrix.toLin' U ) ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1;
-    convert LinearMap.trace_mul_comm ℂ ( permDual d σ ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) * diagAction d k ( Matrix.toLin' U ) ) using 1;
-    simp +decide [ mul_assoc, SchurWeyl.permDual, SchurWeyl.permOp, SchurWeyl.permAction_diagAction_comm, -map_inv ];
+    LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U) =
+      LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
+  convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ∘ₗ O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) ( diagAction d k ( Matrix.toLin' U ) ) using 1;
+  · convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ∘ₗ diagAction d k ( Matrix.toLin' U ) ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1;
+    convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) * diagAction d k ( Matrix.toLin' U ) ) using 1;
+    simp +decide [ mul_assoc, SchurWeyl.permOp, SchurWeyl.permAction_diagAction_comm, -map_inv ];
     rfl;
-  · convert LinearMap.trace_mul_comm ℂ ( permDual d σ ∘ₗ O ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ∘ₗ diagAction d k ( Matrix.toLin' U ) ) using 1;
+  · convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ∘ₗ O ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ∘ₗ diagAction d k ( Matrix.toLin' U ) ) using 1;
     · rw [ SchurWeyl.diagAction_unitary_left U ] ; aesop ( simp_config := { singlePass := true } ) ;
-    · convert LinearMap.trace_mul_comm ℂ ( diagAction d k ( Matrix.toLin' U ) ∘ₗ ( permDual d σ ∘ₗ O ) ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1
+    · convert LinearMap.trace_mul_comm ℂ ( diagAction d k ( Matrix.toLin' U ) ∘ₗ ( permOp d σ⁻¹ ∘ₗ O ) ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1
 
 /-
 **Property (P2).** The Haar moment operator has the same `Tr(V_d^†(σ) · )` values
 as `O` for every permutation `σ`.
 -/
 theorem momentOp_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)) :
-    LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ momentOp O) =
-      LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O) := by
+    LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ momentOp O) =
+      LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
   have h_trace_eq : ∀ (f g : Module.End ℂ (TensV d k)), LinearMap.trace ℂ (TensV d k) (f ∘ₗ g) = Matrix.trace (toEndMatrix d k f * toEndMatrix d k g) := by
     intros f g; exact (by
     unfold toEndMatrix; simp +decide [ ← LinearMap.toMatrix_comp ] ;
     convert LinearMap.trace_eq_matrix_trace ℂ ( tensorBasis d k ) ( f ∘ₗ g ) using 1);
   rw [ h_trace_eq, h_trace_eq, SchurWeyl.toEndMatrix_momentOp ];
-  have h_trace_eq : ∫ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permDual d σ)) * (toEndMatrix d k (actOn O U))) ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permDual d σ)) * (toEndMatrix d k O)) ∂(haarProb d) := by
-    have h_trace_eq : ∀ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permDual d σ)) * (toEndMatrix d k (actOn O U))) = Matrix.trace ((toEndMatrix d k (permDual d σ)) * (toEndMatrix d k O)) := by
+  have h_trace_eq : ∫ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k (actOn O U))) ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k O)) ∂(haarProb d) := by
+    have h_trace_eq : ∀ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k (actOn O U))) = Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k O)) := by
       intro U
-      have := SchurWeyl.trace_permDual_actOn σ O U
+      have := SchurWeyl.trace_permOp_inv_actOn σ O U
       simp_all +decide [ SchurWeyl.toEndMatrix ];
     simp only [ h_trace_eq ];
   convert h_trace_eq using 1;
@@ -564,9 +564,9 @@ theorem weingarten_moment_haar (O : Module.End ℂ (TensV d k)) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
       momentOp O = ∑ π : Equiv.Perm (Fin k), c π • permOp d π ∧
       ∀ σ : Equiv.Perm (Fin k),
-        LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ O) =
+        LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) =
           ∑ π : Equiv.Perm (Fin k),
-            c π * LinearMap.trace ℂ (TensV d k) (permDual d σ ∘ₗ permOp d π) :=
+            c π * LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ permOp d π) :=
   weingarten_moment_decomposition_of_props O (momentOp O) (momentOp_mem_span O)
     (fun σ => momentOp_trace σ O)
 

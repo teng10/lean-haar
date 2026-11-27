@@ -193,6 +193,40 @@ theorem toEndMatrix_momentOp (O : Module.End ℂ (TensV d k)) :
     toEndMatrix d k (momentOp O) = momentMatrix O := by
   simp [momentOp]
 
+/-! ### Trace integrals and the moment operator -/
+
+/-- The trace of a composition on `(ℂ^d)^{⊗k}`, expanded in the tensor basis. -/
+theorem trace_comp_eq_sum_toEndMatrix (Y X : Module.End ℂ (TensV d k)) :
+    LinearMap.trace ℂ (TensV d k) (Y ∘ₗ X)
+      = ∑ I : Fin k → Fin d, ∑ J : Fin k → Fin d,
+          toEndMatrix d k Y I J * toEndMatrix d k X J I := by
+  rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
+  have hcomp : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (Y ∘ₗ X)
+      = toEndMatrix d k Y * toEndMatrix d k X := toEndMatrix_comp _ _
+  rw [hcomp]
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
+
+/-- Each function `U ↦ Tr[Y · actOn P U]` is Haar integrable. -/
+theorem integrable_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
+    Integrable (fun U => LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U)) (haarProb d) := by
+  simp_rw [trace_comp_eq_sum_toEndMatrix]
+  exact integrable_finsetSum _ fun I _ =>
+    integrable_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _
+
+/-- **Bridge to the moment operator**: averaging a trace against the conjugation action is the
+same as contracting with the Haar moment operator. -/
+theorem haar_integral_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
+    (∫ U, LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U) ∂(haarProb d))
+      = LinearMap.trace ℂ (TensV d k) (Y ∘ₗ momentOp P) := by
+  simp_rw [trace_comp_eq_sum_toEndMatrix]
+  rw [integral_finsetSum _ fun I _ => integrable_finsetSum _ fun J _ =>
+    (integrable_actOn_entry P J I).const_mul _]
+  refine Finset.sum_congr rfl fun I _ => ?_
+  rw [integral_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _]
+  refine Finset.sum_congr rfl fun J _ => ?_
+  rw [integral_const_mul, toEndMatrix_momentOp]
+  rfl
+
 /-! ### Property (P2): the trace identity -/
 
 /-
@@ -220,26 +254,9 @@ as `O` for every permutation `σ`.
 theorem momentOp_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)) :
     LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ momentOp O) =
       LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-  have h_trace_eq : ∀ (f g : Module.End ℂ (TensV d k)), LinearMap.trace ℂ (TensV d k) (f ∘ₗ g) = Matrix.trace (toEndMatrix d k f * toEndMatrix d k g) := by
-    intros f g; exact (by
-    unfold toEndMatrix; simp +decide [ ← LinearMap.toMatrix_comp ] ;
-    convert LinearMap.trace_eq_matrix_trace ℂ ( tensorBasis d k ) ( f ∘ₗ g ) using 1);
-  rw [ h_trace_eq, h_trace_eq, SchurWeyl.toEndMatrix_momentOp ];
-  have h_trace_eq : ∫ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k (actOn O U))) ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k O)) ∂(haarProb d) := by
-    have h_trace_eq : ∀ U : Matrix.unitaryGroup (Fin d) ℂ, Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k (actOn O U))) = Matrix.trace ((toEndMatrix d k (permOp d σ⁻¹)) * (toEndMatrix d k O)) := by
-      intro U
-      have := SchurWeyl.trace_permOp_inv_actOn σ O U
-      simp_all +decide [ SchurWeyl.toEndMatrix ];
-    simp only [ h_trace_eq ];
-  convert h_trace_eq using 1;
-  · simp +decide [ Matrix.trace, Matrix.mul_apply, momentMatrix ];
-    rw [ MeasureTheory.integral_finsetSum ];
-    · rw [ Finset.sum_congr rfl ];
-      intro i hi; rw [ MeasureTheory.integral_finsetSum ] ;
-      · exact Finset.sum_congr rfl fun _ _ => by rw [ MeasureTheory.integral_const_mul ] ;
-      · exact fun j _ => MeasureTheory.Integrable.const_mul ( SchurWeyl.integrable_actOn_entry O j i ) _;
-    · exact fun i _ => MeasureTheory.integrable_finsetSum _ fun j _ => MeasureTheory.Integrable.const_mul ( SchurWeyl.integrable_actOn_entry O j i ) _;
-  · simp
+  rw [← haar_integral_trace_comp_actOn]
+  simp_rw [trace_permOp_inv_actOn]
+  simp
 
 /-! ### Unitary invariance of the moment operator -/
 
@@ -271,9 +288,9 @@ theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
     toEndMatrix_momentOp O
   refine' ( toEndMatrix d k ).injective _;
   -- We'll use the fact that `toEndMatrix d k` is linear and multiplicative to simplify the expression.
-  have h_linear : ∀ (A B : Module.End ℂ (TensV d k)), toEndMatrix d k (A ∘ₗ B) = toEndMatrix d k A * toEndMatrix d k B := by
-    intros A B; exact (by
-    convert LinearMap.toMatrix_comp ( tensorBasis d k ) ( tensorBasis d k ) ( tensorBasis d k ) A B using 1);
+  have h_linear (A B : Module.End ℂ (TensV d k)) :
+      toEndMatrix d k (A ∘ₗ B) = toEndMatrix d k A * toEndMatrix d k B :=
+    toEndMatrix_comp A B
   have h_integral : ∀ (I J : Fin k → Fin d), ∫ U : Matrix.unitaryGroup (Fin d) ℂ, (toEndMatrix d k (actOn O (W * U))) I J ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, (toEndMatrix d k (actOn O U)) I J ∂(haarProb d) := by
     have h_integral : ∀ (f : Matrix.unitaryGroup (Fin d) ℂ → ℂ), MeasureTheory.Integrable f (haarProb d) → ∫ U : Matrix.unitaryGroup (Fin d) ℂ, f (W * U) ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, f U ∂(haarProb d) := by
       intro f hf;
@@ -581,41 +598,6 @@ theorem weingarten_moment_haar (O : Module.End ℂ (TensV d k)) :
             c π * LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ permOp d π) :=
   weingarten_moment_decomposition_of_props O (momentOp O) (momentOp_mem_span O)
     (fun σ => momentOp_trace σ O)
-
-/-! ### Trace integrals and the moment operator -/
-
-/-- The trace of a composition on `(ℂ^d)^{⊗k}`, expanded in the tensor basis. -/
-theorem trace_comp_eq_sum_toEndMatrix (Y X : Module.End ℂ (TensV d k)) :
-    LinearMap.trace ℂ (TensV d k) (Y ∘ₗ X)
-      = ∑ I : Fin k → Fin d, ∑ J : Fin k → Fin d,
-          toEndMatrix d k Y I J * toEndMatrix d k X J I := by
-  rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
-  have hcomp : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (Y ∘ₗ X)
-      = toEndMatrix d k Y * toEndMatrix d k X := toEndMatrix_comp _ _
-  rw [hcomp]
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
-
-/-- Each function `U ↦ Tr[Y · actOn P U]` is Haar integrable. -/
-theorem integrable_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
-    Integrable (fun U => LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U)) (haarProb d) := by
-  simp_rw [trace_comp_eq_sum_toEndMatrix]
-  exact integrable_finsetSum _ fun I _ =>
-    integrable_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _
-
-/-- **Bridge to the moment operator**: averaging a trace against the conjugation action is the
-same as contracting with the Haar moment operator. -/
-theorem haar_integral_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
-    (∫ U, LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U) ∂(haarProb d))
-      = LinearMap.trace ℂ (TensV d k) (Y ∘ₗ momentOp P) := by
-  simp_rw [trace_comp_eq_sum_toEndMatrix]
-  rw [integral_finsetSum _ fun I _ => integrable_finsetSum _ fun J _ =>
-    (integrable_actOn_entry P J I).const_mul _]
-  refine Finset.sum_congr rfl fun I _ => ?_
-  rw [integral_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _]
-  refine Finset.sum_congr rfl fun J _ => ?_
-  rw [integral_const_mul, toEndMatrix_momentOp]
-  rfl
-
 
 end SchurWeyl
 

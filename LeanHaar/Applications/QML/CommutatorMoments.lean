@@ -29,7 +29,7 @@ variable {d : ℕ}
 
 /-- The same average, with `U` replaced by `U⁻¹`: this is legitimate because the Haar measure is
 inversion invariant. -/
-theorem haar_integral_trace_comp_actOn_inv_tensorPow_two [NeZero d] [Fact (2 ≤ d)]
+theorem haar_integral_trace_comp_actOn_inv_tensorPow_two [Fact (2 ≤ d)]
     (M : Matrix (Fin d) (Fin d) ℂ) (Y : Module.End ℂ (TensV d 2)) :
     (∫ U, LinearMap.trace ℂ (TensV d 2) (Y ∘ₗ actOn (tensorPow d 2 M) U⁻¹) ∂(haarProb d))
       = cId d M * LinearMap.trace ℂ (TensV d 2) Y
@@ -61,7 +61,7 @@ private theorem trace_commutator_sq (A B : Matrix (Fin d) (Fin d) ℂ) :
 
 The swap trick turns the two quartic traces into contractions of `(U† O U)^{⊗2}` against the
 fixed operators `𝔽 (H ⊗ H)` and `𝔽 (H² ⊗ 1)`, which the second Haar moment evaluates. -/
-theorem haar_integral_trace_commutator_sq [NeZero d] [Fact (2 ≤ d)]
+theorem haar_integral_trace_commutator_sq [Fact (2 ≤ d)]
     (O H : Matrix (Fin d) (Fin d) ℂ) :
     (∫ UA, (⁅H, conjBy UA⁻¹ O⁆ * ⁅H, conjBy UA⁻¹ O⁆).trace ∂(haarProb d))
       = 2 * cSwap d O * ((H.trace) ^ 2 - d * (H * H).trace) := by

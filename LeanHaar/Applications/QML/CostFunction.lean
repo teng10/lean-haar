@@ -45,7 +45,7 @@ theorem haar_expectation_cost [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) :
   haar_integral_trace_conj ρ O
 
 /-- The second moment of the cost function. -/
-theorem haar_expectation_cost_sq [NeZero d] [Fact (2 ≤ d)] (ρ O : Matrix (Fin d) (Fin d) ℂ) :
+theorem haar_expectation_cost_sq [Fact (2 ≤ d)] (ρ O : Matrix (Fin d) (Fin d) ℂ) :
     (∫ U, cost ρ O U ^ 2 ∂(haarProb d)) = cId d ρ * (O.trace) ^ 2 + cSwap d ρ * (O * O).trace := by
   have hpt : ∀ U : Matrix.unitaryGroup (Fin d) ℂ,
       cost ρ O U ^ 2

@@ -59,7 +59,7 @@ def cSwap (d : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
 
 /-- **Second Haar moment as an operator identity**:
 `𝔼_U [(U M U†)^{⊗2}] = cId · 𝟙 + cSwap · 𝔽`. -/
-theorem momentOp_tensorPow_two [NeZero d] [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ) :
+theorem momentOp_tensorPow_two [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ) :
     momentOp (tensorPow d 2 M) = cId d M • LinearMap.id + cSwap d M • 𝔽 d := by
   have hswap : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorPow d 2 M) = (M * M).trace := by
     rw [tensorPow, trace_swap_comp_tensorOp]
@@ -72,7 +72,7 @@ theorem momentOp_tensorPow_two [NeZero d] [Fact (2 ≤ d)] (M : Matrix (Fin d) (
 
 /-- **Second Haar moment, contracted form.** For any operator `Y` on `TensV d 2`,
 `𝔼_U Tr[Y (U M U†)^{⊗2}] = cId · Tr Y + cSwap · Tr(𝔽 Y)`. -/
-theorem haar_integral_trace_comp_actOn_tensorPow_two [NeZero d] [Fact (2 ≤ d)]
+theorem haar_integral_trace_comp_actOn_tensorPow_two [Fact (2 ≤ d)]
     (M : Matrix (Fin d) (Fin d) ℂ) (Y : Module.End ℂ (TensV d 2)) :
     (∫ U, LinearMap.trace ℂ (TensV d 2) (Y ∘ₗ actOn (tensorPow d 2 M) U) ∂(haarProb d))
       = cId d M * LinearMap.trace ℂ (TensV d 2) Y

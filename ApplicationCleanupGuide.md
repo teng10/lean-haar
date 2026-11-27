@@ -70,6 +70,34 @@ Check semantic conventions, assumptions, public compatibility and all consumers;
 do not erase meaningful distinctions merely because expressions are equal.
 Report whether keeping a name is technically required or a design preference.
 
+## Stage contributions to a dependency in their own folder
+
+Some results extend a dependency's interface more than this project's mathematics.
+Keep the ones you would propose upstream in a folder named for that dependency,
+with each file written so that it could be contributed unchanged.
+
+- **Qualify by statement.** A declaration belongs there when its statement uses
+  only the dependency and the standard library, and it completes an interface the
+  dependency already has. A result that needs a project definition stays in the project.
+- **Mirror the destination.** Use the dependency's namespaces, naming and index
+  conventions. Import only the dependency, and name the upstream file each section
+  is intended for.
+- **Use the dependency's natural generality.** Remove incidental project parameters,
+  such as a fixed index type, before staging a result.
+- **Build on the dependency's constructors.** A new bundled object should obtain its
+  laws from existing structure where it can, in place of a parallel proof.
+- **Keep the bridge with the consumer.** The theorem identifying a project result
+  with a staged object is project mathematics. State it after the main result, so
+  that a change in the dependency cannot break that result.
+- **Do not stage what only one proof needs.** A step that merely rephrases a single
+  argument stays private there, even when its statement is generic.
+
+Candidates usually sit in three places: private helpers in applications whose
+statements mention only dependency types; general algebra or analysis proved inside
+a main-theorem file; and project definitions that repeat something the dependency
+or the standard library already provides. Replace the last kind; do not stage it.
+Record in the module map which staged files have no consumer yet.
+
 ## Keep representations and assumptions explicit
 
 Distinguish mathematical objects from their coordinate representations and from

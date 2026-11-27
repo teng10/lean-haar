@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-11-13: **43 library modules**, plus the library
+Current working-tree structure, 2026-11-18: **43 library modules**, plus the library
 umbrella and test suite. The library has three jobs: prove the Haar integration
 formula, make it usable for random circuits, and apply it to concrete calculations.
 
@@ -43,7 +43,7 @@ for the physical shadow model and quantum objects used by some standalone exampl
 | `SupportingDocs/` | Shared trace contractions, integration facts and algebraic channels. | No application or evaluated-moment imports; application-owned helpers live with their consumers. |
 | `Circuits/` | Registers, placed gates, independent circuits, disjoint layers and brickwork. | General parameters; no four-qubit paper notation. |
 | `Applications/` | Protocols, observables and paper-specific formulas. | Uses shared results to establish the intended calculation. |
-| `ForPhyslib/` | Local additions to Physlib's existing POVM API. | Depends on Physlib, not LeanHaar mathematics. |
+| `ForPhyslib/` | Local additions to Physlib's POVM API, intended for contribution upstream. | Depends on Physlib, not LeanHaar mathematics. |
 | `Examples/` | Three independent demonstrations. | Not steps in the maintained Haar/application proof chain. |
 
 ## Core mathematics
@@ -263,7 +263,7 @@ monotone has not yet been evaluated.
 
 | Module | What it does | Why it is kept |
 | --- | --- | --- |
-| [ForPhyslib/POVM](../LeanHaar/ForPhyslib/POVM.lean) | Extends Physlib's existing POVM with unitary-basis measurement and its Born trace formula. | Shared physical measurement support for `UnitarySnapshots`; intended for Physlib, but not yet upstream. |
+| [ForPhyslib/POVM](../LeanHaar/ForPhyslib/POVM.lean) | Extends Physlib's existing POVM with unitary-basis measurement, the continuity of its effects and its Born trace formula. | Shared physical measurement support for `UnitarySnapshots` and `Observation59`; intended for Physlib, but not yet upstream. |
 | [Examples/UnitaryCommutant](../LeanHaar/Examples/UnitaryCommutant.lean) | Proves the two-dimensional unitary commutant result through an irreducible representation. | Retains a distinct elementary Schur-lemma example; not used by core `SchurWeyl`. |
 | [Examples/PauliTwirling](../LeanHaar/Examples/PauliTwirling.lean) | Computes a finite Pauli average of a Bloch-form matrix. | Retains the standalone finite-twirling example. It is neither the Haar theorem nor a Pauli-shadow protocol. |
 | [Examples/EulerAngleIntegral](../LeanHaar/Examples/EulerAngleIntegral.lean) | Evaluates an unnormalized sine-weighted coordinate integral. | Retains the explicit integration example. Its measure is not proved equal to `haarProb`. |
@@ -271,6 +271,11 @@ monotone has not yet been evaluated.
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
 | [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples, layer laws and the four-qubit connection. | Checks the circuit user interface and its semantics. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
+
+The channel-mixture and depolarizing-channel contribution is deferred in the local Git
+stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`), outside the active library.
+The POVM extension and the algebraic inverse in `SupportingDocs/DepolarizingChannel`
+remain in use by classical shadows.
 
 ## File boundaries after cleanup
 
@@ -281,7 +286,7 @@ vectorization entry/inner-product laws are beside `endVec` in `TensorPower/Vecto
 The earlier helper relocation left the main moment and application theorem bodies
 unchanged. The following count records that earlier layout; extracting vectorization
 adds one module. Two old support
-files become three folder-owned helpers, so the library now has 43 modules.
+files become three folder-owned helpers, so the library has 43 active modules.
 
 Earlier consolidations moved `PolyIndep` into `PermutationCentralizer`,
 `IndependentMoments` into `Circuit`, and `UnitaryTensor` into `LocalGate`.

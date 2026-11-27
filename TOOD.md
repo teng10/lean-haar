@@ -346,6 +346,17 @@ Historical step, superseded by the shared circuit route below.
   The library now has 43 modules, including six in SupportingDocs.
 - [x] Complete build, safety checks and independent implementation reviews.
 
+## Physlib contribution candidates — 2026-11-18
+
+- [x] Defer the optional channel-mixture and depolarizing-channel contribution
+  in local stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`).
+  Its module and umbrella import are removed; the library has 43 active modules.
+- [x] Keep the continuity of `POVM.unitaryBasis` effects in `ForPhyslib/POVM`,
+  for any finite index type, and retain the algebraic inverse used by Observation59.
+- [ ] Revisit the Physlib channel contribution when a concrete consumer needs a
+  bundled CPTP channel. Identifying the Haar channel with `CPTPMap.depolarizing`
+  at `p = 1/(d + 1)` remains optional future work.
+
 ## Remaining follow-ups
 
 - [ ] Reconsider `diagActionUnits`, `glAction`, and `unitaryAction` only when a

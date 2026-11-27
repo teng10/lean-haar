@@ -2,7 +2,8 @@
 
 Inventory date: 2026-10-02.
 
-**Current ownership update, 2026-11-13:** the library has 43 modules. The former
+**Current ownership update, 2026-11-18:** the library has 43 active modules. The optional
+`CPTPMap` contribution is deferred in a local stash (see the module map). The former
 SupportingDocs/HaarMoments is replaced by the trace readout API in
 [Haar](LeanHaar/Haar.lean), the first/second corollaries in
 [Moments/TraceMoments](LeanHaar/Moments/TraceMoments.lean), and the QML calculation in

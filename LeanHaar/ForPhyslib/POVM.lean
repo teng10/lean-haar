@@ -9,7 +9,8 @@ import QuantumInfo.Measurements.POVM
 
 Local extensions intended for contribution to Physlib. The `POVM` type and its
 `measure` probabilities already come from Physlib; this module adds measurement in
-a unitary-rotated computational basis and the trace formula for those probabilities.
+a unitary-rotated computational basis, the continuity of its effects in the unitary,
+and the trace formula for those probabilities.
 
 These extensions depend only on Physlib and are not yet upstream. LeanHaar-specific
 snapshot conversions and Haar averaging belong in the classical-shadow application.
@@ -43,6 +44,13 @@ def unitaryBasis {n : Type*} [Fintype n] [DecidableEq n]
     ((unitaryBasis U).mats b).mat =
       star (U : Matrix n n ℂ) * Matrix.single b b 1 * (U : Matrix n n ℂ) := by
   simp [unitaryBasis, HermitianMat.conj_apply_mat, Matrix.star_eq_conjTranspose]
+
+/-- The effects of the rotated-basis measurement depend continuously on the unitary. -/
+theorem continuous_unitaryBasis_mats {n : Type*} [Fintype n] [DecidableEq n] (b : n) :
+    Continuous (fun U : Matrix.unitaryGroup n ℂ => (unitaryBasis U).mats b) := by
+  unfold unitaryBasis
+  apply (HermitianMat.continuous_conj _).comp
+  fun_prop
 
 /-- A POVM's outcome probability is the Born trace coefficient. -/
 theorem measure_eq_trace {n X : Type*} [Fintype n] [DecidableEq n]

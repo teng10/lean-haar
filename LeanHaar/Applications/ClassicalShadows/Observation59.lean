@@ -161,16 +161,11 @@ theorem haarMeasurementChannel_rightInverse [Fact (2 ≤ d)]
 
 /-! ### Born-weighted Haar reconstruction -/
 
-private lemma continuous_unitaryBasis_mats (b : Fin d) :
-    Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ => (POVM.unitaryBasis U).mats b) := by
-  unfold POVM.unitaryBasis
-  apply (HermitianMat.continuous_conj _).comp
-  fun_prop
-
 private lemma continuous_bornWeighted_snapshot (ρ : MState (Fin d)) (b : Fin d) :
     Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       ((POVM.unitaryBasis U).measure ρ b : ℝ) • (POVM.unitaryBasis U).mats b) :=
-  ((continuous_unitaryBasis_mats b).inner continuous_const).smul (continuous_unitaryBasis_mats b)
+  ((POVM.continuous_unitaryBasis_mats b).inner continuous_const).smul
+    (POVM.continuous_unitaryBasis_mats b)
 
 private lemma continuous_bornWeighted_snapshots (ρ : MState (Fin d)) :
     Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>

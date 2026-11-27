@@ -1,6 +1,6 @@
 # Definition summary and cleanup status
 
-Updated: 2026-11-13 (43 library modules, three shared support modules and eight circuit modules). Original review: 2026-09-25.
+Updated: 2026-11-18 (43 library modules, three shared support modules and eight circuit modules). Original review: 2026-09-25.
 
 The earlier reorganization inventory recorded **100 active definitions, abbreviations,
 and structures**, plus **14 explicit instances**, across 35 modules. These counts
@@ -427,6 +427,13 @@ to arbitrary operators; there is no new local probability or weight definition.
 connects the raw snapshot to it. `LinearMap.toMatrix'_toLin'` cancels the
 matrix–endomorphism–matrix round trip. These replace duplicate unfolding in the
 Born-rule and Haar proofs. The Pauli-only `POVM.unitaryBasis_mats_apply` is removed.
+`POVM.continuous_unitaryBasis_mats`, formerly a private lemma of Observation59, now sits
+beside the definition and holds for any finite index type.
+
+The optional channel-mixture and depolarizing-channel contribution is deferred in a
+local Git stash; see [ModuleMap](docs/ModuleMap.md#physlib-extensions-examples-and-checks).
+It is outside the active library. The algebraic `LinearMap.depolarizingChannel`
+and its inverse remain in use by Observation59.
 
 ### Observation59.lean — no public definitions
 

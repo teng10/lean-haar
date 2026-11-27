@@ -21,11 +21,9 @@ It provides:
   `momentOp O = ∑_{π ∈ S₄} c_π(O) • V_d(π)`, where the coefficient `c_π(O)` is assembled
   exactly as in the notebook, `c_π(O) = ∑_{σ ∈ S₄} Wg(π⁻¹σ) · Tr(V_d^†(σ) O)`.
 
-The notebook groups the traces `Tr(V_d^†(σ) O)` by the cycle type of `σ`, using a single symbol
-`Tr(V_j O)` per cycle type. That grouping is exact only when `σ ↦ Tr(V_d^†(σ) O)` is constant
-on conjugacy classes; for a general operator `O` the six four-cycles (say) contribute six
-genuinely different traces. We therefore keep all `24` traces distinct in the general theorem
-`k4_moment` (which is then true for *every* `O`).
+As in the notebook, `k4_moment` keeps all `24` traces `Tr(V_d^†(σ) O)` distinct.
+For a general operator `O`, these traces need not agree within a conjugacy class.
+Using one trace value per cycle type requires constancy on each conjugacy class.
 
 ## The Weingarten values (Part 1)
 
@@ -53,7 +51,8 @@ namespace SchurWeyl.K4
 `Equiv.Perm.cycleType` lists only the non-trivial cycles, so we add back the fixed points. -/
 def numCyc (σ : Equiv.Perm (Fin 4)) : ℕ := σ.cycleType.card + (4 - σ.cycleType.sum)
 /-- The index `0,…,4` of the cycle type of a permutation of `Fin 4`:
-`0 ↦ (4)`, `1 ↦ (3,1)`, `2 ↦ (2,2)`, `3 ↦ (2,1,1)`, `4 ↦ (1,1,1,1)`. -/
+`0 ↦ (4)`, `1 ↦ (3,1)`, `2 ↦ (2,2)`, `3 ↦ (2,1,1)`, `4 ↦ (1,1,1,1)`.
+This encoding also indexes the finite count tables in the inversion proof. -/
 def ctIdx (σ : Equiv.Perm (Fin 4)) : ℕ :=
   if σ.cycleType = {4} then 0
   else if σ.cycleType = {3} then 1
@@ -76,7 +75,9 @@ noncomputable def wgNum (i : ℕ) (d : ℂ) : ℂ :=
   else d ^ 4 - 8 * d ^ 2 + 6              -- (1,1,1,1)
 
 /-- The **Weingarten function** `Wg(σ, d)` for `S₄`, depending only on the cycle type of `σ`.
-These are exactly the values computed in `notebooks/kCoefficients.ipynb`. -/
+These are exactly the values computed in `notebooks/kCoefficients.ipynb`.
+The rational expression is defined for all complex `d`; `k4_moment` proves its Haar
+interpretation for natural dimensions with `4 ≤ d`. -/
 noncomputable def wgVal (d : ℂ) (σ : Equiv.Perm (Fin 4)) : ℂ :=
   wgNum (ctIdx σ) d / (d ^ 2 * Pden d)
 
@@ -111,7 +112,7 @@ lemma card_inv_conj (d : ℕ) (g τ : Equiv.Perm (Fin 4)) :
     simp [Function.comp_apply]
 
 /-- `numCyc` is a class function of `τ`. -/
-lemma numCyc_conj' (g κ : Equiv.Perm (Fin 4)) : numCyc (g * κ * g⁻¹) = numCyc κ := by
+lemma numCyc_conj (g κ : Equiv.Perm (Fin 4)) : numCyc (g * κ * g⁻¹) = numCyc κ := by
   simp only [numCyc, Equiv.Perm.cycleType_conj]
 
 lemma card_rep_id (d : ℕ) :
@@ -214,7 +215,7 @@ lemma card_invariant_eq_pow_numCyc (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
                Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3] : List _),
         ∃ g, τ = g * τ' * g⁻¹ := by decide
   obtain ⟨τ', hmem, g, rfl⟩ := hex τ
-  rw [card_inv_conj, numCyc_conj']
+  rw [card_inv_conj, numCyc_conj]
   fin_cases hmem
   · rw [card_rep_id, show numCyc (1 : Equiv.Perm (Fin 4)) = 4 from by decide]
   · rw [card_rep_swap, show numCyc (Equiv.swap (0 : Fin 4) 1) = 3 from by decide]
@@ -372,9 +373,6 @@ lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
   field_simp [hd0, hP]
   unfold Pden
   ring
-
-lemma numCyc_conj (g κ : Equiv.Perm (Fin 4)) : numCyc (g * κ * g⁻¹) = numCyc κ := by
-  exact numCyc_conj' g κ
 
 lemma ctIdx_conj (g κ : Equiv.Perm (Fin 4)) : ctIdx (g * κ * g⁻¹) = ctIdx κ := by
   simp only [ctIdx, Equiv.Perm.cycleType_conj]

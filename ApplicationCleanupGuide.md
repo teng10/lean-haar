@@ -118,7 +118,24 @@ Do not weaken checks to make a reorganization pass. Measure dependency or build-
 claims instead of inferring them from fewer files. Use independent review to check
 both the change and the claims made about it.
 
+### Verify reader-facing documentation
+
+After every cleanup, verify the reader-facing reference documents against the
+resulting code, even when they need no edits. Include module maps, definition
+inventories and usage guides.
+
+- Check declaration names, public/private status, types, assumptions, conventions
+  and module ownership against the source, not earlier review prose.
+- Check module coverage, dependency diagrams, links and affected examples.
+  Recompute any stated totals with a clear counting policy; distinguish active
+  declarations from comments and generated declarations.
+- Describe the current interface in reference documents. Keep removal logs,
+  migration history and proposed work in separate records. Distinguish the current
+  working tree from a committed release when pending files are included.
+- Have an independent reviewer check agreement between the documentation and code.
+  Record which documents were checked, corrections made, and verification limits,
+  including generated pages or diagrams that were not rebuilt.
+
 Keep project-specific plans, findings, validation evidence and history in separate
-review records. Distinguish proposed work from completed work. Update the project's
-module map and migration notes when ownership changes; keep this guide focused on
-reusable design principles.
+review records. Distinguish proposed work from completed work; keep this guide
+focused on reusable design principles.

@@ -1,6 +1,6 @@
 # Definition summary and cleanup status
 
-Updated: 2026-11-13 (43 library modules, six shared support modules and eight circuit modules). Original review: 2026-09-25.
+Updated: 2026-11-13 (43 library modules, three shared support modules and eight circuit modules). Original review: 2026-09-25.
 
 The earlier reorganization inventory recorded **100 active definitions, abbreviations,
 and structures**, plus **14 explicit instances**, across 35 modules. These counts
@@ -47,9 +47,8 @@ removed. DCT semisimplicity and density proofs are now private theorems.
 
 | Module | Current contents and role |
 | --- | --- |
-| [SupportingDocs/TensorPowerBasics](LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation identities, `trace_id_tensV`, and matrix compatibility. Vectorization entries and Hilbert–Schmidt inner products now live beside `endVec` in `TensorPower/Vectorization`. No new definitions. |
-| [SupportingDocs/Swap](LeanHaar/SupportingDocs/Swap.lean) | The existing `𝔽` definition, swap identities, matrix entries, and traces, extracted from the second-moment example and tensor traces. |
-| [SupportingDocs/TensorPowerTraces](LeanHaar/SupportingDocs/TensorPowerTraces.lean) | The existing `tensorOp`, `tensorPow`, and `conjBy` definitions and their trace/conjugation API. It no longer imports `Moments/k1Moment` or `Moments/k2Moment`. |
+| [TensorPower/Swap](LeanHaar/TensorPower/Swap.lean) | The existing `𝔽` definition, swap identities, matrix entries, and traces. It imports no Haar or Weingarten module. |
+| [TensorPower/Trace](LeanHaar/TensorPower/Trace.lean) | The existing `conjBy` definition and the tensor trace and contraction formulas. `tensorOp`, `tensorPow` and their entry and composition laws are in `TensorPower/Matrix`, and `actOn_tensorOp` is in `Haar`. |
 | [MagicMonotone/RankOneCalculus](LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) | Generic rank-one sum composition and kernel theorems used by Equation24, under the unchanged `InnerProductSpace` namespace. Summation bookkeeping is private; no new definitions. |
 | [SupportingDocs/HaarInvariance](LeanHaar/SupportingDocs/HaarInvariance.lean) | The existing four auxiliary Haar instances, compact-group invariance facts, and integration support. Each instance has one declaration. No new measure is defined. |
 | [Moments/TraceMoments](LeanHaar/Moments/TraceMoments.lean) | First and second Haar moments of arbitrary matrices, including `cId`, `cSwap` and the identity/swap and contracted formulas. Uses the existing k1/k2 results; public names remain under `SchurWeyl`. |
@@ -57,7 +56,11 @@ removed. DCT semisimplicity and density proofs are now private theorems.
 | [SupportingDocs/TraceContractions](LeanHaar/SupportingDocs/TraceContractions.lean) | Four bundled trace-contraction maps on formal tensors of endomorphisms, with evaluation lemmas, under `LinearMap`. `traceMulLeft` composes existing Mathlib maps. |
 | [SupportingDocs/DepolarizingChannel](LeanHaar/SupportingDocs/DepolarizingChannel.lean) | The isotropic linear map, its candidate inverse, and the equivalence with proved inverse laws, under `LinearMap`. Both new support modules require only Mathlib. |
 
-The existing `SupportingDocs` directory retains its name and now has six modules.
+The existing `SupportingDocs` directory retains its name and now has three modules.
+The former `TensorPowerBasics`, `Swap` and `TensorPowerTraces` contents are under
+`TensorPower/`: `permOp_one` and `permOp_mul` in `TensorPower`, `trace_id_tensV` and the
+`tensorOp` family in `TensorPower/Matrix`, and the rest in `TensorPower/Swap` and
+`TensorPower/Trace`.
 The former `HaarMoments` contents are divided between `Haar`, `Moments/TraceMoments`
 and `QML/CommutatorMoments`; `RankOneCalculus` is local to MagicMonotone. The generic
 trace-expansion and integral bridge are in `Haar`; `endVec_apply` and
@@ -135,7 +138,7 @@ The `permAlgHom` shorthand and its forwarding/membership helpers are removed;
 the proof uses `(permRep d k).asAlgebraHom` directly. `permRep` forgets the
 explicit inverse data supplied by `permAction` to use Mathlib’s representation/module API.
 
-### TensorPower/Matrix.lean — 2 definitions
+### TensorPower/Matrix.lean — 4 definitions
 
 Source: [TensorPower/Matrix.lean](LeanHaar/TensorPower/Matrix.lean).
 
@@ -143,6 +146,8 @@ Source: [TensorPower/Matrix.lean](LeanHaar/TensorPower/Matrix.lean).
 | --- | --- | --- |
 | `tensorBasis` | Standard tensor-product basis. | **Keep the single canonical basis.** The primed duplicate is removed. |
 | `toEndMatrix` | Linear equivalence giving matrix coordinates in that basis. | **Keep the current equivalence and conventions.** An algebra-equivalence redesign is deferred; application compatibility facts live in shared support. |
+| `tensorOp` | Tensor product of a family of matrix operators. | **Keep.** Varying tensor factors are useful; the definition and its implementation remain unchanged. |
+| `tensorPow` | Constant-family specialization of `tensorOp`. | **Keep as the existing matrix-facing specialization.** `diagAction_eq_tensorPow` already supplies the bridge; no core change or new wrapper is needed. Further simplification is optional. |
 
 ### PermutationCentralizer.lean — 1 private definition
 
@@ -215,23 +220,21 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | `momentMatrix` | Entrywise integral defining the Haar-averaged matrix. | **Keep unchanged for now.** Making it private behind a public integral formula is a deferred core proposal. |
 | `momentOp` | Haar twirling applied to an operator. | **Keep as the principal public moment operator.** Uses an ordinary function with the same entrywise-integral implementation; current consumers do not require bundled linearity. |
 
-### SupportingDocs/TensorPowerTraces.lean — 3 definitions
+### TensorPower/Trace.lean — 1 definition
 
-Source: [TensorPowerTraces.lean](LeanHaar/SupportingDocs/TensorPowerTraces.lean).
+Source: [TensorPower/Trace.lean](LeanHaar/TensorPower/Trace.lean).
 
 | Definition | Meaning | Assessment |
 | --- | --- | --- |
-| `tensorOp` | Tensor product of a family of matrix operators. | **Keep in shared application support.** Varying tensor factors are useful; the definition and its implementation remain unchanged. |
-| `tensorPow` | Constant-family specialization of `tensorOp`. | **Keep as the existing matrix-facing specialization.** `diagAction_eq_tensorPow` already supplies the bridge; no core change or new wrapper is needed. Further simplification is optional. |
 | `conjBy` | Matrix conjugation `U M U†`. | **Keep the shared conjugation interface for now.** An existing bundled conjugation API is a possible later application-level simplification, not part of this extraction. |
 
 `matrixOf` and its duplicate round-trip/composition lemmas are removed. Use
 Mathlib's `LinearMap.toMatrix'` and its existing conversion laws directly; the
 substantive tensor and trace identities remain.
 
-### SupportingDocs/Swap.lean — 1 definition
+### TensorPower/Swap.lean — 1 definition
 
-Source: [SupportingDocs/Swap.lean](LeanHaar/SupportingDocs/Swap.lean).
+Source: [TensorPower/Swap.lean](LeanHaar/TensorPower/Swap.lean).
 
 | Definition | Meaning | Current assessment |
 | --- | --- | --- |
@@ -332,7 +335,7 @@ The follow-up adversarial review corrected the initial cleanup, which moved file
 without finishing declaration ownership. The pair-index helpers
 `toEndMatrix_id_pair` and `toEndMatrix_swap_pair` are deleted: existing matrix and
 finite-function lemmas prove the contractions directly. The public
-`contract_smul_id_add_smul_swap` in `SupportingDocs/TensorPowerTraces` contracts
+`contract_smul_id_add_smul_swap` in `TensorPower/Trace` contracts
 `a I + b 𝔽` with independent coefficients. Observation59 applies it after explicitly
 invoking `unitarySnapshotMoment_two`; it has no private contraction wrapper. There is no
 `MomentContraction` file. The two trivial dimension aliases use Mathlib directly,
@@ -500,7 +503,7 @@ Source: [BrickworkLayers.lean](LeanHaar/Applications/MagicMonotone/BrickworkLaye
 | `V34` | Specialization to qubits 3–4. | **Same assessment.** |
 | `V23` | Specialization to qubits 2–3. | **Same assessment.** |
 | `V41` | Specialization across the periodic boundary. | **Same assessment**, documenting the boundary convention. |
-| `hsOverlap` | Inner product of vectorized endomorphisms. | **Keep as application vocabulary.** Its general trace identity now comes from `SupportingDocs/TensorPowerBasics`; the wrapper itself need not move into the core. |
+| `hsOverlap` | Inner product of vectorized endomorphisms. | **Keep as application vocabulary.** Its general trace identity now comes from `TensorPower/Vectorization`; the wrapper itself need not move into the core. |
 | `layerAKet` | Vectorized permutation operator for layer A. | **Keep the curried family.** It appears directly in the paper-facing statements; typed lambdas adapt it to pair-indexed calculus. |
 | `layerBKet` | Corresponding family for layer B. | **Same assessment.** |
 | `layerA` | Explicit rank-one sum for layer A. | **Keep.** A continuous linear map on the vectorized operator space. `MagicMonotone.integral_vecActOn_layerA` proves its independent-gate Haar interpretation. |

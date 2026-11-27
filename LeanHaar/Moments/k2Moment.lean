@@ -1,5 +1,5 @@
 import LeanHaar.Haar
-import LeanHaar.SupportingDocs.Swap
+import LeanHaar.TensorPower.Swap
 
 /-!
 # Example: Computing moments for k = 2

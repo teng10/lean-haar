@@ -2,28 +2,28 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import LeanHaar.Haar
-import LeanHaar.SupportingDocs.TensorPowerBasics
-import LeanHaar.SupportingDocs.Swap
+import Mathlib.LinearAlgebra.UnitaryGroup
+
+import LeanHaar.TensorPower.Swap
 
 /-!
-# Tensor products of matrices, tensor powers of operators, and their traces
+# Traces of tensor products of matrices and of tensor powers of operators
 
 The quantum machine learning and classical-shadow applications share elementary
-linear algebra on the tensor power
-`(ℂ^d)^{⊗k}`: the operator `f 0 ⊗ ⋯ ⊗ f (k-1)`, its matrix entries, how such operators
-multiply, how the conjugation action `SchurWeyl.actOn` acts on them, and the two trace formulas
+linear algebra on the tensor power `(ℂ^d)^{⊗k}`: the two trace formulas
 
 * `Tr(A₀ ⊗ ⋯ ⊗ A_{k-1}) = Tr A₀ ⋯ Tr A_{k-1}`, hence `Tr(g^{⊗k}) = (Tr g)^k`,
-* the swap identity `Tr(𝔽 (A ⊗ B)) = Tr(A B)`, hence `Tr(𝔽 g^{⊗2}) = Tr(g ∘ g)`.
+* the swap identity `Tr(𝔽 (A ⊗ B)) = Tr(A B)`, hence `Tr(𝔽 g^{⊗2}) = Tr(g ∘ g)`,
 
-They are proved here once, for matrices, and transferred to endomorphisms through the matrix
-`LinearMap.toMatrix' g` of `g` in the computational basis. The swap operator comes from
-`Shared.Swap`; this file imports no particular Haar moment formula.
+and related coordinate contractions. They are proved here once, for matrices,
+and transferred to endomorphisms through the matrix `LinearMap.toMatrix' g` of `g` in the
+computational basis. The operators `SchurWeyl.tensorOp` and `SchurWeyl.tensorPow` come from
+`LeanHaar.TensorPower.Matrix` and the swap operator from `LeanHaar.TensorPower.Swap`. This
+file uses no Haar integral and no moment formula; the action of conjugation on tensor
+products, `SchurWeyl.actOn_tensorOp`, is in `LeanHaar.Haar`.
 
 ## Main definitions
 
-* `SchurWeyl.tensorOp`, `SchurWeyl.tensorPow`: tensor products and tensor powers of matrices.
 * `SchurWeyl.conjBy`: the unitary conjugate `U M U†` of a matrix.
 
 ## Main results
@@ -32,7 +32,6 @@ They are proved here once, for matrices, and transferred to endomorphisms throug
   `SchurWeyl.trace_swap_comp_tensorOp`: the traces of tensor products of matrices.
 * `SchurWeyl.trace_diagAction`, `SchurWeyl.trace_swap_comp_diagAction`: the same traces for the
   tensor powers `g^{⊗k}` of an endomorphism.
-* `SchurWeyl.actOn_tensorOp`: conjugating a tensor product conjugates each factor.
 * `SchurWeyl.trace_comp_eq_sum`: the trace of a composition on `ℂ^d`, in matrix entries.
 * `SchurWeyl.trace_comp_mul_toMatrix'`: the Born-weighted operator `Tr(ρ S) · S` is, entrywise,
   the contraction of `S^{⊗2}` against `ρ` in the first tensor factor.
@@ -46,28 +45,14 @@ namespace SchurWeyl
 
 variable {d k : ℕ}
 
-/-! ### Tensor products of matrices -/
-
-/-- The operator `f 0 ⊗ f 1 ⊗ ⋯ ⊗ f (k-1)` on the `k`-fold tensor power of `ℂ^d`. -/
-def tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (TensV d k) :=
-  PiTensorProduct.map (fun m => Matrix.toLin' (f m))
-
-/-- The `k`-fold tensor power `M^{⊗k}` of a single matrix. -/
-def tensorPow (d k : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (TensV d k) :=
-  tensorOp (fun _ : Fin k => M)
+/-! ### Unitary conjugation of a matrix -/
 
 /-- The unitary conjugate `U M U†` of a matrix. -/
 def conjBy (U : Matrix.unitaryGroup (Fin d) ℂ) (M : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
   (U : Matrix (Fin d) (Fin d) ℂ) * M * star (U : Matrix (Fin d) (Fin d) ℂ)
 
-/-- The matrix entries of `f 0 ⊗ ⋯ ⊗ f (k-1)` are products of matrix entries. -/
-theorem toEndMatrix_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) (I J : Fin k → Fin d) :
-    toEndMatrix d k (tensorOp f) I J = ∏ m : Fin k, f m (I m) (J m) := by
-  unfold toEndMatrix tensorOp
-  rw [LinearMap.toMatrix_apply]
-  unfold tensorBasis
-  simp [PiTensorProduct.map_tprod, Basis.piTensorProduct_apply, Matrix.toLin'_apply]
+/-! ### Traces of tensor products of matrices -/
 
 /-- `Tr(A₀ ⊗ ⋯ ⊗ A_{k-1}) = Tr A₀ ⋯ Tr A_{k-1}`. -/
 theorem trace_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) :
@@ -79,27 +64,6 @@ theorem trace_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) :
     rfl
   rw [h]
   simp only [Matrix.trace, Matrix.diag_apply, Finset.prod_univ_sum, Fintype.piFinset_univ]
-
-/-- Tensor products of matrices multiply factorwise. -/
-theorem tensorOp_comp (f g : Fin k → Matrix (Fin d) (Fin d) ℂ) :
-    tensorOp f ∘ₗ tensorOp g = tensorOp (fun m => f m * g m) := by
-  unfold tensorOp
-  rw [← PiTensorProduct.map_comp]
-  exact congrArg _ (funext fun m => (Matrix.toLin'_mul (f m) (g m)).symm)
-
-/-- The diagonal action of a matrix is its tensor power. -/
-theorem diagAction_eq_tensorPow (M : Matrix (Fin d) (Fin d) ℂ) :
-    diagAction d k (Matrix.toLin' M) = tensorPow d k M := rfl
-
-/-- Conjugating a tensor product of matrices by `U^{⊗k}` conjugates each factor. -/
-theorem actOn_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ)
-    (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    actOn (tensorOp f) U =
-      tensorOp (fun m => (U : Matrix (Fin d) (Fin d) ℂ) * f m *
-        star (U : Matrix (Fin d) (Fin d) ℂ)) := by
-  unfold actOn
-  rw [diagAction_eq_tensorPow, diagAction_eq_tensorPow, tensorPow, tensorPow,
-    ← LinearMap.comp_assoc, tensorOp_comp, tensorOp_comp]
 
 /-! ### The swap operator -/
 

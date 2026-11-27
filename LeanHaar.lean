@@ -33,12 +33,11 @@ import LeanHaar.PermutationCentralizer
 import LeanHaar.SchurWeyl
 import LeanHaar.SupportingDocs.DepolarizingChannel
 import LeanHaar.SupportingDocs.HaarInvariance
-import LeanHaar.SupportingDocs.Swap
-import LeanHaar.SupportingDocs.TensorPowerBasics
-import LeanHaar.SupportingDocs.TensorPowerTraces
 import LeanHaar.SupportingDocs.TraceContractions
 import LeanHaar.TensorPower
 import LeanHaar.TensorPower.Matrix
+import LeanHaar.TensorPower.Swap
+import LeanHaar.TensorPower.Trace
 import LeanHaar.TensorPower.Vectorization
 import LeanHaar.Weingarten
 import LeanHaar.WeingartenInverse

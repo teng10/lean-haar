@@ -2,13 +2,13 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import LeanHaar.SupportingDocs.TensorPowerBasics
+import LeanHaar.TensorPower.Matrix
 
 /-!
 # The swap operator on two tensor factors
 
 The operator `𝔽 d` exchanges the two factors of `(ℂ^d)^{⊗2}`. This file provides
-its permutation and adjoint identities, its matrix entries, and the traces of
+its permutation identities and involution law, its matrix entries, and the traces of
 swap and identity. The second moment, tensor trace formulas, quantum machine
 learning example, and classical shadows use this same operator.
 

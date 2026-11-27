@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic
 
 import LeanHaar.TensorPower
@@ -21,6 +22,10 @@ The computation rules describe permutation operators, tensor powers of arbitrary
 endomorphisms, and tensor powers of diagonal endomorphisms. This coordinate API is
 shared by the centralizer proofs, Haar integration, and Weingarten vectorization.
 It does not depend on Schur–Weyl duality or the double-centralizer theorem.
+
+The file also provides the dimension of the tensor power as the trace of its identity
+(`trace_id_tensV`), and the tensor products of matrices `tensorOp` and `tensorPow` with
+their matrix entries and composition law.
 -/
 
 noncomputable section
@@ -40,6 +45,12 @@ def tensorBasis (d k : ℕ) :
 /-- The tensor power is finite-dimensional, witnessed by its standard tensor basis. -/
 instance tensV_module_finite (d k : ℕ) : Module.Finite ℂ (TensV d k) :=
   Module.Finite.of_basis (tensorBasis d k)
+
+/-- The trace of the identity of `(ℂ^d)^{⊗k}` is the dimension `d^k` of that space. -/
+theorem trace_id_tensV (d k : ℕ) :
+    LinearMap.trace ℂ (TensV d k) LinearMap.id = (d : ℂ) ^ k := by
+  rw [LinearMap.trace_id, Module.finrank_eq_card_basis (tensorBasis d k)]
+  simp
 
 /-- Matrix coordinates in `tensorBasis`. Entry `(I, J)` is the coefficient of the
 basis vector at `I` in the image of the basis vector at `J`. The inverse converts
@@ -96,6 +107,35 @@ theorem diagAction_diagonal (f : Fin d → ℂ) (I J : Fin k → Fin d) :
   rw [ toEndMatrix_diagAction ];
   split_ifs <;> simp_all +decide [ Finset.prod_eq_zero_iff, Pi.single_apply ];
   grind
+
+/-! ### Tensor products of matrices -/
+
+/-- The operator `f 0 ⊗ f 1 ⊗ ⋯ ⊗ f (k-1)` on the `k`-fold tensor power of `ℂ^d`. -/
+def tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (TensV d k) :=
+  PiTensorProduct.map (fun m => Matrix.toLin' (f m))
+
+/-- The `k`-fold tensor power `M^{⊗k}` of a single matrix. -/
+def tensorPow (d k : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (TensV d k) :=
+  tensorOp (fun _ : Fin k => M)
+
+/-- The matrix entries of `f 0 ⊗ ⋯ ⊗ f (k-1)` are products of matrix entries. -/
+theorem toEndMatrix_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) (I J : Fin k → Fin d) :
+    toEndMatrix d k (tensorOp f) I J = ∏ m : Fin k, f m (I m) (J m) := by
+  unfold toEndMatrix tensorOp
+  rw [LinearMap.toMatrix_apply]
+  unfold tensorBasis
+  simp [PiTensorProduct.map_tprod, Basis.piTensorProduct_apply, Matrix.toLin'_apply]
+
+/-- Tensor products of matrices multiply factorwise. -/
+theorem tensorOp_comp (f g : Fin k → Matrix (Fin d) (Fin d) ℂ) :
+    tensorOp f ∘ₗ tensorOp g = tensorOp (fun m => f m * g m) := by
+  unfold tensorOp
+  rw [← PiTensorProduct.map_comp]
+  exact congrArg _ (funext fun m => (Matrix.toLin'_mul (f m) (g m)).symm)
+
+/-- The diagonal action of a matrix is its tensor power. -/
+theorem diagAction_eq_tensorPow (M : Matrix (Fin d) (Fin d) ℂ) :
+    diagAction d k (Matrix.toLin' M) = tensorPow d k M := rfl
 
 end SchurWeyl
 

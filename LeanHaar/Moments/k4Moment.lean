@@ -1,7 +1,6 @@
 import LeanHaar.Haar
 import LeanHaar.Weingarten
 import LeanHaar.WeingartenInverse
-import LeanHaar.SupportingDocs.TensorPowerBasics
 
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 

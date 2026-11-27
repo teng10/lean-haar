@@ -45,6 +45,17 @@ noncomputable def permAction (d k : ℕ) :
 def permOp (d : ℕ) {k : ℕ} (σ : Equiv.Perm (Fin k)) : Module.End ℂ (TensV d k) :=
   (permAction d k σ).toLinearMap
 
+/-- The permutation operator attached to the identity permutation is the identity map. -/
+theorem permOp_one (d k : ℕ) : permOp d (1 : Equiv.Perm (Fin k)) = LinearMap.id := by
+  exact congrArg (fun e : TensV d k ≃ₗ[ℂ] TensV d k => e.toLinearMap)
+    (map_one (permAction d k))
+
+/-- The permutation operators form a representation: `V_d(σ π) = V_d(σ) V_d(π)`. -/
+theorem permOp_mul (d : ℕ) {k : ℕ} (σ π : Equiv.Perm (Fin k)) :
+    permOp d (σ * π) = permOp d σ ∘ₗ permOp d π := by
+  exact congrArg (fun e : TensV d k ≃ₗ[ℂ] TensV d k => e.toLinearMap)
+    (map_mul (permAction d k) σ π)
+
 variable {d k : ℕ}
 
 /-- Behavior of `permAction` on elementary tensors. -/

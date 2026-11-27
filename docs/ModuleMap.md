@@ -9,7 +9,7 @@ Arrows point **from a provider to a consumer**. The diagrams show selected mathe
 dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
-The folder-owned helper cleanup is complete: **six SupportingDocs modules** and
+The folder-owned helper cleanup is complete: **three SupportingDocs modules** and
 **eight circuit modules** remain. Public theorem statements and proof bodies are
 preserved. Local build, tests, module-coverage and blueprint checks, API comparison,
 axiom audit (873 declarations) and kernel replay (47 library/test modules) passed
@@ -38,9 +38,9 @@ for the physical shadow model and quantum objects used by some standalone exampl
 
 | Part | Owns | Boundary |
 | --- | --- | --- |
-| Core: `LeanHaar/` and `TensorPower/` | Tensor actions, centralizers, Gram systems and the actual Haar integral. | No application or circuit definitions. |
+| Core: `LeanHaar/` and `TensorPower/` | Tensor actions and their coordinates, swap and tensor-trace identities, centralizers, Gram systems and the actual Haar integral. | No application or circuit definitions. |
 | `Moments/` | Evaluations of the core integral and their matrix/trace corollaries. | `TraceMoments` consumes k1/k2; the main moment files do not import it back. |
-| `SupportingDocs/` | Shared tensor identities, trace contractions, integration facts and algebraic channels. | No application or evaluated-moment imports; application-owned helpers live with their consumers. |
+| `SupportingDocs/` | Shared trace contractions, integration facts and algebraic channels. | No application or evaluated-moment imports; application-owned helpers live with their consumers. |
 | `Circuits/` | Registers, placed gates, independent circuits, disjoint layers and brickwork. | General parameters; no four-qubit paper notation. |
 | `Applications/` | Protocols, observables and paper-specific formulas. | Uses shared results to establish the intended calculation. |
 | `ForPhyslib/` | Local additions to Physlib's existing POVM API. | Depends on Physlib, not LeanHaar mathematics. |
@@ -63,6 +63,9 @@ flowchart TD
   D --> S
   P --> S
   M --> V["TensorPower/Vectorization"]
+  M --> SW["TensorPower/Swap"]
+  SW --> TR["TensorPower/Trace"]
+  M --> H
   V --> W["Weingarten"]
   S --> H["Haar"]
   W --> H
@@ -72,15 +75,17 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; computes action entries. | Gives centralizer proofs, integration and vectorization a common coordinate system. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; computes action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives centralizer proofs, integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
+| [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment` and tensor trace calculations together. It imports no Haar or Weingarten module. |
+| [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
 | [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Proves monomial coefficient independence, then identifies operators commuting with permutations as combinations of diagonal tensor actions. | Provides the polynomial half of duality for all `d,k`. Includes the former `PolyIndep` theorem under its unchanged public name. |
 | [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private. |
 | [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer(diagImage) = span(permImage)`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
-| [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, `actOn` and `momentOp`; proves invariance, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
+| [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, `actOn` and `momentOp`; proves the action on tensor products of matrices, invariance, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
 
 ## Evaluated moments and shared support
 
@@ -94,18 +99,15 @@ the existing `momentOp`; they do not introduce different Haar measures.
 | [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Supplies the weights of the magic calculation, including two-qubit gates with `d = 4`. |
 | [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; imports k1/k2 and tensor traces without changing the main moment files. |
 
-The six support modules provide tensor, trace, invariance and channel facts.
-`TensorPowerBasics` and `Swap` help prove computed moments. Their downstream
-matrix corollaries live in `Moments/TraceMoments`; application-specific proof
-helpers live in the application folders.
+The three support modules provide trace-contraction, invariance and channel facts.
+`k2Moment` uses the swap identities of `TensorPower/Swap`. The downstream matrix
+corollaries in `Moments/TraceMoments` use the trace formulas of `TensorPower/Trace`.
+Application-specific proof helpers live in the application folders.
 
 | Module in `SupportingDocs` | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
-| [TensorPowerBasics](../LeanHaar/SupportingDocs/TensorPowerBasics.lean) | Permutation composition, identity traces and matrix compatibility. | Shared by moment calculations and swap theory. Vectorization entry/inner-product laws now live beside `endVec` in `TensorPower/Vectorization`. |
-| [Swap](../LeanHaar/SupportingDocs/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment` and tensor trace calculations together. |
-| [TensorPowerTraces](../LeanHaar/SupportingDocs/TensorPowerTraces.lean) | Matrix tensor products, conjugation, tensor traces and contraction of identity/swap combinations. | Converts core operators into the matrix calculations used by Haar averages and shadows. It imports `Haar`, but no evaluated moment formula. |
 | [HaarInvariance](../LeanHaar/SupportingDocs/HaarInvariance.lean) | Haar regularity, right/inverse invariance and integration of continuous group actions. | Justifies changes of Haar variables and the projection laws used by circuits, QML and shadows. |
-| [TraceContractions](../LeanHaar/SupportingDocs/TraceContractions.lean) | Bundled trace contractions on formal tensors of endomorphisms. | Expresses Observation 58's finite second/third tensor identities. Its carrier differs from the operators on `TensV` in `TensorPowerTraces`. |
+| [TraceContractions](../LeanHaar/SupportingDocs/TraceContractions.lean) | Bundled trace contractions on formal tensors of endomorphisms. | Expresses Observation 58's finite second/third tensor identities. Its carrier differs from the operators on `TensV` in `TensorPower/Trace`. |
 | [DepolarizingChannel](../LeanHaar/SupportingDocs/DepolarizingChannel.lean) | An algebraic trace-plus-identity linear map and its inverse/equivalence. | Supplies inverse laws after Observation 59 evaluates the Haar channel. It is not a bundled CPTP channel. |
 
 ### Concrete uses of the helper results
@@ -297,7 +299,7 @@ For further cleanup, use these boundaries:
 - A new shared abstraction should simplify an actual consumer. Existing names for
   meaningful paper formulas can remain as small specializations.
 
-The six support files and eight circuit files are organizational choices, not a
+The three support files and eight circuit files are organizational choices, not a
 claim that each must stay separate forever. Remaining splits separate identifiable
 mathematical subjects; merging them would mostly change file size and import scope.
 

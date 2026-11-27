@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Moments.k1Moment
 import LeanHaar.Moments.k2Moment
-import LeanHaar.SupportingDocs.TensorPowerTraces
+import LeanHaar.TensorPower.Trace
 
 /-!
 # Matrix and trace corollaries of the first two Haar moments

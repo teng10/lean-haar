@@ -1,5 +1,4 @@
 import LeanHaar.Haar
-import LeanHaar.SupportingDocs.TensorPowerBasics
 
 /-!
 # Example: Computing moments for k = 1

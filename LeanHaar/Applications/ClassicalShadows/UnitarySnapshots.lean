@@ -2,8 +2,9 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import LeanHaar.Haar
 import LeanHaar.TensorPower
-import LeanHaar.SupportingDocs.TensorPowerTraces
+import LeanHaar.TensorPower.Trace
 import LeanHaar.ForPhyslib.POVM
 
 /-!

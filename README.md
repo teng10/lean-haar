@@ -9,11 +9,11 @@ and magic monotones. It uses the Lean toolchain and dependencies pinned in
 
 | Location | Contents |
 | --- | --- |
-| `LeanHaar/` and `LeanHaar/TensorPower/` | Core tensor actions, matrix coordinates, commutation, double centralizers, Schur–Weyl duality, Weingarten systems, and Haar integration. |
+| `LeanHaar/` and `LeanHaar/TensorPower/` | Core tensor actions, matrix coordinates, swap and tensor-trace identities, vectorization, commutation, double centralizers, Schur–Weyl duality, Weingarten systems, and Haar integration. |
 | [SchurWeyl.lean](LeanHaar/SchurWeyl.lean) | Assembly of the Schur–Weyl duality theorem, formerly `Main.lean`. |
 | [Moments](LeanHaar/Moments) | `k1Moment`, `k2Moment`, and `k4Moment`, with matrix/trace corollaries in `TraceMoments`. |
 | [Circuits](LeanHaar/Circuits) | Eight modules for register coordinates, local gates, schedules, Haar moments, disjoint layers and periodic brickwork. |
-| [SupportingDocs](LeanHaar/SupportingDocs) | Six shared modules for tensor and trace identities, Haar invariance, and algebraic channels. |
+| [SupportingDocs](LeanHaar/SupportingDocs) | Three shared modules for trace contractions, Haar invariance, and algebraic channels. |
 | [ForPhyslib](LeanHaar/ForPhyslib/POVM.lean) | Local POVM extensions intended for Physlib; no LeanHaar dependencies and not yet upstream. |
 | [Applications](LeanHaar/Applications) | QML, ClassicalShadows, and MagicMonotone. |
 | [Examples](LeanHaar/Examples) | Standalone `UnitaryCommutant`, `PauliTwirling`, and `EulerAngleIntegral` examples. |
@@ -69,6 +69,9 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; the physical tensor construction and laws keep their names. |
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Retained action and Haar results are in `LeanHaar.Circuits.HaarMoment`; the unused tensor-averaging route is retired. |
 | `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. The former `endVecEquiv` is now `endVec`; use `map_sum`/`map_smul` for linearity. |
+| `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
+| `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; declaration names and namespaces are unchanged. |
+| `LeanHaar.SupportingDocs.TensorPowerTraces` | `tensorOp`, `tensorPow`, `toEndMatrix_tensorOp`, `tensorOp_comp` and `diagAction_eq_tensorPow` are in `LeanHaar.TensorPower.Matrix`; `actOn_tensorOp` is in `LeanHaar.Haar`; the trace formulas, `diagAction_eq_tensorPow_toMatrix'` and `conjBy` are in `LeanHaar.TensorPower.Trace`. Names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarMoments` | General trace/integral bridge in `LeanHaar.Haar`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; inverse/commutator results in `LeanHaar.Applications.QML.CommutatorMoments`. Public names are unchanged. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | `LeanHaar.Applications.MagicMonotone.RankOneCalculus`; declaration names and proofs are unchanged. |
@@ -77,7 +80,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Applications.ClassicalShadows.PauliShadow` | Retired from the current scope; available in Git history. |
 | `LeanHaar.ForMathlib.*` | `LeanHaar.*`; `Main` becomes `SchurWeyl`. |
 | `LeanHaar.ForMathlib.ForMathlibExamples.k1Moment/k2Moment/k4Moment` | `LeanHaar.Moments.k1Moment/k2Moment/k4Moment`. |
-| `LeanHaar.ForMathlib.ForMathlibExamples.SupportingDocs.*` | `LeanHaar.SupportingDocs.*`. |
+| `LeanHaar.ForMathlib.ForMathlibExamples.SupportingDocs.*` | `LeanHaar.SupportingDocs.*`, then onward as the `LeanHaar.SupportingDocs.*` rows above say. |
 | `LeanHaar.ForMathlib.ForMathlibExamples.QML/ClassicalShadows/MagicMonotone.*` | `LeanHaar.Applications.QML/ClassicalShadows/MagicMonotone.*`. |
 
 The unused `HilbertSpace` wrapper, `Example` smoke test, original wrapper-based

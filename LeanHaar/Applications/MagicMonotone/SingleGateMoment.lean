@@ -2,7 +2,6 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import LeanHaar.Circuits.HaarMoment
 import LeanHaar.Moments.k4Moment
 
 /-!
@@ -35,9 +34,8 @@ two-qubit single-gate moment operator of Section III A of the source is exactly
   coefficient `SchurWeyl.K4.coeff` unfolded.
 * `MagicMonotone.vecMomentOp_endVec`: **Eq. (17)**, `M|X⟩⟩ = |M(X)⟩⟩`: for `4 ≤ d`, the
   ket-bra operator `vecMomentOp d` is the vectorization of the single-gate Haar moment
-  operator. `integral_vecActOn` gives the corresponding operator-valued integral.
-  `HaarLayers` specializes the general circuit layer formula to identify the
-  independent-gate layer sums.
+  operator. `HaarLayers` separately specializes the general circuit layer formula
+  to identify the independent-gate layer sums.
 -/
 
 noncomputable section
@@ -90,21 +88,13 @@ lemma vecMomentOp_apply (X : Module.End ℂ (TensV d 4)) :
   simp only [vecMomentOp, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
     rankOne_apply, smul_smul]
 
-open MeasureTheory
-
-/-- The explicit fourth-moment sum is the operator-valued Haar average. -/
-theorem integral_vecActOn (d : ℕ) (hd : 4 ≤ d) :
-    (∫ U, vecActOn (k := 4) U ∂haarProb d) = vecMomentOp d := by
-  change Circuits.haarMoment d 4 = vecMomentOp d
-  rw [Circuits.haarMoment_eq_weingarten_sum hd]
-  simp only [inv_weingartenGram_four d hd, vecMomentOp]
-
 /-- **Equation (17) of `magic_monotones.pdf`.** For `4 ≤ d`, the ket-bra operator
 `M = ∑_{σ,π} Wg(σ⁻¹π, d) |V_d(σ)⟩⟩⟨⟨V_d(π)|` is the vectorization of the Haar moment
 operator: `M|X⟩⟩ = |M(X)⟩⟩` for every operator `X`. -/
 theorem vecMomentOp_endVec (hd : 4 ≤ d) (X : Module.End ℂ (TensV d 4)) :
     vecMomentOp d (endVec X) = endVec (momentOp X) := by
-  rw [← integral_vecActOn d hd, integral_vecActOn_endVec]
+  simp only [vecMomentOp_apply, momentOp_eq_weingarten_sum hd, map_sum, map_smul,
+    inner_endVec_perm_eq_trace]
 
 end MagicMonotone
 

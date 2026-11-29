@@ -1,6 +1,7 @@
 import LeanHaar.Circuits.HaarMoment
 import LeanHaar.Circuits.LocalGate
-import LeanHaar.Circuits.Brickwork
+import LeanHaar.Circuits.Layer
+import Mathlib.Logic.Equiv.Fin.Rotate
 import LeanHaar.Circuits.Circuit
 import LeanHaar.Applications.MagicMonotone.HaarLayers
 
@@ -17,19 +18,39 @@ open MeasureTheory SchurWeyl SchurWeyl.Circuits
 
 namespace LeanHaarTest
 
+local notation "pairingA" => (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4)
+local notation "pairingB" => Equiv.trans pairingA (finRotate 4)
+local notation "sitesA" => (fun g : Fin 2 =>
+  Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingA))
+local notation "sitesB" => (fun g : Fin 2 =>
+  Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingB))
+
+
 -- This statement uses no commutativity assumption: the first listed gate acts first.
-theorem scheduleChronology {M : Type*} [Monoid M] (A B : M) :
-    scheduleProduct (![A, B] : Fin 2 → M) = B * A := by simp
+theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
+    circuitMoment q k ![first, second] =
+      (∫ U, vecActOn (k := k) (placeUnitary q second U) ∂haarProb (q ^ s)) *
+        (∫ U, vecActOn (k := k) (placeUnitary q first U) ∂haarProb (q ^ s)) := by
+  simp [circuitMoment, List.ofFn_succ]
 
 -- Reusing one placement still samples two independent unitary variables.
-theorem repeatedIndependentGate {d D k : ℕ} (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
+theorem repeatedIndependentGate {d D k : ℕ}
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
     (∫ samples : Fin 2 → Matrix.unitaryGroup (Fin d) ℂ,
-      vecActOn (k := k) (scheduleProduct (fun i => J (samples i)))
-      ∂Measure.pi (fun _ : Fin 2 => haarProb d)) = gateMoment J k := by
-  rw [integral_vecActOn_placed_schedule (fun _ : Fin 2 => J)
-    (fun _ => J.continuous) (fun _ => haarProb d)]
-  change scheduleProduct (fun _ : Fin 2 => gateMoment J k) = _
-  simp
+      vecActOn (k := k) (List.ofFn (fun i => J (samples i))).reverse.prod
+      ∂Measure.pi (fun _ : Fin 2 => haarProb d)) =
+        ∫ U, vecActOn (k := k) (J U) ∂haarProb d := by
+  have hprod (samples : Fin 2 → Matrix.unitaryGroup (Fin d) ℂ) :
+      vecActOn (k := k) (List.ofFn (fun i => J (samples i))).reverse.prod =
+        (List.ofFn (fun i => vecActOn (k := k) (J (samples i)))).reverse.prod := by
+    simpa only [List.map_reverse, List.map_ofFn] using
+      (map_list_prod (vecActOn (d := D) (k := k)).toMonoidHom
+        (List.ofFn (fun i => J (samples i))).reverse)
+  simp_rw [hprod]
+  rw [integral_reverse_prod (fun _ : Fin 2 => fun U => vecActOn (k := k) (J U))
+    (fun _ => vecActOn.continuous.comp J.continuous)]
+  simpa [List.ofFn_succ] using
+    ((vecActOn (d := D) (k := k)).comp J).integral_mul_self_eq (haarProb d)
 
 -- A one-qubit block in a three-qubit register admits the fifth moment.
 private def singleSite : (Fin 1 ↪ Fin 3) where
@@ -37,11 +58,15 @@ private def singleSite : (Fin 1 ↪ Fin 3) where
   inj' _ _ _ := Subsingleton.elim _ _
 
 theorem aboveLocalDimensionIdempotent :
-    gateMoment (placeUnitary 2 singleSite) 5 * gateMoment (placeUnitary 2 singleSite) 5 =
-      gateMoment (placeUnitary 2 singleSite) 5 := by simp
+    (∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2) *
+      (∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2) =
+        ∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2 :=
+  (vecActOn.comp (placeUnitary 2 singleSite)).integral_mul_self_eq (haarProb 2)
 
-theorem aboveLocalDimensionAdjoint : (gateMoment (placeUnitary 2 singleSite) 5).adjoint =
-    gateMoment (placeUnitary 2 singleSite) 5 := by simp
+theorem aboveLocalDimensionAdjoint :
+    (∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2).adjoint =
+      ∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2 :=
+  integral_vecActOn_comp_adjoint _
 
 -- Two one-site gates leave the third site uncovered.
 private def partialSites (g : Fin 2) : Fin 1 ↪ Fin 3 where
@@ -70,27 +95,19 @@ theorem partialLayerLaws :
 private def wrapSites : (Fin 2 ↪ Fin 4) := Function.Embedding.embFinTwo (a := 3) (b := 0) (by decide)
 
 -- The wrapping gate takes site 3 as its first input and site 0 as its second.
-theorem wrapLocalRead (x : Fin (2 ^ 4)) :
-    localRead 2 wrapSites x =
-      finFunctionFinEquiv ![registerEquiv 2 4 x 3, registerEquiv 2 4 x 0] := by
-  simp [wrapSites]
+theorem wrapRestriction (x : Fin 4 → Fin 2) :
+    x ∘ wrapSites = ![x 3, x 0] := by
+  funext a
+  fin_cases a <;> rfl
 
 -- A changed site outside that wrapping block forces a zero matrix entry.
-theorem wrapOutsideEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin (2 ^ 4))
-    (h : registerEquiv 2 4 x 1 ≠ registerEquiv 2 4 y 1) :
-    placeUnitary 2 wrapSites U x y = 0 := by
+theorem wrapOutsideEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin 4 → Fin 2)
+    (h : x 1 ≠ y 1) :
+    placeUnitary 2 wrapSites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) = 0 := by
   have hout : (1 : Fin 4) ∉ Set.range wrapSites := by
     change ¬ ∃ a, wrapSites a = 1
     decide
   exact placeUnitary_apply_eq_zero 2 wrapSites U x y 1 hout h
-
--- Three layers on two sites retain three distinct gate occurrences.
-theorem threeLayerOccurrences : List.ofFn (fun i => (brickworkSchedule 1 3 i 0, brickworkSchedule 1 3 i 1)) =
-    [(0, 1), (1, 0), (0, 1)] := by decide
-
--- Flattening preserves the layer chronology and the oriented boundary gate.
-theorem fourSiteChronology : List.ofFn (fun i => (brickworkSchedule 2 2 i 0, brickworkSchedule 2 2 i 1)) =
-    [(0, 1), (2, 3), (1, 2), (3, 0)] := by decide
 
 -- Site 0 is the least significant digit in the public register encoding.
 theorem registerDigitOrder :
@@ -101,35 +118,21 @@ theorem registerDigitOrder :
 theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ) (sites : Fin length → (Fin s ↪ Fin n))
     (X : Module.End ℂ (TensV (q ^ n) k)) :
     circuitMoment q k sites (endVec X) =
-      ∫ samples, endVec (actOn X (circuitUnitary q sites samples))
+      ∫ samples, endVec (actOn X ((List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod))
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
   circuitMoment_endVec q k sites X
 
 -- The same ensemble formula is available directly for ordinary matrix entries.
 theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ) (sites : Fin length → (Fin s ↪ Fin n))
     (X : Module.End ℂ (TensV (q ^ n) k)) (i j : Fin k → Fin (q ^ n)) :
-    toEndMatrix (q ^ n) k (operatorMap (circuitMoment q k sites) X) i j =
-      ∫ samples, toEndMatrix (q ^ n) k (actOn X (circuitUnitary q sites samples)) i j
-        ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
-  circuitChannel_entry q k sites X i j
-
--- Four qubits, two copies, and three literal matching layers use six fresh gates.
-theorem brickworkMatrixEntries (X : Module.End ℂ (TensV (2 ^ (2 * 2)) 2))
-    (i j : Fin 2 → Fin (2 ^ (2 * 2))) :
-    toEndMatrix (2 ^ (2 * 2)) 2 (operatorMap (brickworkMoment 2 2 2 3) X) i j =
-      ∫ samples : Fin (3 * 2) → Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ,
-        toEndMatrix (2 ^ (2 * 2)) 2 (actOn X (brickworkUnitary 2 2 3 samples)) i j
-        ∂Measure.pi (fun _ : Fin (3 * 2) => haarProb (2 ^ 2)) :=
-  brickworkChannel_entry 2 2 2 3 X i j
-
--- Zero copies are permitted; the public sample type needs no length casts.
-theorem zeroCopyEnsemble :
-    (∫ samples : Fin 6 → Matrix.unitaryGroup (Fin 4) ℂ,
-      vecActOn (k := 0) (brickworkUnitary 2 2 3 samples)
-      ∂Measure.pi (fun _ : Fin 6 => haarProb 4)) = brickworkMoment 2 0 2 3 :=
-  integral_brickworkUnitary 2 0 2 3
-
-theorem emptyBrickwork (q m : ℕ) : brickworkMoment q 0 m 0 = 1 := by simp
+    toEndMatrix (q ^ n) k ((endVec.symm.conj ((circuitMoment q k sites)).toLinearMap) X) i j =
+      ∫ samples, toEndMatrix (q ^ n) k (actOn X ((List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod)) i j
+        ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
+  rw [LinearEquiv.conj_apply_apply]
+  rw [LinearEquiv.symm_symm, ContinuousLinearMap.coe_coe,
+    ← endVec_apply _ (i, j)]
+  rw [LinearEquiv.apply_symm_apply]
+  exact circuitChannel_entry q k sites X i j
 
 -- Gram entries are evaluated by counting index functions: for `d = 5` and `k = 2` the
 -- off-diagonal entry is `5`.
@@ -141,15 +144,17 @@ theorem gramEntryByCounting :
 
 -- Three independent two-qubit gates depolarize all six qubits at one copy.
 theorem oneCopyMatching :
-    circuitMoment 2 1 (oddEdge 3) = (1 / 64 : ℂ) •
+    circuitMoment 2 1 (fun g : Fin 3 => (Function.Embedding.sectR g (Fin 2)).trans
+      (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).toEmbedding) = (1 / 64 : ℂ) •
       InnerProductSpace.rankOne ℂ (endVec (1 : Module.End ℂ (TensV 64 1))) (endVec 1) := by
-  rw [circuitMoment_oddEdge 2 3 (by decide), Fintype.sum_unique, Fintype.sum_unique]
+  rw [circuitMoment_eq_weingarten_sum 2 (by decide)
+    (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6), Fintype.sum_unique, Fintype.sum_unique]
   have hinv : (weingartenGram 4 1)⁻¹ (default : Equiv.Perm (Fin 1)) default = (1 / 4 : ℂ) := by
     rw [Matrix.inv_def, Matrix.det_unique, Matrix.adjugate_subsingleton, Matrix.smul_apply,
       Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', weingartenGram_apply_self,
       pow_one]
     norm_num
-  have hone : (fun i => (default : Fin 3 → Equiv.Perm (Fin 1)) (oddGate 3 i)) = fun _ => 1 :=
+  have hone : (fun i => (default : Fin 3 → Equiv.Perm (Fin 1)) ((finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).symm i).1) = fun _ => 1 :=
     funext fun i => Subsingleton.elim _ _
   rw [hone, sitePerm_one]
   simp only [show 2 ^ 2 = 4 by decide, Pi.default_apply, hinv,
@@ -163,63 +168,68 @@ theorem sitePermUniform (σ : Equiv.Perm (Fin 4)) :
 
 -- Each sample acts on its stated ordered pair, in the register's actual bit coordinates.
 theorem layerUnitaryAEntries
-    (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ) (x y : Fin 16) :
-    MagicMonotone.layerUnitaryA p x y =
-      p.1 (finFunctionFinEquiv ![registerEquiv 2 4 x 0, registerEquiv 2 4 x 1])
-        (finFunctionFinEquiv ![registerEquiv 2 4 y 0, registerEquiv 2 4 y 1]) *
-      p.2 (finFunctionFinEquiv ![registerEquiv 2 4 x 2, registerEquiv 2 4 x 3])
-        (finFunctionFinEquiv ![registerEquiv 2 4 y 2, registerEquiv 2 4 y 3]) := by
-  have h := circuitUnitary_apply_of_disjoint 2 (oddEdge 2) (fun _ _ h => oddEdge_disjoint h)
-    ![p.1, p.2] x y
-  rw [if_pos (fun i hi => absurd (oddEdge_covers i).choose_spec (hi _)), mul_one,
+    (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ)
+    (x y : Fin 4 → Fin 2) :
+    MagicMonotone.layerUnitaryA p (finFunctionFinEquiv x) (finFunctionFinEquiv y) =
+      p.1 (finFunctionFinEquiv ![x 0, x 1]) (finFunctionFinEquiv ![y 0, y 1]) *
+        p.2 (finFunctionFinEquiv ![x 2, x 3]) (finFunctionFinEquiv ![y 2, y 3]) := by
+  have hcover (i : Fin 4) : ∃ g, i ∈ Set.range (sitesA g) :=
+    ⟨(Equiv.symm pairingA i).1, (Equiv.symm pairingA i).2, Equiv.apply_symm_apply pairingA i⟩
+  have h := placed_product_apply_of_disjoint 2 sitesA
+    (pairwise_disjoint_sites pairingA) ![p.1, p.2] x y
+  rw [if_pos (fun i hi => absurd (hcover i).choose_spec (hi _)), mul_one,
     Fin.prod_univ_two] at h
-  have hread (z : Fin 16) :
-      localRead 2 (oddEdge 2 0) z =
-        finFunctionFinEquiv ![registerEquiv 2 4 z 0, registerEquiv 2 4 z 1] ∧
-      localRead 2 (oddEdge 2 1) z =
-        finFunctionFinEquiv ![registerEquiv 2 4 z 2, registerEquiv 2 4 z 3] := by
-    constructor <;> apply congrArg finFunctionFinEquiv <;> funext a <;> fin_cases a <;> rfl
-  simpa only [(hread x).1, (hread x).2, (hread y).1, (hread y).2] using h
+  have hread (z : Fin 4 → Fin 2) :
+      z ∘ sitesA 0 = ![z 0, z 1] ∧ z ∘ sitesA 1 = ![z 2, z 3] := by
+    constructor <;> funext a <;> fin_cases a <;> rfl
+  simpa only [MagicMonotone.layerUnitaryA, List.ofFn_succ, List.ofFn_zero,
+    List.reverse_cons, List.reverse_nil, List.prod_append, List.prod_singleton,
+    List.prod_nil, one_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    (hread x).1, (hread x).2, (hread y).1, (hread y).2] using h
 
 -- The second sample reads the periodic pair as `(3,0)`, preserving its input order.
 theorem layerUnitaryBEntries
-    (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ) (x y : Fin 16) :
-    MagicMonotone.layerUnitaryB p x y =
-      p.1 (finFunctionFinEquiv ![registerEquiv 2 4 x 1, registerEquiv 2 4 x 2])
-        (finFunctionFinEquiv ![registerEquiv 2 4 y 1, registerEquiv 2 4 y 2]) *
-      p.2 (finFunctionFinEquiv ![registerEquiv 2 4 x 3, registerEquiv 2 4 x 0])
-        (finFunctionFinEquiv ![registerEquiv 2 4 y 3, registerEquiv 2 4 y 0]) := by
-  have h := circuitUnitary_apply_of_disjoint 2 (evenEdge 2) (fun _ _ h => evenEdge_disjoint h)
-    ![p.1, p.2] x y
-  rw [if_pos (fun i hi => absurd (evenEdge_covers i).choose_spec (hi _)), mul_one,
+    (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ)
+    (x y : Fin 4 → Fin 2) :
+    MagicMonotone.layerUnitaryB p (finFunctionFinEquiv x) (finFunctionFinEquiv y) =
+      p.1 (finFunctionFinEquiv ![x 1, x 2]) (finFunctionFinEquiv ![y 1, y 2]) *
+        p.2 (finFunctionFinEquiv ![x 3, x 0]) (finFunctionFinEquiv ![y 3, y 0]) := by
+  have hcover (i : Fin 4) : ∃ g, i ∈ Set.range (sitesB g) :=
+    ⟨(Equiv.symm pairingB i).1, (Equiv.symm pairingB i).2, Equiv.apply_symm_apply pairingB i⟩
+  have h := placed_product_apply_of_disjoint 2 sitesB
+    (pairwise_disjoint_sites pairingB) ![p.1, p.2] x y
+  rw [if_pos (fun i hi => absurd (hcover i).choose_spec (hi _)), mul_one,
     Fin.prod_univ_two] at h
-  have hread (z : Fin 16) :
-      localRead 2 (evenEdge 2 0) z =
-        finFunctionFinEquiv ![registerEquiv 2 4 z 1, registerEquiv 2 4 z 2] ∧
-      localRead 2 (evenEdge 2 1) z =
-        finFunctionFinEquiv ![registerEquiv 2 4 z 3, registerEquiv 2 4 z 0] := by
-    constructor <;> apply congrArg finFunctionFinEquiv <;> funext a <;> fin_cases a <;> rfl
-  simpa only [(hread x).1, (hread x).2, (hread y).1, (hread y).2] using h
+  have hread (z : Fin 4 → Fin 2) :
+      z ∘ sitesB 0 = ![z 1, z 2] ∧ z ∘ sitesB 1 = ![z 3, z 0] := by
+    constructor <;> funext a <;> fin_cases a <;> rfl
+  simpa only [MagicMonotone.layerUnitaryB, List.ofFn_succ, List.ofFn_zero,
+    List.reverse_cons, List.reverse_nil, List.prod_append, List.prod_singleton,
+    List.prod_nil, one_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    (hread x).1, (hread x).2, (hread y).1, (hread y).2] using h
+
+-- Idempotence also holds for a partial matching above the local stable range.
+theorem partialLayerIdempotent :
+    circuitMoment 2 3 partialSites * circuitMoment 2 3 partialSites =
+      circuitMoment 2 3 partialSites :=
+  circuitMoment_mul_self_of_disjoint 2 partialSites partialDisjoint
 
 end LeanHaarTest
 
-/-- info: 'SchurWeyl.Circuits.integral_vecActOn_placed_schedule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.integral_vecActOn_placed_schedule
+/-- info: 'SchurWeyl.Circuits.integral_vecActOn_circuit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms SchurWeyl.Circuits.integral_vecActOn_circuit
 
 /-- info: 'SchurWeyl.Circuits.placeUnitary_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms SchurWeyl.Circuits.placeUnitary_apply
 
-/-- info: 'SchurWeyl.Circuits.haarMoment_mul_self' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.haarMoment_mul_self
+/-- info: 'LeanHaarTest.aboveLocalDimensionIdempotent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms LeanHaarTest.aboveLocalDimensionIdempotent
 
-/-- info: 'SchurWeyl.Circuits.gateMoment_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.gateMoment_adjoint
+/-- info: 'SchurWeyl.integral_vecActOn_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms SchurWeyl.integral_vecActOn_comp_adjoint
 
-/-- info: 'SchurWeyl.Circuits.integral_brickworkUnitary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.integral_brickworkUnitary
+/-- info: 'MagicMonotone.twoLayerMoment_eq_adjoint_circuitMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms MagicMonotone.twoLayerMoment_eq_adjoint_circuitMoment
 
-/-- info: 'SchurWeyl.Circuits.brickworkChannel_entry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.brickworkChannel_entry
-
-/-- info: 'MagicMonotone.twoLayerMoment_eq_adjoint_brickworkMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms MagicMonotone.twoLayerMoment_eq_adjoint_brickworkMoment
+/-- info: 'SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint

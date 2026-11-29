@@ -3,7 +3,8 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Applications.MagicMonotone.Equation24
-import LeanHaar.Circuits.Brickwork
+import LeanHaar.Circuits.Layer
+import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Independent Haar gates on the four-qubit register
@@ -20,6 +21,14 @@ the paper's product-Haar sampling convention and Equation (24).
 noncomputable section
 open MeasureTheory SchurWeyl SchurWeyl.Circuits
 namespace MagicMonotone
+
+-- Fixed four-qubit matchings; these are local notation for Mathlib equivalences.
+local notation "pairingA" => (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4)
+local notation "pairingB" => Equiv.trans pairingA (finRotate 4)
+local notation "sitesA" => (fun g : Fin 2 =>
+  Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingA))
+local notation "sitesB" => (fun g : Fin 2 =>
+  Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingB))
 
 /-- A two-gate product average is the average over the two-point sample family. -/
 private theorem integral_prod_eq_integral_pi_two {G E : Type*} [MeasurableSpace G]
@@ -45,60 +54,74 @@ private theorem inv_gram (σ π : Equiv.Perm (Fin 4)) :
   exact SchurWeyl.K4.inv_weingartenGram_four 4 (by norm_num) σ π
 
 private theorem oddKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
-    endVec (sitePerm 2 (fun i => σ (oddGate 2 i))) = layerAKet (σ 0) (σ 1) := by
+    endVec (sitePerm 2 (fun i => σ ((pairingA).symm i).1)) = layerAKet (σ 0) (σ 1) := by
   unfold layerAKet
   rw [layerA_sitePerm]
-  congr 2
+  apply congrArg (fun g : Fin 4 → Equiv.Perm (Fin 4) => endVec (sitePerm 2 g))
+  funext i
+  fin_cases i <;> rfl
 
 private theorem evenKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
-    endVec (sitePerm 2 (fun i => σ (evenGate 2 i))) = layerBKet (σ 0) (σ 1) := by
+    endVec (sitePerm 2 (fun i => σ ((pairingB).symm i).1)) = layerBKet (σ 0) (σ 1) := by
   unfold layerBKet
   rw [layerB_sitePerm]
-  congr 2
+  apply congrArg (fun g : Fin 4 → Equiv.Perm (Fin 4) => endVec (sitePerm 2 g))
+  funext i
+  fin_cases i <;> rfl
 
-set_option maxRecDepth 1024 in
 /-- The algebraic layer-A sum is the moment of the odd matching on four qubits. -/
-private theorem circuitMoment_oddEdge_eq_layerA : circuitMoment 2 4 (oddEdge 2) = layerA := by
-  rw [circuitMoment_oddEdge 2 2 (by norm_num)]
-  simp only [sum_fin_two_arrow, Fin.prod_univ_two, oddKet_eq, inv_gram,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  rfl
+private theorem circuitMoment_eq_layerA : circuitMoment 2 4 sitesA = layerA := by
+  rw [circuitMoment_eq_weingarten_sum 2 (by norm_num) pairingA]
+  simp_rw [oddKet_eq]
+  rw [sum_fin_two_arrow]
+  unfold layerA
+  refine Finset.sum_congr rfl fun σ₁ _ => Finset.sum_congr rfl fun σ₂ _ => ?_
+  rw [sum_fin_two_arrow]
+  refine Finset.sum_congr rfl fun π₁ _ => Finset.sum_congr rfl fun π₂ _ => ?_
+  rw [Fin.prod_univ_two, inv_gram, inv_gram]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-set_option maxRecDepth 1024 in
 /-- The algebraic layer-B sum is the moment of the even matching on four qubits. -/
-private theorem circuitMoment_evenEdge_eq_layerB : circuitMoment 2 4 (evenEdge 2) = layerB := by
-  rw [circuitMoment_evenEdge 2 2 (by norm_num)]
-  simp only [sum_fin_two_arrow, Fin.prod_univ_two, evenKet_eq, inv_gram,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  rfl
+private theorem circuitMoment_eq_layerB : circuitMoment 2 4 sitesB = layerB := by
+  rw [circuitMoment_eq_weingarten_sum 2 (by norm_num) pairingB]
+  simp_rw [evenKet_eq]
+  rw [sum_fin_two_arrow]
+  unfold layerB
+  refine Finset.sum_congr rfl fun σ₁ _ => Finset.sum_congr rfl fun σ₂ _ => ?_
+  rw [sum_fin_two_arrow]
+  refine Finset.sum_congr rfl fun π₁ _ => Finset.sum_congr rfl fun π₂ _ => ?_
+  rw [Fin.prod_univ_two, inv_gram, inv_gram]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private theorem odd_disjoint :
-    Pairwise fun g h : Fin 2 => Disjoint (Set.range (oddEdge 2 g)) (Set.range (oddEdge 2 h)) :=
-  fun _ _ h => oddEdge_disjoint h
-
-private theorem even_disjoint :
-    Pairwise fun g h : Fin 2 => Disjoint (Set.range (evenEdge 2 g)) (Set.range (evenEdge 2 h)) :=
-  fun _ _ h => evenEdge_disjoint h
+private theorem reverse_prod_fin_two {M : Type*} [Monoid M] (gates : Fin 2 → M) :
+    (List.ofFn gates).reverse.prod = gates 1 * gates 0 := by
+  simp [List.ofFn_succ]
 
 /-! ### Sampled layers and Haar averages -/
 
 /-- `p.1` acts on `(0,1)` and `p.2` on `(2,3)`. The first qubit in each pair is
 the least significant bit of the local gate index. -/
 def layerUnitaryA (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ) :
-    Matrix.unitaryGroup (Fin 16) ℂ := circuitUnitary 2 (oddEdge 2) ![p.1, p.2]
+    Matrix.unitaryGroup (Fin 16) ℂ :=
+  placeUnitary 2 (sitesA 1) p.2 *
+    placeUnitary 2 (sitesA 0) p.1
 
 /-- `p.1` acts on `(1,2)` and `p.2` on `(3,0)`. The first qubit in each pair is
 the least significant bit of the local gate index, so the wrapping gate reads qubit 3 first. -/
 def layerUnitaryB (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ) :
-    Matrix.unitaryGroup (Fin 16) ℂ := circuitUnitary 2 (evenEdge 2) ![p.1, p.2]
+    Matrix.unitaryGroup (Fin 16) ℂ :=
+  placeUnitary 2 (sitesB 1) p.2 *
+    placeUnitary 2 (sitesB 0) p.1
 
 /-- The layer-A gate depends continuously on its two samples. -/
 theorem continuous_layerUnitaryA : Continuous layerUnitaryA :=
-  (continuous_circuitUnitary 2 (oddEdge 2)).comp (by fun_prop)
+  ((placeUnitary 2 (sitesA 1)).continuous.comp continuous_snd).mul
+    ((placeUnitary 2 (sitesA 0)).continuous.comp continuous_fst)
 
 /-- The layer-B gate depends continuously on its two samples. -/
 theorem continuous_layerUnitaryB : Continuous layerUnitaryB :=
-  (continuous_circuitUnitary 2 (evenEdge 2)).comp (by fun_prop)
+  ((placeUnitary 2 (sitesB 1)).continuous.comp continuous_snd).mul
+    ((placeUnitary 2 (sitesB 0)).continuous.comp continuous_fst)
 
 /-- Two independent two-qubit Haar gates give the existing layer-A fourth moment.
 The inverse conjugations are the physical Heisenberg action. -/
@@ -106,31 +129,37 @@ theorem integral_vecActOn_layerA :
     (∫ p, vecActOn (k := 4) (star (layerUnitaryA p))
       ∂((haarProb 4).prod (haarProb 4))) = layerA := by
   have h : (∫ p, vecActOn (k := 4) (star (layerUnitaryA p))
-      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 (oddEdge 2)).adjoint :=
-    (integral_prod_eq_integral_pi_two (haarProb 4)
-      (fun s => vecActOn (k := 4) (star (circuitUnitary 2 (oddEdge 2) s)))).trans
-      (integral_star_circuitUnitary 2 4 (oddEdge 2))
-  rw [h, circuitMoment_adjoint_of_disjoint 2 (oddEdge 2) odd_disjoint,
-    circuitMoment_oddEdge_eq_layerA]
+      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sitesA).adjoint :=
+    by
+      simpa only [reverse_prod_fin_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one, layerUnitaryA] using
+        ((integral_prod_eq_integral_pi_two (haarProb 4)
+          (fun s => vecActOn (k := 4) (star ((List.ofFn (fun i => placeUnitary 2 (sitesA i) (s i))).reverse.prod)))).trans
+          (integral_vecActOn_star_circuit 2 4 sitesA))
+  rw [h, circuitMoment_adjoint_of_disjoint 2 sitesA (pairwise_disjoint_sites pairingA),
+    circuitMoment_eq_layerA]
 
 /-- The staggered ordered pairing gives the existing layer-B fourth moment. -/
 theorem integral_vecActOn_layerB :
     (∫ p, vecActOn (k := 4) (star (layerUnitaryB p))
       ∂((haarProb 4).prod (haarProb 4))) = layerB := by
   have h : (∫ p, vecActOn (k := 4) (star (layerUnitaryB p))
-      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 (evenEdge 2)).adjoint :=
-    (integral_prod_eq_integral_pi_two (haarProb 4)
-      (fun s => vecActOn (k := 4) (star (circuitUnitary 2 (evenEdge 2) s)))).trans
-      (integral_star_circuitUnitary 2 4 (evenEdge 2))
-  rw [h, circuitMoment_adjoint_of_disjoint 2 (evenEdge 2) even_disjoint,
-    circuitMoment_evenEdge_eq_layerB]
+      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sitesB).adjoint :=
+    by
+      simpa only [reverse_prod_fin_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one, layerUnitaryB] using
+        ((integral_prod_eq_integral_pi_two (haarProb 4)
+          (fun s => vecActOn (k := 4) (star ((List.ofFn (fun i => placeUnitary 2 (sitesB i) (s i))).reverse.prod)))).trans
+          (integral_vecActOn_star_circuit 2 4 sitesB))
+  rw [h, circuitMoment_adjoint_of_disjoint 2 sitesB (pairwise_disjoint_sites pairingB),
+    circuitMoment_eq_layerB]
 
 private theorem integrable_layerAction
     (L : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ →
       Matrix.unitaryGroup (Fin 16) ℂ) (hL : Continuous L) :
     Integrable (fun p => vecActOn (k := 4) (star (L p)))
       ((haarProb 4).prod (haarProb 4)) :=
-  (continuous_vecActOn.comp (continuous_star.comp hL)).integrable_of_hasCompactSupport
+  (vecActOn.continuous.comp (continuous_star.comp hL)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 /-- Four independent Haar gates, executed as A followed by B, give the existing
@@ -139,7 +168,7 @@ theorem integral_vecActOn_twoLayer :
     (∫ p, vecActOn (k := 4) (star (layerUnitaryB p.2 * layerUnitaryA p.1))
       ∂(((haarProb 4).prod (haarProb 4)).prod
         ((haarProb 4).prod (haarProb 4)))) = twoLayerMoment := by
-  simp_rw [star_mul, vecActOn_mul]
+  simp_rw [star_mul, map_mul]
   change (∫ p, (ContinuousLinearMap.compL ℂ Vecs Vecs Vecs)
     (vecActOn (star (layerUnitaryA p.1))) (vecActOn (star (layerUnitaryB p.2)))
     ∂(((haarProb 4).prod (haarProb 4)).prod
@@ -160,7 +189,7 @@ theorem integral_twoLayer_endVec (X : RegOp) :
   have hi : Integrable (fun p => vecActOn (k := 4)
       (star (layerUnitaryB p.2 * layerUnitaryA p.1)))
       (((haarProb 4).prod (haarProb 4)).prod ((haarProb 4).prod (haarProb 4))) :=
-    (continuous_vecActOn.comp (continuous_star.comp
+    (vecActOn.continuous.comp (continuous_star.comp
       ((continuous_layerUnitaryB.comp continuous_snd).mul
         (continuous_layerUnitaryA.comp continuous_fst)))).integrable_of_hasCompactSupport
           (HasCompactSupport.of_compactSpace _)
@@ -168,13 +197,13 @@ theorem integral_twoLayer_endVec (X : RegOp) :
   simp_rw [vecActOn_endVec]
 
 /-- The four-copy, four-qubit Heisenberg calculation is the adjoint of the generic
-Schrödinger brickwork moment with two matching layers. -/
-theorem twoLayerMoment_eq_adjoint_brickworkMoment :
-    twoLayerMoment = (brickworkMoment 2 4 2 2).adjoint := by
-  rw [brickworkMoment_two, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,
-    circuitMoment_adjoint_of_disjoint 2 (oddEdge 2) odd_disjoint,
-    circuitMoment_adjoint_of_disjoint 2 (evenEdge 2) even_disjoint,
-    circuitMoment_oddEdge_eq_layerA, circuitMoment_evenEdge_eq_layerB]
+Schrödinger circuit moment for the two appended matchings. -/
+theorem twoLayerMoment_eq_adjoint_circuitMoment :
+    twoLayerMoment = (circuitMoment 2 4 (Fin.append sitesA sitesB)).adjoint := by
+  rw [circuitMoment_append, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,
+    circuitMoment_adjoint_of_disjoint 2 sitesA (pairwise_disjoint_sites pairingA),
+    circuitMoment_adjoint_of_disjoint 2 sitesB (pairwise_disjoint_sites pairingB),
+    circuitMoment_eq_layerA, circuitMoment_eq_layerB]
   rfl
 
 end MagicMonotone

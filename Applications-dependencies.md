@@ -2,17 +2,13 @@
 
 Inventory date: 2026-10-02.
 
-**Current ownership update, 2026-11-18:** the library has 43 active modules. The optional
-`CPTPMap` contribution is deferred in a local stash (see the module map). The former
-SupportingDocs/HaarMoments is replaced by the trace readout API in
-[Haar](LeanHaar/Haar.lean), the first/second corollaries in
-[Moments/TraceMoments](LeanHaar/Moments/TraceMoments.lean), and the QML calculation in
-[CommutatorMoments](LeanHaar/Applications/QML/CommutatorMoments.lean).
-[RankOneCalculus](LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) is local
-to MagicMonotone, and the elementary vectorization lemmas now live beside `endVec`
-in Weingarten. These moves preserve declaration names and proofs. The older paths,
-line inventories and placement advice below remain historical; use the module map
-and README for current dependencies and import migrations.
+**Current ownership update, 2026-11-29:** LeanHaar has 40 active source modules.
+Its five circuit modules expose four constructions; the periodic protocol and
+sector calculations belong to the local, ignored `applications/brickwork` package,
+which is not included in repository commits. Magic uses generic layer
+evaluation with four-qubit Mathlib geometry. Shared vectorization lives in
+`TensorPower/Vectorization`. Use [DefsSummary](DefsSummary.md) and the module map
+for the current inventory. The older counts and paths below are historical.
 
 For the current structure and readable dependency diagrams, see the
 [module map](docs/ModuleMap.md).

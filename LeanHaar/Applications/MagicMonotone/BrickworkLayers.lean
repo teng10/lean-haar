@@ -25,7 +25,7 @@ operator space. Concretely:
 
 * an operator is described by its matrix in the computational basis through the repository's
   `SchurWeyl.toEndMatrix 16 4`, and the computational basis index `Fin 4 → Fin 16` is read
-  qubit by qubit through the shared coordinates `SchurWeyl.copySiteEquiv 2 4 4`;
+  qubit by qubit through Mathlib function coordinates;
 * the copy-permutation operators are built qubit by qubit out of
   `SchurWeyl.permOp 2` (this is Eq. (13) of the source);
 * the Weingarten weights are the `k = 4` Weingarten values `SchurWeyl.K4.wgVal`, and the

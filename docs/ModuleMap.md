@@ -1,19 +1,18 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-11-18: **43 library modules**, plus the library
-umbrella and test suite. The library has three jobs: prove the Haar integration
-formula, make it usable for random circuits, and apply it to concrete calculations.
+Current working-tree structure, 2026-11-29: **40 library modules**, plus the library
+umbrella and test suite. The library proves Haar integration, supplies a small
+circuit interface, and applies it to concrete calculations. The standalone
+brickwork package owns its protocol and sector analysis. It lives in the ignored
+`applications/brickwork` directory and is not included in repository commits.
 
 Read the overview first, then the section for the calculation you care about.
 Arrows point **from a provider to a consumer**. The diagrams show selected mathematical
 dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
-The folder-owned helper cleanup is complete: **three SupportingDocs modules** and
-**eight circuit modules** remain. Public theorem statements and proof bodies are
-preserved. Local build, tests, module-coverage and blueprint checks, API comparison,
-axiom audit (873 declarations) and kernel replay (47 library/test modules) passed
-on 2026-11-13.
+The library includes **three SupportingDocs modules** and **five circuit modules**.
+See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 
 ## The overall picture
 
@@ -41,7 +40,7 @@ for the physical shadow model and quantum objects used by some standalone exampl
 | Core: `LeanHaar/` and `TensorPower/` | Tensor actions and their coordinates, swap and tensor-trace identities, centralizers, Gram systems and the actual Haar integral. | No application or circuit definitions. |
 | `Moments/` | Evaluations of the core integral and their matrix/trace corollaries. | `TraceMoments` consumes k1/k2; the main moment files do not import it back. |
 | `SupportingDocs/` | Shared trace contractions, integration facts and algebraic channels. | No application or evaluated-moment imports; application-owned helpers live with their consumers. |
-| `Circuits/` | Registers, placed gates, independent circuits, disjoint layers and brickwork. | General parameters; no four-qubit paper notation. |
+| `Circuits/` | Placed gates, independent circuits, site permutations and covering-layer evaluation. | General parameters; no four-qubit paper notation. |
 | `Applications/` | Protocols, observables and paper-specific formulas. | Uses shared results to establish the intended calculation. |
 | `ForPhyslib/` | Local additions to Physlib's POVM API, intended for contribution upstream. | Depends on Physlib, not LeanHaar mathematics. |
 | `Examples/` | Three independent demonstrations. | Not steps in the maintained Haar/application proof chain. |
@@ -75,9 +74,9 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; computes action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives centralizer proofs, integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; gives basic conversion laws, action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives centralizer proofs, integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
-| [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment` and tensor trace calculations together. It imports no Haar or Weingarten module. |
+| [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment`, tensor trace calculations and two-copy sectors together. It imports no Haar or Weingarten module. |
 | [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
 | [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Proves monomial coefficient independence, then identifies operators commuting with permutations as combinations of diagonal tensor actions. | Provides the polynomial half of duality for all `d,k`. Includes the former `PolyIndep` theorem under its unchanged public name. |
@@ -95,7 +94,7 @@ the existing `momentOp`; they do not introduce different Haar measures.
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [Moments/k1Moment](../LeanHaar/Moments/k1Moment.lean) | Proves the first-moment trace-over-dimension formula, with `[NeZero d]`. | Supplies first-moment corollaries in `TraceMoments`, hence QML. |
-| [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments and the actual shadow-channel calculation in Observation 59. |
+| [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments, the shadow-channel calculation in Observation 59, and two-copy sector formulas. |
 | [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Supplies the weights of the magic calculation, including two-qubit gates with `d = 4`. |
 | [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; imports k1/k2 and tensor traces without changing the main moment files. |
 
@@ -149,42 +148,43 @@ composition theorems using Mathlib's `rankOne`, not a new operator structure.
 
 ## Reusable circuit machinery
 
-There are eight circuit files after consolidation. Three questions determine the structure:
-**where does a gate act, how do independent gates compose, and how is a layer evaluated?**
+Four public constructions serve both applications. The library adds no circuit
+structure: a schedule is a finite family of ordered site embeddings. Mathematical
+laws are kept with their objects and the covering-layer result.
 
 ```mermaid
 flowchart TD
-  R["Register<br/>read site coordinates"] --> L["LocalGate<br/>place U with identity outside"]
-  R --> P["SitePermutation<br/>permute copies at each site"]
-  S["Schedule<br/>execution order"] --> C["Circuit<br/>independent gates and averages"]
-  L --> C
-  H["HaarMoment<br/>average one gate"] --> C
-  C --> D["Layer<br/>disjoint gates and evaluation"]
-  P --> D
-  D --> B["Brickwork<br/>alternating periodic matchings"]
+  Core["Core Haar + vectorization"] --> H["HaarMoment: vecActOn"]
+  L["LocalGate: placeUnitary"] --> C["Circuit: circuitMoment"]
+  H --> C
+  P["SitePermutation: sitePerm"] --> D["Layer: covering-layer formula"]
+  C --> D
+  D --> M["Application: MagicMonotone"]
+  D --> B["Local application: BrickworkDesign"]
 ```
 
-| Module in `Circuits` | What it does | Why it is needed / where it is used |
+| Module | What it does | Why it is needed |
 | --- | --- | --- |
-| [Register](../LeanHaar/Circuits/Register.lean) | Converts a register index into site digits and regroups copies/sites. | Gives placement and site permutations the same convention: site zero is the least significant digit. |
-| [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Constructs tensor products and places a gate on an ordered embedding `Fin s ↪ Fin n`; proves its entry formula. | Builds the sampled physical circuit, preserving identity on untouched sites. Contains the former `UnitaryTensor` construction and laws. |
-| [Schedule](../LeanHaar/Circuits/Schedule.lean) | Defines chronological products and their append/grouping rules for any monoid. | Makes multiplication order explicit without importing probability: `[A,B]` evaluates to `B * A`. |
-| [HaarMoment](../LeanHaar/Circuits/HaarMoment.lean) | Defines the vectorized conjugation action and global/placed gate averages; relates them to `momentOp`. | Supplies one-gate projection laws and the general inverse-Gram rank-one formula (`k ≤ d`). `operatorMap` returns to ordinary operators. |
-| [Circuit](../LeanHaar/Circuits/Circuit.lean) | Defines sampled circuits and products of gate moments; proves equality to their independent-sample integral. | Makes composition of averages a proved statement about the physical ensemble. Contains the former `IndependentMoments` factorization theorem. |
-| [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds site-wise copy permutations and factors their Hilbert–Schmidt overlaps into local Gram entries. | Supplies the permutation operators needed to evaluate layers. These are copy permutations, not sampled physical gates. |
-| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate commutation and reordering, and self-adjointness of their Haar moment; evaluates covering layers by Weingarten sums. | Shares the layer argument across geometries. Evaluation requires disjoint blocks covering the register and `k ≤ q ^ s`. The disjointness laws do not require coverage or that bound. |
-| [Brickwork](../LeanHaar/Circuits/Brickwork.lean) | Defines odd/even periodic matchings and schedules of literal matching-layer depth; specializes the layer results. | Provides the reusable alternating-layer circuit consumed by MagicMonotone and other register sizes. |
+| [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity on complementary configurations. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
+| [HaarMoment](../LeanHaar/Circuits/HaarMoment.lean) | Bundles `vecActOn`; proves its core bridge, adjoint and Haar-integral Weingarten formula. | Supplies continuous conjugation for integration and ties it to `momentOp`. Haar averages use ordinary integrals. |
+| [Circuit](../LeanHaar/Circuits/Circuit.lean) | Defines `circuitMoment` and proves product-measure semantics, append, adjoint and global-Haar absorption. | Every gate occurrence receives an independent sample, including repeated supports. |
+| [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds site-wise copy permutations and factors overlaps into local Gram entries. | Supplies the operators in covering-layer evaluation, using Mathlib permutation matrices. |
+| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries; the expansion requires `k ≤ q ^ s`. |
 
-`Circuit` proves independence factorization without assuming the operators commute.
-`Layer` then adds the stronger laws that follow from disjoint supports. These are
-different results. Reusing a gate location at two times still gives two independent samples.
+Partial or overlapping schedules are valid circuits. Only the covering-layer formula
+requires a partition and the stable-range bound. The physical product applying A
+then B is `B * A`; the Heisenberg average is its adjoint. The sampling and order
+identities are proved for arbitrary input operators.
 
-The physical circuit applying A then B has unitary `B * A`. Generic circuit moments
-use Schrödinger conjugation; the magic calculation uses the corresponding Heisenberg
-action and hence the adjoint moment. The relation is proved, not handled by changing
-the schedule convention.
+The brickwork application owns `ringPairs`,
+its depth-indexed schedule and moment, sector projectors, stochastic coefficients
+and parity laws. Its eight geometry/sector modules are described in the
+application map. No library or library
+test module imports that package.
 
 ## Applications and their connection to Haar
+
+The separate `applications/brickwork` project proves finite-probability and ordinary-spin mixing results, sector reduction and conditional CP bounds. The physical mixing transfer remains open. Its module map distinguishes proved results from that remaining step.
 
 ### QML
 
@@ -241,20 +241,19 @@ flowchart TD
   B --> E["Magic/Equation24<br/>compose and contract the sums"]
   R["Magic/RankOneCalculus"] --> E
   E --> H["Magic/HaarLayers<br/>identify sums with circuit averages"]
-  C["Circuits/Brickwork"] --> H
+  C["Circuits/Layer"] --> H
   K --> S["Magic/SingleGateMoment<br/>single-gate paper formula"]
-  M["Circuits/HaarMoment"] --> S
 ```
 
 | Module in `Applications/MagicMonotone` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [SingleGateMoment](../LeanHaar/Applications/MagicMonotone/SingleGateMoment.lean) | States the explicit fourth-moment ket-bra formula and identifies it with Haar averaging for `4 ≤ d`. | Connects the paper's single-gate notation to the general library. It is not an intermediate dependency of the current layer proof. |
+| [SingleGateMoment](../LeanHaar/Applications/MagicMonotone/SingleGateMoment.lean) | States the explicit fourth-moment ket-bra formula and connects it directly to core `k4_moment` for `4 ≤ d`. | Gives the single-gate paper notation its core meaning through `vecMomentOp_endVec`. |
 | [BrickworkLayers](../LeanHaar/Applications/MagicMonotone/BrickworkLayers.lean) | Specializes site permutations to four qubits; defines the explicit A/B sums and evaluates overlaps. | Supplies the paper's concrete operators and coefficients using shared site-permutation and fourth-moment results. |
 | [RankOneCalculus](../LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) | Composes finite sums of rank-one operators and collects kernel coefficients. | Local proof support for Equation24 using Mathlib's rankOne; no new definitions or application-result imports. |
 | [Equation24](../LeanHaar/Applications/MagicMonotone/Equation24.lean) | Composes the explicit layer sums and collects the interlayer kernel. | Applies general rank-one calculus to establish the paper's algebraic equations. |
 | [HaarLayers](../LeanHaar/Applications/MagicMonotone/HaarLayers.lean) | Specializes shared circuit results to prove that these sums average four independent two-qubit Haar gates. | Gives the algebraic equations their physical Haar meaning, for arbitrary input operators, with the Heisenberg order preserved. |
 
-`Circuits/Brickwork` owns general geometry and averaging. `MagicMonotone/BrickworkLayers`
+`Circuits/Layer` owns the geometry-independent covering-layer evaluation. `MagicMonotone/BrickworkLayers`
 owns the explicit four-qubit formulas. Their connection is a theorem in `HaarLayers`,
 not a second implementation of random-circuit averaging. The final scalar magic
 monotone has not yet been evaluated.
@@ -277,21 +276,12 @@ stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`), outside the active l
 The POVM extension and the algebraic inverse in `SupportingDocs/DepolarizingChannel`
 remain in use by classical shadows.
 
-## File boundaries after cleanup
+## File boundaries
 
-The first/second matrix corollaries now live in `Moments/TraceMoments`, the
-commutator calculation in `QML/CommutatorMoments`, and rank-one sum calculus in
+The first/second matrix corollaries live in `Moments/TraceMoments`, the commutator
+calculation in `QML/CommutatorMoments`, and rank-one sum calculus in
 `MagicMonotone/RankOneCalculus`. The general trace/integral bridge is in `Haar`;
 vectorization entry/inner-product laws are beside `endVec` in `TensorPower/Vectorization`.
-The earlier helper relocation left the main moment and application theorem bodies
-unchanged. The following count records that earlier layout; extracting vectorization
-adds one module. Two old support
-files become three folder-owned helpers, so the library has 43 active modules.
-
-Earlier consolidations moved `PolyIndep` into `PermutationCentralizer`,
-`IndependentMoments` into `Circuit`, and `UnitaryTensor` into `LocalGate`.
-The retained `VectorizedHaar` API lives in `Circuits/HaarMoment`.
-See the [import migration table](../README.md#import-migration).
 
 For further cleanup, use these boundaries:
 
@@ -304,9 +294,11 @@ For further cleanup, use these boundaries:
 - A new shared abstraction should simplify an actual consumer. Existing names for
   meaningful paper formulas can remain as small specializations.
 
-The three support files and eight circuit files are organizational choices, not a
+The three support files and five circuit files are organizational choices, not a
 claim that each must stay separate forever. Remaining splits separate identifiable
 mathematical subjects; merging them would mostly change file size and import scope.
 
-For concrete calls to the circuit API, see [the brickwork guide](Brickwork.md).
+For concrete calls to the circuit API, see [the circuit guide](Circuits.md).
 For definition-by-definition decisions, see [DefsSummary](../DefsSummary.md).
+
+The planned periodic brickwork 2-design proof has its own application overview, including the blueprint, implementation milestones and literature survey. Its spin mixing theorem is proved; the wall/quantum transfer remains.

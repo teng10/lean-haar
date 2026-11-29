@@ -377,3 +377,12 @@ Historical step, superseded by the shared circuit route below.
   is the library glob, and the root umbrella imports every retained module.
 
 The obsolete initial checklist is archived in [InitialChecklist](docs/history/InitialChecklist.md); its unchecked boxes are historical, not current project status.
+
+### Minimal circuit interface (plan 37)
+
+- [x] Keep four public circuit constructions, using Mathlib products, integrals,
+  equivalences and operator transport directly.
+- [x] Move brickwork geometry, protocol, sector calculations and their tests into
+  the local, ignored `applications/brickwork` package; keep Magic dependent on the generic covering-layer result.
+- [x] Rebuild covering-layer evaluation with configuration entry laws and an equivalence input.
+- [x] Refresh DefsSummary, ModuleMap and the circuit guide against the implemented interface.

@@ -65,6 +65,9 @@ The later classical-shadow consolidation and retirements are listed below.
 | Former module prefix/path | Current location |
 | --- | --- |
 | `LeanHaar.PolyIndep` | `LeanHaar.PermutationCentralizer`; `monomial_coeff_zero_of_eval_zero` keeps its public global name. |
+| `LeanHaar.Circuits.Register` | Use Mathlib's `finFunctionFinEquiv.symm` for register coordinates; `Circuits.SitePermutation` supplies the site-permutation entry laws. |
+| `LeanHaar.Circuits.Schedule` | Use `(List.ofFn gates).reverse.prod`; circuit integration and append laws live in `LeanHaar.Circuits.Circuit`. |
+| `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is in `LeanHaar.Applications.MagicMonotone.HaarLayers`. |
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `placeUnitary` constructs the local gate directly using Mathlib tensor/reindexing operations. |
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Retained action and Haar results are in `LeanHaar.Circuits.HaarMoment`; the unused tensor-averaging route is retired. |
@@ -90,9 +93,7 @@ Their history remains in Git. No forwarding modules preserve the old imports.
 The circuit API has four constructions: `placeUnitary`, bundled `vecActOn`,
 `circuitMoment` and `sitePerm`. Mathlib supplies register coordinates, products,
 integrals and operator transport. The [circuit guide](docs/Circuits.md) gives examples.
-Periodic brickwork and the two-copy sector modules live in the local
-`applications/brickwork` package. `/applications/` is ignored and is not included
-in repository commits. Magic uses the shared layer theorem with its own four-qubit matchings.
+MagicMonotone uses the shared layer theorem with its own four-qubit matchings.
 
 ## Project notes
 

@@ -67,7 +67,6 @@ For a circuit, apply `circuitMoment_endVec q k sites X`. It gives the sampled
 integral for **every** `X`, including inputs that do not factor over the gates.
 Read matrix entries with `circuitChannel_entry`. If an ordinary operator-valued
 map is needed, use `endVec.symm.conj` on the moment's underlying linear map.
-The standalone brickwork CP proofs use this standard transport.
 
 The global reference is the ordinary integral `∫ U, vecActOn U ∂haarProb d`.
 It is distinct from the average of local circuit gates. The two absorption theorems
@@ -96,7 +95,7 @@ Register coordinates use Mathlib's `finFunctionFinEquiv`; site zero is the least
 significant digit. The order within each embedding matters. In particular, a
 wrapping two-site gate on `(3,0)` reads site 3 first.
 
-## Applications
+## MagicMonotone
 
 MagicMonotone uses the two four-qubit matchings supplied by `finProdFinEquiv` and
 its composition with `finRotate 4`. Its named `layerUnitaryA/B` are explicit
@@ -105,13 +104,5 @@ their averages with the paper's algebraic sums. Physical A-then-B execution give
 the Heisenberg composition `layerA ∘L layerB`, as proved in
 [HaarLayers](../LeanHaar/Applications/MagicMonotone/HaarLayers.lean).
 
-The local `applications/brickwork` package owns
-periodic geometry, arbitrary-depth protocols, two-copy sectors and CP bounds.
-`/applications/` is ignored and is not included in repository commits.
-Import `BrickworkDesign.Brickwork` in that package. The generic circuit library
-contains no brickwork or 2-design-specific proofs.
-
 The [library tests](../test/LeanHaarTest/Circuits.lean) check ordering, partial
-supports, repeated samples, coordinate entries and the Magic connection. The
-application tests
-check the periodic protocol, including empty and zero-copy cases.
+supports, repeated samples, coordinate entries and the Magic connection.

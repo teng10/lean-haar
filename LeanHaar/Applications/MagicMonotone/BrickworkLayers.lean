@@ -26,8 +26,8 @@ operator space. Concretely:
 * an operator is described by its matrix in the computational basis through the repository's
   `SchurWeyl.toEndMatrix 16 4`, and the computational basis index `Fin 4 → Fin 16` is read
   qubit by qubit through Mathlib function coordinates;
-* the copy-permutation operators are built qubit by qubit out of
-  `SchurWeyl.permOp 2` (this is Eq. (13) of the source);
+* the copy-permutation operators use a Mathlib permutation matrix, reindexed to
+  permute each qubit's copy coordinates (Eq. (13) of the source);
 * the Weingarten weights are the `k = 4` Weingarten values `SchurWeyl.K4.wgVal`, and the
   interlayer overlaps are products of entries of the repository's Weingarten Gram matrix
   `SchurWeyl.weingartenGram 2 4`, whose closed form `SchurWeyl.K4.weingartenGram_closed`
@@ -36,8 +36,9 @@ operator space. Concretely:
 ## Main definitions
 
 * `SchurWeyl.Circuits.sitePerm 2 g`: the permutation operator `⨂_j V₂(g j)^{(j)}` of Eq. (13) that
-  permutes the `k = 4` copies of qubit `j` by `g j`; each tensor factor is the matrix of the
-  repository's permutation operator `SchurWeyl.permOp 2 (g j)` on `(ℂ²)^{⊗4}`.
+  permutes the `k = 4` copies of qubit `j` by `g j`. It is constructed from a reindexed
+  Mathlib permutation matrix. `endVec_sitePerm_apply` gives its entries; `sitePerm_const`
+  identifies a uniform choice `g j = σ` with the core operator `SchurWeyl.permOp 16 σ`.
 * `MagicMonotone.gateOn S σ`: the copy-permutation operator supported on the qubits in `S`.
   The operators `V₄^{(12)}(σ)` etc. of Eq. (15) are `MagicMonotone.V12`, `V34`, `V23`, `V41`;
   their parameter is a permutation of the copies, not a sampled two-qubit unitary.

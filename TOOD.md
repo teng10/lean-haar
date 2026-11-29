@@ -382,7 +382,7 @@ The obsolete initial checklist is archived in [InitialChecklist](docs/history/In
 
 - [x] Keep four public circuit constructions, using Mathlib products, integrals,
   equivalences and operator transport directly.
-- [x] Move brickwork geometry, protocol, sector calculations and their tests into
-  the local, ignored `applications/brickwork` package; keep Magic dependent on the generic covering-layer result.
+- [x] Remove periodic brickwork geometry, protocol, sector calculations and their tests
+  from the shared library; keep Magic dependent on the generic covering-layer result.
 - [x] Rebuild covering-layer evaluation with configuration entry laws and an equivalence input.
 - [x] Refresh DefsSummary, ModuleMap and the circuit guide against the implemented interface.

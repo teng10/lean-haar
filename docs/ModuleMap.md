@@ -2,9 +2,7 @@
 
 Current working-tree structure, 2026-11-29: **40 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
-circuit interface, and applies it to concrete calculations. The standalone
-brickwork package owns its protocol and sector analysis. It lives in the ignored
-`applications/brickwork` directory and is not included in repository commits.
+circuit interface, and applies it to concrete calculations.
 
 Read the overview first, then the section for the calculation you care about.
 Arrows point **from a provider to a consumer**. The diagrams show selected mathematical
@@ -148,8 +146,8 @@ composition theorems using Mathlib's `rankOne`, not a new operator structure.
 
 ## Reusable circuit machinery
 
-Four public constructions serve both applications. The library adds no circuit
-structure: a schedule is a finite family of ordered site embeddings. Mathematical
+Four public constructions support circuit calculations, including MagicMonotone.
+A schedule is a finite family of ordered site embeddings. Mathematical
 laws are kept with their objects and the covering-layer result.
 
 ```mermaid
@@ -160,7 +158,6 @@ flowchart TD
   P["SitePermutation: sitePerm"] --> D["Layer: covering-layer formula"]
   C --> D
   D --> M["Application: MagicMonotone"]
-  D --> B["Local application: BrickworkDesign"]
 ```
 
 | Module | What it does | Why it is needed |
@@ -176,15 +173,7 @@ requires a partition and the stable-range bound. The physical product applying A
 then B is `B * A`; the Heisenberg average is its adjoint. The sampling and order
 identities are proved for arbitrary input operators.
 
-The brickwork application owns `ringPairs`,
-its depth-indexed schedule and moment, sector projectors, stochastic coefficients
-and parity laws. Its eight geometry/sector modules are described in the
-application map. No library or library
-test module imports that package.
-
 ## Applications and their connection to Haar
-
-The separate `applications/brickwork` project proves finite-probability and ordinary-spin mixing results, sector reduction and conditional CP bounds. The physical mixing transfer remains open. Its module map distinguishes proved results from that remaining step.
 
 ### QML
 
@@ -287,7 +276,7 @@ For further cleanup, use these boundaries:
 
 - Put a construction and its supporting laws together; a helper theorem alone does
   not require a new module.
-- Keep general register, gate, schedule and layer operations in `Circuits`; keep
+- Keep general gate placement, circuit composition and layer laws in `Circuits`; keep
   paper-specific formulas and parameters in the application.
 - Keep elementary support independent of evaluated moments when the moment proofs
   themselves need it. Do not merge modules in a way that creates an import cycle.
@@ -299,6 +288,4 @@ claim that each must stay separate forever. Remaining splits separate identifiab
 mathematical subjects; merging them would mostly change file size and import scope.
 
 For concrete calls to the circuit API, see [the circuit guide](Circuits.md).
-For definition-by-definition decisions, see [DefsSummary](../DefsSummary.md).
-
-The planned periodic brickwork 2-design proof has its own application overview, including the blueprint, implementation milestones and literature survey. Its spin mixing theorem is proved; the wall/quantum transfer remains.
+For the current definition inventory, see [DefsSummary](../DefsSummary.md).

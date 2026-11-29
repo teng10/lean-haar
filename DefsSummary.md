@@ -2,7 +2,7 @@
 
 Verified against the working tree on 2026-11-29: **40 library modules,
 81 explicit definitions/abbreviations (75 public, 6 private), and
-15 explicit instances**. Counts exclude the umbrella, standalone brickwork package,
+15 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
 This is an inventory of the current interfaces and their mathematical roles.
@@ -357,29 +357,6 @@ superoperator, coerced to a linear map, back to ordinary operators.
 A covering layer is specified by `Fin m × Fin s ≃ Fin n`. Its Weingarten expansion
 requires `k ≤ q ^ s`. General circuits need no covering or stable-range assumption:
 partial, overlapping, repeated-support and empty schedules are allowed.
-
-## Local brickwork application
-
-The local `applications/brickwork` package owns periodic geometry, its protocol
-and two-copy sector calculations. `/applications/` is ignored and is not included
-in repository commits. The following inventory describes that local work; it is
-outside the library counts above and is not imported by LeanHaar.
-
-| Module | Definitions / purpose |
-| --- | --- |
-| Brickwork | `ringPairs`, `brickworkSchedule`, `brickworkMoment`: periodic matchings and a protocol whose depth counts matching layers. |
-| TwoCopySectors | `twoCopySector`: orthogonal sector projectors. Private character/index helpers support its proofs. |
-| SectorReduction | `twoCopySectorKernel`: coefficients with output rows and input-normalized columns. Private `sectorProjection` supports reduction. |
-| SectorKernel | Weighted orthogonal-family compression, composition and adjoint identities. |
-| CircuitStochastic | Physical sector coefficients are real, nonnegative and column-stochastic under the stated dimension assumptions. |
-| HaarSectors | Global-Haar parity weights and the local four-state kernel, using `k2_moment`. |
-| MatchingSectors | Full-matching factorization into local two-site coefficients. |
-| SectorDynamics | Circuit parity, stationary weights and Haar equilibrium. |
-
-Arbitrary superoperators can have complex sector coefficients. Stochasticity and
-kernel composition require the hypotheses of their theorems. Product local Haar
-sampling and global Haar averaging are distinct ensembles. See the application's
-module map for the probability and CP results.
 
 ## Standalone examples
 

@@ -3,9 +3,7 @@
 Inventory date: 2026-10-02.
 
 **Current ownership update, 2026-11-29:** LeanHaar has 40 active source modules.
-Its five circuit modules expose four constructions; the periodic protocol and
-sector calculations belong to the local, ignored `applications/brickwork` package,
-which is not included in repository commits. Magic uses generic layer
+Its five circuit modules expose four constructions. MagicMonotone uses generic layer
 evaluation with four-qubit Mathlib geometry. Shared vectorization lives in
 `TensorPower/Vectorization`. Use [DefsSummary](DefsSummary.md) and the module map
 for the current inventory. The older counts and paths below are historical.
@@ -15,7 +13,7 @@ For the current structure and readable dependency diagrams, see the
 
 The module counts and audits below describe that historical layout. For the current
 classical-shadow API and declaration ownership, including the removal of the old
-ensemble and Haar-equivalence wrappers, see [DefsSummary](DefsSummary.md#classical-shadows).
+ensemble and Haar-equivalence wrappers, see [DefsSummary](DefsSummary.md#classical-shadows-and-physlib-support).
 
 At that date the maintained library had 35 source modules plus `LeanHaar.lean`:
 

@@ -42,9 +42,10 @@ theorem twirl_single_qubit (rx ry rz : ℝ) :
   ext i j
   fin_cases i <;> fin_cases j <;>
   -- expand the Paulis and the twirl, and turn the ℝ-`smul` on ℂ into multiplication,
-  simp [pauliTwirl, blochState, X_val, Y_val, Z_val,
+  simp [pauliTwirl, blochState,
         Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply,
         Complex.real_smul] <;>
+  simp [X_val, Y_val, Z_val] <;>
   ring_nf <;>
   simp [Complex.I_sq] <;>
   ring

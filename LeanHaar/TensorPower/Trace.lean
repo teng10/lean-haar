@@ -81,10 +81,10 @@ theorem trace_swap_comp_tensorOp (f : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
     intro I
     rw [Finset.sum_eq_single (I ∘ Equiv.swap 0 1)]
     · have hI : I = (I ∘ Equiv.swap 0 1) ∘ Equiv.swap 0 1 := by funext x; simp
-      rw [toEndMatrix_swap, toEndMatrix_tensorOp, if_pos hI]
+      rw [toEndMatrix_swap, toEndMatrix_tensorOp, ite_eq_left hI]
       simp [Fin.prod_univ_two]
     · intro J _ hJ
-      rw [toEndMatrix_swap, if_neg, zero_mul]
+      rw [toEndMatrix_swap, ite_eq_right, zero_mul]
       intro h
       apply hJ
       funext x

@@ -85,10 +85,7 @@ theorem permAction_tensorBasis (σ : Equiv.Perm (Fin k)) (I : Fin k → Fin d) :
 theorem toEndMatrix_permAction (σ : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
     toEndMatrix d k ((permAction d k σ).toLinearMap) I J =
     if I = J ∘ σ.symm then 1 else 0 := by
-  convert LinearMap.toMatrix_apply (tensorBasis d k) (tensorBasis d k)
-    ((permAction d k σ).toLinearMap) I J using 1
-  erw [permAction_tensorBasis]
-  aesop
+  simp [toEndMatrix, LinearMap.toMatrix_apply, permAction_tensorBasis, Finsupp.single_apply, eq_comm]
 
 /-- Matrix of `g^{⊗k}`. -/
 theorem toEndMatrix_diagAction (g : Module.End ℂ (Fin d → ℂ)) (I J : Fin k → Fin d) :

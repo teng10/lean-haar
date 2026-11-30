@@ -219,12 +219,12 @@ theorem haar_integral_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
     (∫ U, LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U) ∂(haarProb d))
       = LinearMap.trace ℂ (TensV d k) (Y ∘ₗ momentOp P) := by
   simp_rw [trace_comp_eq_sum_toEndMatrix]
-  rw [integral_finsetSum _ fun I _ => integrable_finsetSum _ fun J _ =>
-    (integrable_actOn_entry P J I).const_mul _]
-  refine Finset.sum_congr rfl fun I _ => ?_
-  rw [integral_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _]
-  refine Finset.sum_congr rfl fun J _ => ?_
-  rw [integral_const_mul, toEndMatrix_momentOp]
+  refine (integral_finsetSum _ fun I _ => integrable_finsetSum _ fun J _ =>
+    (integrable_actOn_entry P J I).const_mul _).trans (Finset.sum_congr rfl fun I _ => ?_)
+  refine (integral_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _).trans
+    (Finset.sum_congr rfl fun J _ => ?_)
+  refine (integral_const_mul _ _).trans ?_
+  rw [toEndMatrix_momentOp]
   rfl
 
 /-! ### Property (P2): the trace identity -/
@@ -238,14 +238,22 @@ theorem trace_permOp_inv_actOn (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (Te
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
     LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U) =
       LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-  convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ∘ₗ O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) ( diagAction d k ( Matrix.toLin' U ) ) using 1;
-  · convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ∘ₗ diagAction d k ( Matrix.toLin' U ) ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1;
-    convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ) ( O ∘ₗ diagAction d k ( Matrix.toLin' ( star U ) ) * diagAction d k ( Matrix.toLin' U ) ) using 1;
-    simp +decide [ mul_assoc, SchurWeyl.permOp, SchurWeyl.permAction_diagAction_comm, -map_inv ];
-    rfl;
-  · convert LinearMap.trace_mul_comm ℂ ( permOp d σ⁻¹ ∘ₗ O ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ∘ₗ diagAction d k ( Matrix.toLin' U ) ) using 1;
-    · rw [ SchurWeyl.diagAction_unitary_left U ] ; aesop ( simp_config := { singlePass := true } ) ;
-    · convert LinearMap.trace_mul_comm ℂ ( diagAction d k ( Matrix.toLin' U ) ∘ₗ ( permOp d σ⁻¹ ∘ₗ O ) ) ( diagAction d k ( Matrix.toLin' ( star U ) ) ) using 1
+  have hPD : permOp d σ⁻¹ ∘ₗ diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) =
+      diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ permOp d σ⁻¹ :=
+    SchurWeyl.permAction_diagAction_comm σ⁻¹ _
+  calc LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U)
+      = LinearMap.trace ℂ (TensV d k)
+          (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ
+            (permOp d σ⁻¹ ∘ₗ O ∘ₗ
+              diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))))) := by
+        rw [actOn, ← LinearMap.comp_assoc, hPD, LinearMap.comp_assoc]
+    _ = LinearMap.trace ℂ (TensV d k)
+          ((permOp d σ⁻¹ ∘ₗ O ∘ₗ
+              diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) ∘ₗ
+            diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) :=
+        LinearMap.trace_comp_comm' _ _
+    _ = LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
+        rw [LinearMap.comp_assoc, LinearMap.comp_assoc, diagAction_unitary_left, LinearMap.comp_id]
 
 /-
 **Property (P2).** The Haar moment operator has the same `Tr(V_d^†(σ) · )` values
@@ -299,6 +307,7 @@ theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
     exact fun I J => h_integral _ ( SchurWeyl.integrable_actOn_entry O I J );
   ext I J; simp +decide [ *, Matrix.mul_apply ] ;
   convert h_integral I J using 1;
+  on_goal 2 => rfl
   rw [ show ( fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ) ( actOn O ( W * U ) ) I J ) = fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ( diagAction d k ( Matrix.toLin' ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) * ( toEndMatrix d k ( actOn O U ) ) * ( toEndMatrix d k ( diagAction d k ( Matrix.toLin' ( star ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) ) ) ) I J from funext fun U => ?_ ];
   · simp +decide [ Matrix.mul_apply, Finset.mul_sum _ _ _, Finset.sum_mul ];
     rw [ MeasureTheory.integral_finsetSum ];
@@ -376,13 +385,14 @@ theorem svd_spectral (M : Matrix (Fin d) (Fin d) ℂ) :
     ∃ (Q : Matrix (Fin d) (Fin d) ℂ) (D : Fin d → ℝ),
       (∀ i, 0 ≤ D i) ∧ Qᴴ * Q = 1 ∧
         Mᴴ * M = Q * Matrix.diagonal (fun i => (D i : ℂ)) * Qᴴ := by
-  convert Matrix.IsHermitian.spectral_theorem ( show Matrix.IsHermitian ( Mᴴ * M ) from ?_ ) using 1;
-  constructor <;> intro h;
-  convert Matrix.IsHermitian.spectral_theorem _;
-  refine' ⟨ _, _, _, _, h ⟩;
-  all_goals norm_num [ Matrix.IsHermitian ];
-  · grind +suggestions;
-  · simp +decide [ Matrix.IsHermitian.eigenvectorUnitary ]
+  have hH := Matrix.isHermitian_conjTranspose_mul_self M
+  refine ⟨hH.eigenvectorUnitary, hH.eigenvalues, ?_, ?_, ?_⟩
+  · open scoped ComplexOrder in
+    exact (Matrix.posSemidef_conjTranspose_mul_self M).eigenvalues_nonneg
+  · exact Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+  · conv_lhs => rw [hH.spectral_theorem]
+    simp only [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def]
+    rfl
 
 /-
 If `Qᴴ * Q = 1` and `Mᴴ * M = Q · diag D · Qᴴ`, then `N = M * Q` satisfies
@@ -473,7 +483,7 @@ theorem diagonal_mem_unitaryGroup (z : Fin d → ℂ) (hz : ∀ i, ‖z i‖ = 1
     · rw [ Finset.sum_eq_single i ] <;> aesop;
   · ext i j ; by_cases hi : i = j <;> simp_all +decide [ Complex.mul_conj, Complex.normSq_eq_norm_sq ];
     · simp +decide [ hi, Matrix.one_apply ];
-    · exact Or.inr ( if_neg ( Ne.symm hi ) )
+    · exact Or.inr ( ite_eq_right ( Ne.symm hi ) )
 
 /-
 An equality of index-monomials `∏ m, z (I m) = ∏ m, z (J m)` holding for all arguments
@@ -522,7 +532,7 @@ theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensV d k))
   · simp +decide [ hI ];
   · have h_prod_eq : ∀ w : Fin d → ℂ, (∀ i, ‖w i‖ = 1) → ∏ m, w (I m) = ∏ m, w (J m) := by
       intro w hw; specialize h ( ⟨ Matrix.diagonal w, diagonal_mem_unitaryGroup w hw ⟩ : Matrix.unitaryGroup ( Fin d ) ℂ ) ; replace h := congr_arg ( fun f => toEndMatrix d k f I J ) h ; simp_all +decide [ SchurWeyl.toEndMatrix_comp, Matrix.mul_apply, SchurWeyl.toEndMatrix_diagAction_diagonal ] ;
-      exact mul_left_cancel₀ hI <| by linear_combination' h.symm;
+      exact mul_left_cancel₀ hI <| by linear_combination h.symm;
     contrapose! h_prod_eq;
     exact not_forall_not.mp fun h => h_prod_eq <| by have := prod_eq_of_torus ( d := d ) ( k := k ) I J ( fun w hw => by aesop ) z; simp_all +decide [ mul_comm ] ;
 
@@ -541,7 +551,7 @@ theorem comm_diagAction_diagonal (X : Module.End ℂ (TensV d k))
       = toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * toEndMatrix d k X := by
     ext I J
     simp only [Matrix.mul_apply, SchurWeyl.toEndMatrix_diagAction_diagonal, mul_ite, mul_zero,
-      ite_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      ite_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     exact comm_diagAction_diagonal_entry X h z I J
   refine (toEndMatrix d k).injective ?_
   rw [toEndMatrix_comp, toEndMatrix_comp]

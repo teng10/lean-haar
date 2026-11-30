@@ -48,9 +48,8 @@ theorem monomial_coeff_zero_of_eval_zero {ι : Type*} [DecidableEq ι]
     ∀ m ∈ s, c m = 0 := by
   have h_poly_zero : ∑ m ∈ s, MvPolynomial.monomial m (c m) = 0 := by
     refine' MvPolynomial.funext fun x => _;
-    simp +decide [ MvPolynomial.eval_monomial ];
-    convert h x using 1;
-  intro m hm; replace h_poly_zero := congr_arg ( fun p => MvPolynomial.coeff m p ) h_poly_zero; simp_all +decide [ MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial ] ;
+    simpa [MvPolynomial.eval_monomial, Finsupp.prod] using h x
+  intro m hm; replace h_poly_zero := congr_arg (fun p : MvPolynomial ι ℂ => p.coeff m) h_poly_zero; simp_all +decide [MvPolynomial.coeff_monomial] ;
 
 open scoped TensorProduct
 

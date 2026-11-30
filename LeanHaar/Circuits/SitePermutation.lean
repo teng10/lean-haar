@@ -65,7 +65,8 @@ theorem sitePerm_const (σ : Equiv.Perm (Fin k)) :
 
 /-- The identity permutation at every site acts as the identity. -/
 theorem sitePerm_one : sitePerm q (fun _ : Fin n => (1 : Equiv.Perm (Fin k))) = 1 := by
-  simpa only [permOp_one] using (sitePerm_const (q := q) (n := n) (1 : Equiv.Perm (Fin k)))
+  simpa only [permOp_one, Module.End.one_eq_id] using
+    (sitePerm_const (q := q) (n := n) (1 : Equiv.Perm (Fin k)))
 
 /-- Composing site-wise copy permutations multiplies their local permutations. -/
 theorem sitePerm_mul (g h : Fin n → Equiv.Perm (Fin k)) :
@@ -95,7 +96,9 @@ private theorem trace_sitePerm (g : Fin n → Equiv.Perm (Fin k)) :
       toEndMatrix (q ^ n) k (sitePerm q g) I I =
         if ∀ j c, e I j c =
           e I j ((g j).symm c) then 1 else 0 := by
-    simpa only [endVec_apply] using (endVec_sitePerm_apply (q := q) g (I, I))
+    have h := endVec_sitePerm_apply (q := q) g (I, I)
+    simp only [endVec_apply] at h
+    exact h
   calc
     _ = ∑ I : Fin k → Fin (q ^ n),
         if ∀ j c, e I j c =

@@ -123,7 +123,7 @@ theorem weingartenGram_eq_card (σ π : Equiv.Perm (Fin k)) :
         simp only [endVec_permOp_apply, RCLike.inner_apply, MonoidWithZeroHom.map_ite_one_zero,
           mul_comm]
     _ = ∑ J : Fin k → Fin d, if J ∘ σ.symm = J ∘ π.symm then 1 else 0 := by
-        simp only [boole_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+        simp only [boole_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     _ = Fintype.card {J : Fin k → Fin d // J ∘ σ.symm = J ∘ π.symm} := by
         rw [Finset.sum_boole, Fintype.card_subtype]
 

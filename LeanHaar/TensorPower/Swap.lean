@@ -70,7 +70,7 @@ lemma trace_k2_swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d) = d := by
         (Fintype.sum_equiv (finTwoArrowEquiv (Fin d)).symm (fun p => if p.1 = p.2 then (1 : ℂ) else 0) (fun I => if I 0 = I 1 then (1 : ℂ) else 0) (fun p => rfl)).symm
       rw [h_prod, Fintype.sum_prod_type]
     rw [h_bij]
-    simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true, Finset.sum_const, nsmul_eq_mul, mul_one]
+    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, nsmul_eq_mul, mul_one]
     rw [Finset.card_univ, Fintype.card_fin]
   exact hsum
 
@@ -82,6 +82,6 @@ theorem toEndMatrix_swap (I J : Fin 2 → Fin d) :
   have h : toEndMatrix d 2 (𝔽 d) I J
       = toEndMatrix d 2 ((permAction d 2 (Equiv.swap (0 : Fin 2) 1)).toLinearMap) I J := rfl
   rw [h, toEndMatrix_permAction]
-  simp
+  rfl
 
 end SchurWeyl

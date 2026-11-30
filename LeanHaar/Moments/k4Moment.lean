@@ -410,10 +410,10 @@ lemma wg_class_sum (d : ℕ) (hd : 4 ≤ d) (ν : Equiv.Perm (Fin 4)) :
   rw [if_congr hone rfl rfl]
   fin_cases hmem
   · exact wg_rep_id d hd
-  · rw [if_neg (by decide)]; exact wg_rep_swap d hd
-  · rw [if_neg (by decide)]; exact wg_rep_dt d hd
-  · rw [if_neg (by decide)]; exact wg_rep_3cyc d hd
-  · rw [if_neg (by decide)]; exact wg_rep_4cyc d hd
+  · rw [ite_eq_right (by decide)]; exact wg_rep_swap d hd
+  · rw [ite_eq_right (by decide)]; exact wg_rep_dt d hd
+  · rw [ite_eq_right (by decide)]; exact wg_rep_3cyc d hd
+  · rw [ite_eq_right (by decide)]; exact wg_rep_4cyc d hd
 
 /-- **Part 1: the Weingarten values invert the Gram matrix.** For `4 ≤ d`,
 `∑_{π} Wg(π⁻¹ρ) · Tr(V_d^†(σ) V_d(π)) = [σ = ρ]`, i.e. the matrix `Wg(σ⁻¹π)` is the inverse

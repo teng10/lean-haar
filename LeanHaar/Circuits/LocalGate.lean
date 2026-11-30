@@ -73,7 +73,7 @@ theorem localGate_apply_eq_zero {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n)
     (U : Matrix.unitaryGroup (Fin (q ^ s)) ℂ) (x y : Fin n → Fin q)
     (i : Fin n) (hi : i ∉ Set.range sites) (h : x i ≠ y i) :
     localGate q sites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) = 0 := by
-  rw [localGate_apply, if_neg (fun hxy => h (hxy i hi)), mul_zero]
+  rw [localGate_apply, ite_eq_right (fun hxy => h (hxy i hi)), mul_zero]
 
 /-- Taking the adjoint commutes with placement. -/
 @[simp] theorem localGate_star {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n)

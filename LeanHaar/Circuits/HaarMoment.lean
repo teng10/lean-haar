@@ -46,9 +46,9 @@ private theorem matrix_action_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
   have hstar : (toEndMatrix d k (diagAction d k
       (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))))).transpose = A.map star := by
     ext I J
+    rw [Matrix.map_apply]
     simp only [Matrix.transpose_apply, toEndMatrix_diagAction,
-      LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply,
-      Matrix.map_apply, A, star_prod]
+      LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply, A, star_prod]
   -- Mathlib vectorizes by (column, row), while endVec uses (row, column).
   apply (WithLp.equiv 2 _).injective
   change (A ⊗ₖ A.map star) *ᵥ (toEndMatrix d k X).transpose.vec =
@@ -74,7 +74,7 @@ def vecActOn : Matrix.unitaryGroup (Fin d) ℂ →ₜ*
     apply ContinuousLinearMap.ext
     intro x
     obtain ⟨X, rfl⟩ := endVec.surjective x
-    rw [ContinuousLinearMap.mul_apply, matrix_action_endVec, matrix_action_endVec,
+    rw [mul_apply_eq_comp, matrix_action_endVec, matrix_action_endVec,
       matrix_action_endVec]
     exact congrArg endVec (conj_actOn X U V).symm
   continuous_toFun := by
@@ -106,18 +106,19 @@ theorem vecActOn_single_apply (U : Matrix.unitaryGroup (Fin d) ℂ)
     (p r : (Fin k → Fin d) × (Fin k → Fin d)) :
     vecActOn (k := k) U (EuclideanSpace.single r 1) p =
       (∏ c, U (p.1 c) (r.1 c)) * star (∏ c, U (p.2 c) (r.2 c)) := by
-  simp [vecActOn_matrix, Matrix.toLpLin_apply]
+  exact congrFun (Matrix.mulVec_single_one (fun i j : (Fin k → Fin d) × (Fin k → Fin d) =>
+    (∏ c, U (i.1 c) (j.1 c)) * star (∏ c, U (i.2 c) (j.2 c))) r) p
 
 /-- Adjoint conjugation is conjugation by the inverse unitary. -/
 @[simp] theorem vecActOn_adjoint (U : Matrix.unitaryGroup (Fin d) ℂ) :
     (vecActOn (k := k) U).adjoint = vecActOn (k := k) (star U) := by
   simp only [vecActOn_matrix]
-  rw [← LinearMap.adjoint_toContinuousLinearMap,
-    ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-  congr 2
+  rw [← LinearMap.adjoint_toContinuousLinearMap]
+  refine congrArg _ ((Matrix.toEuclideanLin_conjTranspose_eq_adjoint _).symm.trans ?_)
+  congr 1
   ext p q
-  simp only [_root_.Unitary.coe_star, Matrix.star_apply, Matrix.conjTranspose_apply,
-    star_mul, star_star, star_prod]
+  refine (Matrix.conjTranspose_apply _ _ _).trans ?_
+  simp only [_root_.Unitary.coe_star, Matrix.star_apply, star_mul, star_star, star_prod]
   ring
 
 /-- The adjoint of an averaged conjugation averages the inverse conjugations. -/
@@ -186,7 +187,7 @@ theorem integral_vecActOn_eq_weingarten_sum {d k : ℕ} (h : k ≤ d) :
   have hlin : endVec (momentOp X) = ∑ σ : Equiv.Perm (Fin k), c σ • endVec (permOp d σ) := by
     simp only [hmom, map_sum, map_smul]
   rw [hlin, hc]
-  simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, rankOne_apply,
+  simp only [_root_.sum_apply, _root_.smul_apply, rankOne_apply,
     smul_smul, inner_endVec_perm_eq_trace, Matrix.mulVec, dotProduct,
     Finset.sum_smul]
 

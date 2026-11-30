@@ -57,28 +57,28 @@ theorem placed_product_apply_of_disjoint {m : ℕ} (q : ℕ)
     · have hread0 : finFunctionFinEquiv (z₀ ∘ sites 0) = finFunctionFinEquiv (x ∘ sites 0) := by
         congr 1
         funext a
-        exact if_pos ⟨a, rfl⟩
+        exact ite_eq_left ⟨a, rfl⟩
       have hreadS : ∀ g : Fin m, finFunctionFinEquiv (z₀ ∘ sites g.succ) =
           finFunctionFinEquiv (y ∘ sites g.succ) := by
         intro g
         congr 1
         funext a
-        exact if_neg (hoff g ⟨a, rfl⟩)
+        exact ite_eq_right (hoff g ⟨a, rfl⟩)
       have hP : ∀ i, i ∉ Set.range (sites 0) → z₀ i = y i :=
-        fun i hi => if_neg hi
+        fun i hi => ite_eq_right hi
       have hT : (∀ i, (∀ g : Fin m, i ∉ Set.range (sites g.succ)) → x i = z₀ i) ↔
           (∀ i, (∀ g : Fin (m + 1), i ∉ Set.range (sites g)) → x i = y i) := by
         constructor
         · intro h i hi
           have := h i (fun g => hi g.succ)
-          simpa only [z₀, if_neg (hi 0)] using this
+          simpa only [z₀, ite_eq_right (hi 0)] using this
         · intro h i hi
           dsimp only [z₀]
           split_ifs with h0
           · rfl
           · exact h i (fun g => Fin.cases h0 hi g)
       rw [ih (fun g => sites g.succ) hdisj' (fun g => U g.succ) x z₀,
-        localGate_apply, hread0, if_pos hP, mul_one, Fin.prod_univ_succ]
+        localGate_apply, hread0, ite_eq_left hP, mul_one, Fin.prod_univ_succ]
       simp only [hreadS, hT]
       ring
     · intro z _ hz
@@ -92,8 +92,8 @@ theorem placed_product_apply_of_disjoint {m : ℕ} (q : ℕ)
           split_ifs with h0
           · exact (hT i (fun g hi => hoff g hi h0)).symm
           · exact hP i h0
-        · rw [if_neg hT, mul_zero, zero_mul]
-      · rw [if_neg hP, mul_zero, mul_zero]
+        · rw [ite_eq_right hT, mul_zero, zero_mul]
+      · rw [ite_eq_right hP, mul_zero, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ _) h
 
@@ -214,7 +214,8 @@ private theorem placed_product_entry_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ 
       finFunctionFinEquiv.symm x i = finFunctionFinEquiv.symm y i := by
     intro i hi
     exact (hi (e.symm i).1 ⟨(e.symm i).2, e.apply_symm_apply i⟩).elim
-  simpa only [Equiv.apply_symm_apply, if_pos hcover, mul_one] using h
+  simp only [Equiv.apply_symm_apply, ite_eq_left hcover, mul_one] at h
+  exact h
 
 /-- Replicated conjugation of a covering layer factorizes over its gates. -/
 private theorem vecActOn_placed_product_single_apply (q : ℕ)
@@ -320,8 +321,8 @@ theorem circuitMoment_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
   apply momentOperator_ext
   intro p r
   rw [circuitMoment_single_apply_of_equiv q e]
-  simp only [integral_vecActOn_eq_weingarten_sum hk, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
+  simp only [integral_vecActOn_eq_weingarten_sum hk, _root_.sum_apply,
+    _root_.smul_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, rankOne_single_apply, endVec_sitePerm_equiv q e]
   simp_rw [Finset.prod_univ_sum, Fintype.piFinset_univ, Finset.prod_mul_distrib, star_prod]
 

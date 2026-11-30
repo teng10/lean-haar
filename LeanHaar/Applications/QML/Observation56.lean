@@ -29,7 +29,7 @@ theorem observation56_expectation (n : ℕ) (hn : 1 ≤ n)
   have hd : 2 ≤ 2 ^ n := by
     calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  haveI : NeZero (2 ^ n) := ⟨by omega⟩
+  have : NeZero (2 ^ n) := ⟨by omega⟩
   rw [haar_expectation_cost, hO, mul_zero, zero_div]
 
 /-- **Observation 56 (variance of the cost function).**
@@ -48,8 +48,8 @@ theorem observation56_variance (n : ℕ) (hn : 1 ≤ n) (ρ O : Matrix (Fin (2 ^
   have hd : 2 ≤ 2 ^ n := by
     calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  haveI : NeZero (2 ^ n) := ⟨by omega⟩
-  haveI : Fact (2 ≤ 2 ^ n) := ⟨hd⟩
+  have : NeZero (2 ^ n) := ⟨by omega⟩
+  have : Fact (2 ≤ 2 ^ n) := ⟨hd⟩
   have hcast : (((2 ^ n : ℕ) : ℂ)) = (2 : ℂ) ^ n := by push_cast; ring
   have hmean : (∫ U, cost ρ O U ∂(haarProb (2 ^ n))) = 0 := observation56_expectation n hn ρ O hO
   rw [hmean, haar_expectation_cost_sq, hO]

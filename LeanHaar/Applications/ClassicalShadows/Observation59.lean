@@ -69,7 +69,7 @@ projector-orbit moments to the physical snapshots. -/
 theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
     (∑ b : Fin d, momentOp (diagAction d 2 (basisProjector d b))) =
       ((d : ℂ) + 1)⁻¹ • ((LinearMap.id : Module.End ℂ (TensV d 2)) + 𝔽 d) := by
-  letI : NeZero d := ⟨by have := Fact.out (p := 2 ≤ d); omega⟩
+  let : NeZero d := ⟨by have := Fact.out (p := 2 ≤ d); omega⟩
   have hd : (d : ℂ) ≠ 0 := NeZero.natCast_ne d ℂ
   have hdm1 : (d : ℂ) - 1 ≠ 0 :=
     sub_ne_zero.mpr <| by exact_mod_cast Nat.ne_of_gt (Fact.out (p := 2 ≤ d))
@@ -160,7 +160,7 @@ theorem haarMeasurementChannel_rightInverse [Fact (2 ≤ d)]
 private lemma continuous_bornWeighted_snapshot (ρ : MState (Fin d)) (b : Fin d) :
     Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       ((POVM.unitaryBasis U).measure ρ b : ℝ) • (POVM.unitaryBasis U).mats b) :=
-  ((POVM.continuous_unitaryBasis_mats b).inner continuous_const).smul
+  ((POVM.continuous_unitaryBasis_mats b).inner (𝕜 := ℝ) continuous_const).smul
     (POVM.continuous_unitaryBasis_mats b)
 
 private lemma continuous_bornWeighted_snapshots (ρ : MState (Fin d)) :
@@ -205,7 +205,7 @@ private lemma integral_bornWeighted_snapshots [Fact (2 ≤ d)] (ρ : MState (Fin
     simpa only [← toMatrix'_unitarySnapshot, HermitianMat.mat_smul,
       HermitianMat.mat_add, HermitianMat.mat_one, Matrix.smul_apply, Matrix.add_apply,
       Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_natCast,
-      Complex.ofReal_one] using he
+      Complex.ofReal_one, MState.mat_M] using he
   · intro b _
     exact integrable_haarProb_of_continuous
       ((entryCLM i j).continuous.comp (continuous_bornWeighted_snapshot ρ b))

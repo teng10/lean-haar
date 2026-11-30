@@ -29,7 +29,7 @@ For two independent Haar-random unitaries `U_A`, `U_B` and arbitrary matrices
 tracelessness hypotheses are needed. -/
 theorem observation57_expectation (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d) (Fin d) ℂ) :
     (∫ UA, (∫ UB, gradient ρ O H UA UB ∂(haarProb d)) ∂(haarProb d)) = 0 := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   have hmean_inner : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
       (∫ UB, gradient ρ O H UA UB ∂(haarProb d)) = 0 := by
     intro UA
@@ -49,8 +49,8 @@ theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d)
       - (∫ UA, (∫ UB, gradient ρ O H UA UB ∂(haarProb d)) ∂(haarProb d)) ^ 2
       = 2 * d * (((ρ * ρ).trace - (d : ℂ)⁻¹) / ((d : ℂ) ^ 2 - 1))
           * ((O * O).trace / ((d : ℂ) ^ 2 - 1)) * (H * H).trace := by
-  haveI : NeZero d := ⟨by omega⟩
-  haveI : Fact (2 ≤ d) := ⟨hd⟩
+  have : NeZero d := ⟨by omega⟩
+  have : Fact (2 ≤ d) := ⟨hd⟩
   have hmean : (∫ UA, (∫ UB, gradient ρ O H UA UB ∂(haarProb d)) ∂(haarProb d)) = 0 :=
     observation57_expectation d hd ρ O H
   -- the inner average over `U_B` of the squared gradient

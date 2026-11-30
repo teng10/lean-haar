@@ -43,9 +43,10 @@ theorem repeatedIndependentGate {d D k : ℕ}
   have hprod (samples : Fin 2 → Matrix.unitaryGroup (Fin d) ℂ) :
       vecActOn (k := k) (List.ofFn (fun i => J (samples i))).reverse.prod =
         (List.ofFn (fun i => vecActOn (k := k) (J (samples i)))).reverse.prod := by
-    simpa only [List.map_reverse, List.map_ofFn] using
-      (map_list_prod (vecActOn (d := D) (k := k)).toMonoidHom
-        (List.ofFn (fun i => J (samples i))).reverse)
+    have h := map_list_prod (vecActOn (d := D) (k := k)).toMonoidHom
+      (List.ofFn (fun i => J (samples i))).reverse
+    simp only [List.map_reverse, List.map_ofFn, Function.comp_def] at h
+    exact h
   simp_rw [hprod]
   rw [integral_reverse_prod (fun _ : Fin 2 => fun U => vecActOn (k := k) (J U))
     (fun _ => vecActOn.continuous.comp J.continuous)]
@@ -186,14 +187,14 @@ theorem layerUnitaryAEntries
     ⟨(Equiv.symm pairingA i).1, (Equiv.symm pairingA i).2, Equiv.apply_symm_apply pairingA i⟩
   have h := placed_product_apply_of_disjoint 2 sitesA
     (pairwise_disjoint_sites pairingA) ![p.1, p.2] x y
-  rw [if_pos (fun i hi => absurd (hcover i).choose_spec (hi _)), mul_one,
+  rw [ite_eq_left (fun i hi => absurd (hcover i).choose_spec (hi _)), mul_one,
     Fin.prod_univ_two] at h
   have hread (z : Fin 4 → Fin 2) :
       z ∘ sitesA 0 = ![z 0, z 1] ∧ z ∘ sitesA 1 = ![z 2, z 3] := by
     constructor <;> funext a <;> fin_cases a <;> rfl
   simpa only [MagicMonotone.layerUnitaryA, List.ofFn_succ, List.ofFn_zero,
     List.reverse_cons, List.reverse_nil, List.prod_append, List.prod_singleton,
-    List.prod_nil, one_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    List.prod_nil, one_mul, Fin.succ_zero_eq_one, Matrix.cons_val_zero, Matrix.cons_val_one,
     (hread x).1, (hread x).2, (hread y).1, (hread y).2] using h
 
 -- The second sample reads the periodic pair as `(3,0)`, preserving its input order.
@@ -207,14 +208,14 @@ theorem layerUnitaryBEntries
     ⟨(Equiv.symm pairingB i).1, (Equiv.symm pairingB i).2, Equiv.apply_symm_apply pairingB i⟩
   have h := placed_product_apply_of_disjoint 2 sitesB
     (pairwise_disjoint_sites pairingB) ![p.1, p.2] x y
-  rw [if_pos (fun i hi => absurd (hcover i).choose_spec (hi _)), mul_one,
+  rw [ite_eq_left (fun i hi => absurd (hcover i).choose_spec (hi _)), mul_one,
     Fin.prod_univ_two] at h
   have hread (z : Fin 4 → Fin 2) :
       z ∘ sitesB 0 = ![z 1, z 2] ∧ z ∘ sitesB 1 = ![z 3, z 0] := by
     constructor <;> funext a <;> fin_cases a <;> rfl
   simpa only [MagicMonotone.layerUnitaryB, List.ofFn_succ, List.ofFn_zero,
     List.reverse_cons, List.reverse_nil, List.prod_append, List.prod_singleton,
-    List.prod_nil, one_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    List.prod_nil, one_mul, Fin.succ_zero_eq_one, Matrix.cons_val_zero, Matrix.cons_val_one,
     (hread x).1, (hread x).2, (hread y).1, (hread y).2] using h
 
 -- Idempotence also holds for a partial matching above the local stable range.

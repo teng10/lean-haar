@@ -51,8 +51,8 @@ private theorem permAlgHom_range_eq :
   refine' le_antisymm _ _ <;> intro x <;> simp_all +decide [ Submodule.mem_span ];
   · rintro x rfl p hp; exact (by
     induction' x using MonoidAlgebra.induction_on with x y hx hy;
-    · convert hp ⟨ x, rfl ⟩ using 1;
-      convert (permRep d k).asAlgebraHom_of x using 1;
+    · rw [(permRep d k).asAlgebraHom_of x]
+      exact hp ⟨ x, rfl ⟩
     · simpa using p.add_mem hy ‹_›;
     · aesop);
   · intro hx;
@@ -85,20 +85,20 @@ private theorem endModule_mem_centralizer
     (f : Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :
     (f.restrictScalars ℂ : Module.End ℂ (TensV d k)) ∈
     (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))).centralizer := by
-  intro g hg;
-  induction hg using Submodule.span_induction;
-  · obtain ⟨ σ, rfl ⟩ := ‹_›;
-    convert f.map_smul' ( MonoidAlgebra.of ℂ ( Equiv.Perm ( Fin k ) ) σ ) using 1;
-    simp +decide [ LinearMap.ext_iff ];
-    convert Iff.rfl;
-    constructor <;> intro h x <;> convert h ( ( permRep d k ).asModuleEquiv.symm x ) using 1;
-    · convert h ( ( permRep d k ).asModuleEquiv.symm x ) |> Eq.symm using 1;
-    · convert h ( ( permRep d k ).asModuleEquiv.symm x ) using 1;
-    · convert h ( ( permRep d k ).asModuleEquiv x ) |> Eq.symm using 1;
-    · convert h ( ( permRep d k ).asModuleEquiv x ) using 1;
-  · aesop;
-  · simp_all +decide [ add_mul, mul_add ];
-  · simp_all +decide
+  set F : Module.End ℂ (TensV d k) := f.restrictScalars ℂ
+  intro g hg
+  induction hg using Submodule.span_induction with
+  | mem g hg =>
+    obtain ⟨σ, rfl⟩ := hg
+    refine LinearMap.ext fun x => ?_
+    have h := congr_arg (permRep d k).asModuleEquiv
+      (f.map_smul (MonoidAlgebra.of ℂ _ σ) ((permRep d k).asModuleEquiv.symm x))
+    simp only [Representation.asModuleEquiv_map_smul, Representation.asAlgebraHom_of,
+      ← Representation.asModuleEquiv_symm_map_rho] at h
+    exact h.symm
+  | zero => rw [zero_mul, mul_zero]
+  | add a b _ _ ha hb => rw [add_mul, mul_add, ha, hb]
+  | smul c a _ ha => rw [smul_mul_assoc, mul_smul_comm, ha]
 
 /-- An endomorphism in the double centralizer gives an `End_{ℂ[S_k]}(M)`-linear map. -/
 private def doubleCentralizerToEndEndModule

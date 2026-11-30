@@ -43,8 +43,8 @@ theorem permAction_diagAction_comm (σ : Equiv.Perm (Fin k))
     (g : Module.End ℂ (Fin d → ℂ)) :
     (permAction d k σ).toLinearMap ∘ₗ diagAction d k g =
     diagAction d k g ∘ₗ (permAction d k σ).toLinearMap := by
-  ext x;
-  convert permAction_diagAction_tprod σ g ( fun i => Pi.single ( x i ) 1 ) using 1
+  ext x
+  simpa using permAction_diagAction_tprod σ g (fun i => Pi.single (x i) 1)
 
 /-- Every permutation operator lies in the centralizer of the diagonal image. -/
 theorem permImage_subset_centralizer_diagImage :

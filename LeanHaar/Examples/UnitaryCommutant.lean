@@ -69,7 +69,7 @@ private lemma eq_top_of_basis_mem (N : Submodule ℂ (Fin 2 → ℂ))
 /-- **Irreducibility** of the defining representation of `U(2)` on `ℂ²`. -/
 instance : Representation.IsIrreducible stdRep := by
   -- `ℂ²` is nontrivial, so `⊥ ≠ ⊤`.
-  haveI : Nontrivial (Subrepresentation stdRep) :=
+  have : Nontrivial (Subrepresentation stdRep) :=
     ⟨⊥, ⊤, fun h => bot_ne_top (congrArg Subrepresentation.toSubmodule h)⟩
   refine ⟨fun S => ?_⟩
   set N := S.toSubmodule
@@ -147,7 +147,7 @@ theorem commutant_set_eq :
     {M : Module.End ℂ (Fin 2 → ℂ) | ∀ U : 𝐔[Qubit], M * stdRep U = stdRep U * M}
       = {M : Module.End ℂ (Fin 2 → ℂ) | ∃ c : ℂ, M = c • 1} := by
   ext M
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   exact commutant_eq_scalars M
 
 end LeanHaar.SchurUnitary

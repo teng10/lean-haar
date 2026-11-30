@@ -154,7 +154,7 @@ variable {d : ℕ}
 /-- Haar averages are unchanged by `U ↦ U†`. -/
 theorem integral_star_haarProb (f : Matrix.unitaryGroup (Fin d) ℂ → ℂ) :
     ∫ U, f (star U) ∂(haarProb d) = ∫ U, f U ∂(haarProb d) := by
-  simpa using integral_inv_eq_self f (haarProb d)
+  exact integral_inv_eq_self f (haarProb d)
 
 /-- A continuous function on the compact group `U(d)` is Haar integrable. -/
 theorem integrable_haarProb_of_continuous {f : Matrix.unitaryGroup (Fin d) ℂ → ℂ}

@@ -85,7 +85,7 @@ lemma vecMomentOp_apply (X : Module.End ℂ (TensV d 4)) :
       ∑ σ : Equiv.Perm (Fin 4), ∑ π : Equiv.Perm (Fin 4),
         (wgVal (d : ℂ) (σ⁻¹ * π) * inner ℂ (endVec (permOp d π)) (endVec X)) •
           endVec (permOp d σ) := by
-  simp only [vecMomentOp, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+  simp only [vecMomentOp, _root_.sum_apply, _root_.smul_apply,
     rankOne_apply, smul_smul]
 
 /-- **Equation (17) of `magic_monotones.pdf`.** For `4 ≤ d`, the ket-bra operator

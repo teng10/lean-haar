@@ -33,7 +33,7 @@ private theorem continuous_reverse_prod {α M : Type*} [TopologicalSpace α]
     (gates : Fin length → α → M) (hgates : ∀ i, Continuous (gates i)) :
     Continuous (fun samples : Fin length → α =>
       (List.ofFn (fun i => gates i (samples i))).reverse.prod) := by
-  simpa only [List.map_reverse, List.map_ofFn, Function.comp_def] using
+  simpa only [List.map_reverse, List.map_ofFn, Function.comp_def, id_eq] using
     (continuous_list_prod (List.ofFn (id : Fin length → Fin length)).reverse
       (fun i _ => (hgates i).comp (continuous_apply i)))
 
@@ -86,8 +86,9 @@ private theorem map_vecActOn_reverse_prod {d k length : ℕ}
     (gates : Fin length → Matrix.unitaryGroup (Fin d) ℂ) :
     vecActOn (k := k) (List.ofFn gates).reverse.prod =
       (List.ofFn (fun i => vecActOn (k := k) (gates i))).reverse.prod := by
-  simpa only [List.map_reverse, List.map_ofFn] using
-    (map_list_prod (vecActOn (d := d) (k := k)).toMonoidHom (List.ofFn gates).reverse)
+  have h := map_list_prod (vecActOn (d := d) (k := k)).toMonoidHom (List.ofFn gates).reverse
+  simp only [List.map_reverse, List.map_ofFn, Function.comp_def] at h
+  exact h
 
 /-- The `k`-copy moment of independent Haar gates at the specified occurrences. -/
 def circuitMoment {s n length : ℕ} (q k : ℕ)
@@ -185,7 +186,7 @@ private theorem adjoint_reverse_prod {d k length : ℕ}
     ((List.ofFn gates).reverse.prod).adjoint =
       (List.ofFn (fun i => (gates i.rev).adjoint)).reverse.prod := by
   induction length with
-  | zero => simp
+  | zero => exact ContinuousLinearMap.adjoint_one
   | succ length ih =>
     rw [List.ofFn_succ, List.reverse_cons, List.prod_append, List.prod_singleton,
       ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp]

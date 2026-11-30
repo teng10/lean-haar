@@ -57,8 +57,9 @@ lemma U_sigmaZ_U_dagger_eq (ϕ θ ω : ℝ) :
       ![exp (I * ↑ω) * ↑(Real.sin (θ / 2) * Real.cos (θ / 2)) + exp (I * ↑ω) * ↑(Real.cos (θ / 2) * Real.sin (θ / 2)),
        ↑(Real.sin (θ / 2) ^ 2 - Real.cos (θ / 2) ^ 2)]] := by
   ext i j
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j
-  · simp [U, sigmaZ, U_dagger, Matrix.mul_apply, Fin.sum_univ_two]
+  · simp [U, sigmaZ, U_dagger]
     have h1 : exp (-I * (↑ϕ + ↑ω) / 2) * exp (I * (↑ϕ + ↑ω) / 2) = 1 := by
       rw [← exp_add]
       have : -I * (↑ϕ + ↑ω) / 2 + I * (↑ϕ + ↑ω) / 2 = 0 := by ring
@@ -69,9 +70,9 @@ lemma U_sigmaZ_U_dagger_eq (ϕ θ ω : ℝ) :
       rw [this, exp_zero]
     trans (exp (-I * (↑ϕ + ↑ω) / 2) * exp (I * (↑ϕ + ↑ω) / 2)) * (↑(Real.cos (θ / 2)) : ℂ) ^ 2 -
           (exp (I * (↑ϕ - ↑ω) / 2) * exp (-I * (↑ϕ - ↑ω) / 2)) * (↑(Real.sin (θ / 2)) : ℂ) ^ 2
-    · push_cast; ring
+    · push_cast; ring_nf
     · rw [h1, h2]; push_cast; ring
-  · simp [U, sigmaZ, U_dagger, Matrix.mul_apply, Fin.sum_univ_two]
+  · simp [U, sigmaZ, U_dagger]
     have h3 : exp (-I * (↑ϕ + ↑ω) / 2) * exp (I * (↑ϕ - ↑ω) / 2) = exp (-I * ↑ω) := by
       rw [← exp_add]
       have : -I * (↑ϕ + ↑ω) / 2 + I * (↑ϕ - ↑ω) / 2 = -I * ↑ω := by ring
@@ -83,8 +84,8 @@ lemma U_sigmaZ_U_dagger_eq (ϕ θ ω : ℝ) :
     trans (exp (-I * (↑ϕ + ↑ω) / 2) * exp (I * (↑ϕ - ↑ω) / 2)) * ↑(Real.cos (θ / 2)) * ↑(Real.sin (θ / 2)) +
           (exp (I * (↑ϕ - ↑ω) / 2) * exp (-I * (↑ϕ + ↑ω) / 2)) * ↑(Real.sin (θ / 2)) * ↑(Real.cos (θ / 2))
     · push_cast; ring_nf
-    · rw [h3, h4]; push_cast; ring
-  · simp [U, sigmaZ, U_dagger, Matrix.mul_apply, Fin.sum_univ_two]
+    · rw [h3, h4]; push_cast; ring_nf
+  · simp [U, sigmaZ, U_dagger]
     have h5 : exp (-I * (↑ϕ - ↑ω) / 2) * exp (I * (↑ϕ + ↑ω) / 2) = exp (I * ↑ω) := by
       rw [← exp_add]
       have : -I * (↑ϕ - ↑ω) / 2 + I * (↑ϕ + ↑ω) / 2 = I * ↑ω := by ring
@@ -97,7 +98,7 @@ lemma U_sigmaZ_U_dagger_eq (ϕ θ ω : ℝ) :
           (exp (I * (↑ϕ + ↑ω) / 2) * exp (-I * (↑ϕ - ↑ω) / 2)) * ↑(Real.cos (θ / 2)) * ↑(Real.sin (θ / 2))
     · push_cast; ring_nf
     · rw [h5, h6]; push_cast; ring
-  · simp [U, sigmaZ, U_dagger, Matrix.mul_apply, Fin.sum_univ_two]
+  · simp [U, sigmaZ, U_dagger]
     have h7 : exp (-I * (↑ϕ - ↑ω) / 2) * exp (I * (↑ϕ - ↑ω) / 2) = 1 := by
       rw [← exp_add]
       have : -I * (↑ϕ - ↑ω) / 2 + I * (↑ϕ - ↑ω) / 2 = 0 := by ring

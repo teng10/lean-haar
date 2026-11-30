@@ -33,9 +33,11 @@ def unitaryBasis {n : Type*} [Fintype n] [DecidableEq n]
     ((Matrix.PosSemidef.stdBasisMatrix_iff_eq b b (zero_lt_one' ℂ)).2 rfl))
   normalized := by
     apply HermitianMat.ext
-    simp only [HermitianMat.mat_finset_sum, HermitianMat.conj_apply_mat,
-      HermitianMat.mat_mk, HermitianMat.mat_one, Matrix.conjTranspose_conjTranspose]
-    rw [← Finset.sum_mul, ← Finset.mul_sum, Matrix.sum_single_one, Matrix.mul_one]
+    simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_one]
+    change ∑ i, (U : Matrix n n ℂ).conjTranspose * Matrix.single i i 1 *
+      (U : Matrix n n ℂ).conjTranspose.conjTranspose = 1
+    rw [Matrix.conjTranspose_conjTranspose, ← Finset.sum_mul, ← Finset.mul_sum,
+      Matrix.sum_single_one, Matrix.mul_one]
     exact U.prop.1
 
 /-- The matrix of a rotated-basis effect is `U† |b⟩⟨b| U`. -/
@@ -43,7 +45,8 @@ def unitaryBasis {n : Type*} [Fintype n] [DecidableEq n]
     (U : Matrix.unitaryGroup n ℂ) (b : n) :
     ((unitaryBasis U).mats b).mat =
       star (U : Matrix n n ℂ) * Matrix.single b b 1 * (U : Matrix n n ℂ) := by
-  simp [unitaryBasis, HermitianMat.conj_apply_mat, Matrix.star_eq_conjTranspose]
+  simp [unitaryBasis, Matrix.star_eq_conjTranspose]
+  exact (HermitianMat.conj_apply_mat _ _).trans (by simp)
 
 /-- The effects of the rotated-basis measurement depend continuously on the unitary. -/
 theorem continuous_unitaryBasis_mats {n : Type*} [Fintype n] [DecidableEq n] (b : n) :

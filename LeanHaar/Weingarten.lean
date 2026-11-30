@@ -110,8 +110,8 @@ theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
     · intro h; funext x; rw [h]; simp [Function.comp]
     · intro h; funext x; rw [h]; simp [Function.comp]
   by_cases h : I = J ∘ σ
-  · rw [if_pos h, if_pos (hiff.mpr h)]; simp
-  · rw [if_neg h, if_neg (fun hh => h (hiff.mp hh))]; simp
+  · rw [ite_eq_left h, ite_eq_left (hiff.mpr h)]; simp
+  · rw [ite_eq_right h, ite_eq_right (fun hh => h (hiff.mp hh))]; simp
 
 /-! ### The trace bridge -/
 

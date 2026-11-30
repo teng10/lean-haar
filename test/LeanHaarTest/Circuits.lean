@@ -95,10 +95,19 @@ theorem partialLayerLaws :
 private def wrapSites : (Fin 2 ↪ Fin 4) := Function.Embedding.embFinTwo (a := 3) (b := 0) (by decide)
 
 -- The wrapping gate takes site 3 as its first input and site 0 as its second.
-theorem wrapRestriction (x : Fin 4 → Fin 2) :
-    x ∘ wrapSites = ![x 3, x 0] := by
-  funext a
-  fin_cases a <;> rfl
+theorem wrapEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin 4 → Fin 2) :
+    placeUnitary 2 wrapSites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) =
+      U (finFunctionFinEquiv ![x 3, x 0]) (finFunctionFinEquiv ![y 3, y 0]) *
+        if x 1 = y 1 ∧ x 2 = y 2 then 1 else 0 := by
+  rw [placeUnitary_apply]
+  have hread (z : Fin 4 → Fin 2) : z ∘ wrapSites = ![z 3, z 0] := by
+    funext a
+    fin_cases a <;> rfl
+  rw [hread x, hread y]
+  congr 1
+  congr 1
+  simp [wrapSites, Fin.forall_fin_succ, Function.Embedding.embFinTwo_apply_zero,
+    Function.Embedding.embFinTwo_apply_one]
 
 -- A changed site outside that wrapping block forces a zero matrix entry.
 theorem wrapOutsideEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin 4 → Fin 2)
@@ -132,7 +141,7 @@ theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ) (sites : Fin length 
   rw [LinearEquiv.symm_symm, ContinuousLinearMap.coe_coe,
     ← endVec_apply _ (i, j)]
   rw [LinearEquiv.apply_symm_apply]
-  exact circuitChannel_entry q k sites X i j
+  exact circuitMoment_endVec_apply q k sites X i j
 
 -- Gram entries are evaluated by counting index functions: for `d = 5` and `k = 2` the
 -- off-diagonal entry is `5`.
@@ -214,6 +223,12 @@ theorem partialLayerIdempotent :
       circuitMoment 2 3 partialSites :=
   circuitMoment_mul_self_of_disjoint 2 partialSites partialDisjoint
 
+-- Global averaging absorbs this partial layer on either side, even above its local range.
+theorem partialGlobalAbsorption :
+    circuitMoment 2 3 partialSites * (∫ U, vecActOn (k := 3) U ∂haarProb (2 ^ 3)) *
+      circuitMoment 2 3 partialSites = ∫ U, vecActOn (k := 3) U ∂haarProb (2 ^ 3) := by
+  rw [circuitMoment_mul_integral_vecActOn, integral_vecActOn_mul_circuitMoment]
+
 end LeanHaarTest
 
 /-- info: 'SchurWeyl.Circuits.integral_vecActOn_circuit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -233,3 +248,9 @@ end LeanHaarTest
 
 /-- info: 'SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint
+
+/-- info: 'SchurWeyl.Circuits.circuitMoment_mul_integral_vecActOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitMoment_mul_integral_vecActOn
+
+/-- info: 'SchurWeyl.Circuits.integral_vecActOn_mul_circuitMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.integral_vecActOn_mul_circuitMoment

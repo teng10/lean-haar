@@ -30,17 +30,17 @@ local notation "sitesA" => (fun g : Fin 2 =>
 local notation "sitesB" => (fun g : Fin 2 =>
   Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingB))
 
-/-- A two-gate product average is the average over the two-point sample family. -/
-private theorem integral_prod_eq_integral_pi_two {G E : Type*} [MeasurableSpace G]
-    [NormedAddCommGroup E] [NormedSpace ℝ E] (μ : Measure G) [SigmaFinite μ]
-    (f : (Fin 2 → G) → E) :
-    ∫ p, f ![p.1, p.2] ∂(μ.prod μ) = ∫ s, f s ∂Measure.pi (fun _ : Fin 2 => μ) := by
-  rw [← (measurePreserving_finTwoArrow μ).integral_comp' (fun p => f ![p.1, p.2])]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun s => ?_)
-  change f ![s 0, s 1] = f s
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+/-- Two independent two-qubit samples give the adjoint moment of their ordered placements. -/
+private theorem integral_vecActOn_two_gates (sites : Fin 2 → (Fin 2 ↪ Fin 4)) :
+    (∫ p, vecActOn (k := 4)
+      (star (placeUnitary 2 (sites 1) p.2 * placeUnitary 2 (sites 0) p.1))
+      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sites).adjoint := by
+  rw [← integral_vecActOn_star_circuit]
+  rw [← (measurePreserving_finTwoArrow (haarProb 4)).integral_comp'
+    (fun p => vecActOn (k := 4)
+      (star (placeUnitary 2 (sites 1) p.2 * placeUnitary 2 (sites 0) p.1)))]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun samples => by
+    simp [List.ofFn_succ])
 
 private theorem sum_fin_two_arrow {α M : Type*} [Fintype α] [AddCommMonoid M]
     (f : (Fin 2 → α) → M) : ∑ σ : Fin 2 → α, f σ = ∑ a, ∑ b, f ![a, b] := by
@@ -53,7 +53,7 @@ private theorem inv_gram (σ π : Equiv.Perm (Fin 4)) :
     (weingartenGram (2 ^ 2) 4)⁻¹ σ π = SchurWeyl.K4.wgVal 4 (σ⁻¹ * π) := by
   exact SchurWeyl.K4.inv_weingartenGram_four 4 (by norm_num) σ π
 
-private theorem oddKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
+private theorem endVec_sitePerm_eq_layerAKet (σ : Fin 2 → Equiv.Perm (Fin 4)) :
     endVec (sitePerm 2 (fun i => σ ((pairingA).symm i).1)) = layerAKet (σ 0) (σ 1) := by
   unfold layerAKet
   rw [layerA_sitePerm]
@@ -61,7 +61,7 @@ private theorem oddKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
   funext i
   fin_cases i <;> rfl
 
-private theorem evenKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
+private theorem endVec_sitePerm_eq_layerBKet (σ : Fin 2 → Equiv.Perm (Fin 4)) :
     endVec (sitePerm 2 (fun i => σ ((pairingB).symm i).1)) = layerBKet (σ 0) (σ 1) := by
   unfold layerBKet
   rw [layerB_sitePerm]
@@ -69,10 +69,10 @@ private theorem evenKet_eq (σ : Fin 2 → Equiv.Perm (Fin 4)) :
   funext i
   fin_cases i <;> rfl
 
-/-- The algebraic layer-A sum is the moment of the odd matching on four qubits. -/
+/-- The algebraic layer-A sum is the moment of matching A on four qubits. -/
 private theorem circuitMoment_eq_layerA : circuitMoment 2 4 sitesA = layerA := by
   rw [circuitMoment_eq_weingarten_sum 2 (by norm_num) pairingA]
-  simp_rw [oddKet_eq]
+  simp_rw [endVec_sitePerm_eq_layerAKet]
   rw [sum_fin_two_arrow]
   unfold layerA
   refine Finset.sum_congr rfl fun σ₁ _ => Finset.sum_congr rfl fun σ₂ _ => ?_
@@ -81,10 +81,10 @@ private theorem circuitMoment_eq_layerA : circuitMoment 2 4 sitesA = layerA := b
   rw [Fin.prod_univ_two, inv_gram, inv_gram]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-/-- The algebraic layer-B sum is the moment of the even matching on four qubits. -/
+/-- The algebraic layer-B sum is the moment of matching B on four qubits. -/
 private theorem circuitMoment_eq_layerB : circuitMoment 2 4 sitesB = layerB := by
   rw [circuitMoment_eq_weingarten_sum 2 (by norm_num) pairingB]
-  simp_rw [evenKet_eq]
+  simp_rw [endVec_sitePerm_eq_layerBKet]
   rw [sum_fin_two_arrow]
   unfold layerB
   refine Finset.sum_congr rfl fun σ₁ _ => Finset.sum_congr rfl fun σ₂ _ => ?_
@@ -92,10 +92,6 @@ private theorem circuitMoment_eq_layerB : circuitMoment 2 4 sitesB = layerB := b
   refine Finset.sum_congr rfl fun π₁ _ => Finset.sum_congr rfl fun π₂ _ => ?_
   rw [Fin.prod_univ_two, inv_gram, inv_gram]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-
-private theorem reverse_prod_fin_two {M : Type*} [Monoid M] (gates : Fin 2 → M) :
-    (List.ofFn gates).reverse.prod = gates 1 * gates 0 := by
-  simp [List.ofFn_succ]
 
 /-! ### Sampled layers and Haar averages -/
 
@@ -128,30 +124,18 @@ The inverse conjugations are the physical Heisenberg action. -/
 theorem integral_vecActOn_layerA :
     (∫ p, vecActOn (k := 4) (star (layerUnitaryA p))
       ∂((haarProb 4).prod (haarProb 4))) = layerA := by
-  have h : (∫ p, vecActOn (k := 4) (star (layerUnitaryA p))
-      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sitesA).adjoint :=
-    by
-      simpa only [reverse_prod_fin_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, layerUnitaryA] using
-        ((integral_prod_eq_integral_pi_two (haarProb 4)
-          (fun s => vecActOn (k := 4) (star ((List.ofFn (fun i => placeUnitary 2 (sitesA i) (s i))).reverse.prod)))).trans
-          (integral_vecActOn_star_circuit 2 4 sitesA))
-  rw [h, circuitMoment_adjoint_of_disjoint 2 sitesA (pairwise_disjoint_sites pairingA),
+  simp only [layerUnitaryA]
+  rw [integral_vecActOn_two_gates sitesA,
+    circuitMoment_adjoint_of_disjoint 2 sitesA (pairwise_disjoint_sites pairingA),
     circuitMoment_eq_layerA]
 
 /-- The staggered ordered pairing gives the existing layer-B fourth moment. -/
 theorem integral_vecActOn_layerB :
     (∫ p, vecActOn (k := 4) (star (layerUnitaryB p))
       ∂((haarProb 4).prod (haarProb 4))) = layerB := by
-  have h : (∫ p, vecActOn (k := 4) (star (layerUnitaryB p))
-      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sitesB).adjoint :=
-    by
-      simpa only [reverse_prod_fin_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, layerUnitaryB] using
-        ((integral_prod_eq_integral_pi_two (haarProb 4)
-          (fun s => vecActOn (k := 4) (star ((List.ofFn (fun i => placeUnitary 2 (sitesB i) (s i))).reverse.prod)))).trans
-          (integral_vecActOn_star_circuit 2 4 sitesB))
-  rw [h, circuitMoment_adjoint_of_disjoint 2 sitesB (pairwise_disjoint_sites pairingB),
+  simp only [layerUnitaryB]
+  rw [integral_vecActOn_two_gates sitesB,
+    circuitMoment_adjoint_of_disjoint 2 sitesB (pairwise_disjoint_sites pairingB),
     circuitMoment_eq_layerB]
 
 private theorem integrable_layerAction

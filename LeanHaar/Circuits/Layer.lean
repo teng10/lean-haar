@@ -263,7 +263,7 @@ private theorem endVec_sitePerm_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
 
 /-- The entries of a covering-layer moment factor over its independent gates.
 This does not require the stable-range hypothesis. -/
-theorem circuitMoment_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
+private theorem circuitMoment_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
     (p r : (Fin k → Fin (q ^ n)) × (Fin k → Fin (q ^ n))) :
     let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
       fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
@@ -274,9 +274,9 @@ theorem circuitMoment_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fi
         (restrict p.1 g, restrict p.2 g) := by
   dsimp only
   rw [← integral_vecActOn_circuit,
-    ContinuousLinearMap.integral_apply (integrable_circuitAction q k _),
+    ContinuousLinearMap.integral_apply (integrable_vecActOn_circuit q k _),
     eval_integral_piLp (fun i =>
-      ((integrable_circuitAction q k _).apply_continuousLinearMap _).eval_piLp i)]
+      ((integrable_vecActOn_circuit q k _).apply_continuousLinearMap _).eval_piLp i)]
   simp only [vecActOn_placed_product_single_apply]
   rw [integral_fintype_prod_eq_prod (𝕜 := ℂ)
     (fun g (V : Matrix.unitaryGroup (Fin (q ^ s)) ℂ) =>

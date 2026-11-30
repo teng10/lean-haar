@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-11-29: **40 library modules**, plus the library
+Current working-tree structure, 2026-11-30: **40 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 

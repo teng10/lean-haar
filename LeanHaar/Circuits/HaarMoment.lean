@@ -60,26 +60,25 @@ private theorem matrix_action_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
 continuity laws. The Euclidean inner product is the Hilbert–Schmidt inner product. -/
 def vecActOn : Matrix.unitaryGroup (Fin d) ℂ →ₜ*
     (EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) →L[ℂ]
-      EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d))) := by
-  let raw (U : Matrix.unitaryGroup (Fin d) ℂ) :=
-    (Matrix.toEuclideanLin (fun p q : (Fin k → Fin d) × (Fin k → Fin d) =>
-      (∏ c, U (p.1 c) (q.1 c)) * star (∏ c, U (p.2 c) (q.2 c)))).toContinuousLinearMap
-  have heval (U : Matrix.unitaryGroup (Fin d) ℂ) (X : Module.End ℂ (TensV d k)) :
-      raw U (endVec X) = endVec (actOn X U) := matrix_action_endVec U X
-  refine { toFun := raw, map_one' := ?_, map_mul' := ?_, continuous_toFun := ?_ }
-  · apply ContinuousLinearMap.ext
-    intro x
-    obtain ⟨X, rfl⟩ := endVec.surjective x
-    rw [heval]
-    have hid : diagAction d k LinearMap.id = LinearMap.id := map_one (diagAction d k)
-    simp [actOn, Matrix.toLin'_one, hid]
-  · intro U V
+      EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d))) where
+  toFun U := (Matrix.toEuclideanLin (fun p q : (Fin k → Fin d) × (Fin k → Fin d) =>
+    (∏ c, U (p.1 c) (q.1 c)) * star (∏ c, U (p.2 c) (q.2 c)))).toContinuousLinearMap
+  map_one' := by
     apply ContinuousLinearMap.ext
     intro x
     obtain ⟨X, rfl⟩ := endVec.surjective x
-    rw [ContinuousLinearMap.mul_apply, heval, heval, heval]
+    rw [matrix_action_endVec]
+    have hid : diagAction d k LinearMap.id = LinearMap.id := map_one (diagAction d k)
+    simp [actOn, Matrix.toLin'_one, hid]
+  map_mul' U V := by
+    apply ContinuousLinearMap.ext
+    intro x
+    obtain ⟨X, rfl⟩ := endVec.surjective x
+    rw [ContinuousLinearMap.mul_apply, matrix_action_endVec, matrix_action_endVec,
+      matrix_action_endVec]
     exact congrArg endVec (conj_actOn X U V).symm
-  · refine continuous_clm_apply.mpr ?_
+  continuous_toFun := by
+    refine continuous_clm_apply.mpr ?_
     intro x
     obtain ⟨X, hx⟩ := (endVec (d := d) (k := k)).surjective x
     have hentries : Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
@@ -89,8 +88,8 @@ def vecActOn : Matrix.unitaryGroup (Fin d) ℂ →ₜ*
         (continuous_pi fun p => continuous_actOn_entry X p.1 p.2)
     apply hentries.congr
     intro U
-    rw [← hx, heval]
-    rfl
+    rw [← hx]
+    exact (matrix_action_endVec U X).symm
 
 private theorem vecActOn_matrix (U : Matrix.unitaryGroup (Fin d) ℂ) :
     vecActOn (k := k) U =

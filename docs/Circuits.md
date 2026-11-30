@@ -65,7 +65,7 @@ example {d k : ℕ} (X : Module.End ℂ (TensV d k)) :
 
 For a circuit, apply `circuitMoment_endVec q k sites X`. It gives the sampled
 integral for **every** `X`, including inputs that do not factor over the gates.
-Read matrix entries with `circuitChannel_entry`. If an ordinary operator-valued
+Read matrix entries with `circuitMoment_endVec_apply`. If an ordinary operator-valued
 map is needed, use `endVec.symm.conj` on the moment's underlying linear map.
 
 The global reference is the ordinary integral `∫ U, vecActOn U ∂haarProb d`.

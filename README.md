@@ -94,6 +94,10 @@ The circuit API has four constructions: `placeUnitary`, bundled `vecActOn`,
 `circuitMoment` and `sitePerm`. Mathlib supplies register coordinates, products,
 integrals and operator transport. The [circuit guide](docs/Circuits.md) gives examples.
 MagicMonotone uses the shared layer theorem with its own four-qubit matchings.
+The entrywise integral theorem is `circuitMoment_endVec_apply` (formerly
+`circuitChannel_entry`); sampled-action integrability is `integrable_vecActOn_circuit`
+(formerly `integrable_circuitAction`). The coordinate factorization lemma
+`circuitMoment_single_apply_of_equiv` is private proof support for the covering-layer formula.
 
 ## Project notes
 

@@ -137,8 +137,7 @@ factor being an entry of the repository's Weingarten Gram matrix
 Eq. (11)" step of `magic_monotones.pdf`. -/
 theorem hsOverlap_sitePerm (a b : Qubits → Equiv.Perm Copies) :
     hsOverlap (sitePerm 2 a) (sitePerm 2 b) = ∏ j : Qubits, weingartenGram 2 4 (a j) (b j) := by
-  unfold hsOverlap
-  convert inner_endVec_sitePerm (q := 2) (n := 4) (k := 4) a b using 1
+  rw [hsOverlap, inner_endVec_sitePerm (q := 2) (n := 4) (k := 4) a b]
 
 /-! ### Equation (23): the interlayer overlap -/
 

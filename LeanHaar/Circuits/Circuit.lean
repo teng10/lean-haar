@@ -100,7 +100,8 @@ def circuitMoment {s n length : ℕ} (q k : ℕ)
 /-- The independent product-Haar ensemble averages to the circuit moment. -/
 theorem integral_vecActOn_circuit {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
-    (∫ samples, vecActOn (k := k) ((List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod)
+    (∫ samples, vecActOn (k := k)
+      (List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s))) = circuitMoment q k sites := by
   unfold circuitMoment
   simp_rw [map_vecActOn_reverse_prod]
@@ -126,7 +127,7 @@ theorem circuitMoment_append {s n l₁ l₂ : ℕ} (q k : ℕ)
   simp only [List.ofFn_fin_append, List.reverse_append, List.prod_append]
 
 /-- Vectorized sampled circuits are integrable over their product Haar measure. -/
-theorem integrable_circuitAction {s n length : ℕ} (q k : ℕ)
+theorem integrable_vecActOn_circuit {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
     Integrable (fun samples => vecActOn (k := k)
       (List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod)
@@ -138,8 +139,8 @@ theorem integrable_circuitAction {s n length : ℕ} (q k : ℕ)
 /-- Every independent Haar circuit fixes the output of the global Haar average. -/
 theorem circuitMoment_mul_integral_vecActOn {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
-    let H := ∫ U, vecActOn (k := k) U ∂haarProb (q ^ n)
-    circuitMoment q k sites * H = H := by
+    circuitMoment q k sites * (∫ U, vecActOn (k := k) U ∂haarProb (q ^ n)) =
+      ∫ U, vecActOn (k := k) U ∂haarProb (q ^ n) := by
   let H := ∫ U, vecActOn (k := k) U ∂haarProb (q ^ n)
   let E := EuclideanSpace ℂ ((Fin k → Fin (q ^ n)) × (Fin k → Fin (q ^ n)))
   change circuitMoment q k sites * H = H
@@ -149,7 +150,8 @@ theorem circuitMoment_mul_integral_vecActOn {s n length : ℕ} (q k : ℕ)
         (List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod * H
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
       ((show (E →L[ℂ] E) →L[ℂ] (E →L[ℂ] E) from
-        (ContinuousLinearMap.compL ℂ _ _ _).flip H).integral_comp_comm (integrable_circuitAction q k sites)).symm
+        (ContinuousLinearMap.compL ℂ _ _ _).flip H).integral_comp_comm
+          (integrable_vecActOn_circuit q k sites)).symm
     _ = H := by
       dsimp only [H]
       simp only [(vecActOn (d := q ^ n) (k := k)).mul_integral_eq (haarProb (q ^ n))]
@@ -158,8 +160,8 @@ theorem circuitMoment_mul_integral_vecActOn {s n length : ℕ} (q k : ℕ)
 /-- Global Haar averaging absorbs every independent Haar circuit. -/
 theorem integral_vecActOn_mul_circuitMoment {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
-    let H := ∫ U, vecActOn (k := k) U ∂haarProb (q ^ n)
-    H * circuitMoment q k sites = H := by
+    (∫ U, vecActOn (k := k) U ∂haarProb (q ^ n)) * circuitMoment q k sites =
+      ∫ U, vecActOn (k := k) U ∂haarProb (q ^ n) := by
   let H := ∫ U, vecActOn (k := k) U ∂haarProb (q ^ n)
   let E := EuclideanSpace ℂ ((Fin k → Fin (q ^ n)) × (Fin k → Fin (q ^ n)))
   change H * circuitMoment q k sites = H
@@ -169,7 +171,8 @@ theorem integral_vecActOn_mul_circuitMoment {s n length : ℕ} (q k : ℕ)
         (List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
       ((show (E →L[ℂ] E) →L[ℂ] (E →L[ℂ] E) from
-        ContinuousLinearMap.compL ℂ _ _ _ H).integral_comp_comm (integrable_circuitAction q k sites)).symm
+        ContinuousLinearMap.compL ℂ _ _ _ H).integral_comp_comm
+          (integrable_vecActOn_circuit q k sites)).symm
     _ = H := by
       dsimp only [H]
       simp only [(vecActOn (d := q ^ n) (k := k)).integral_mul_eq (haarProb (q ^ n))]
@@ -208,18 +211,18 @@ theorem circuitMoment_endVec {s n length : ℕ} (q k : ℕ)
         (List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod)
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   rw [← integral_vecActOn_circuit,
-    ContinuousLinearMap.integral_apply (integrable_circuitAction q k sites)]
+    ContinuousLinearMap.integral_apply (integrable_vecActOn_circuit q k sites)]
   simp only [vecActOn_endVec]
 
 /-- Scalar matrix entries of the circuit ensemble are entries of its vectorized moment. -/
-theorem circuitChannel_entry {s n length : ℕ} (q k : ℕ)
+theorem circuitMoment_endVec_apply {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) (X : Module.End ℂ (TensV (q ^ n) k))
     (i j : Fin k → Fin (q ^ n)) :
     circuitMoment q k sites (endVec X) (i, j) =
       ∫ samples, toEndMatrix (q ^ n) k (actOn X
         (List.ofFn (fun a => placeUnitary q (sites a) (samples a))).reverse.prod) i j
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
-  have hi := integrable_circuitAction q k sites
+  have hi := integrable_vecActOn_circuit q k sites
   have hx : Integrable (fun samples => endVec (actOn X
       (List.ofFn (fun a => placeUnitary q (sites a) (samples a))).reverse.prod))
       (Measure.pi (fun _ : Fin length => haarProb (q ^ s))) := by
@@ -235,6 +238,7 @@ theorem integral_vecActOn_star_circuit {s n length : ℕ} (q k : ℕ)
       (List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod)
       ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s))) =
       (circuitMoment q k sites).adjoint := by
-  rw [← integral_vecActOn_circuit, adjoint_integral_vecActOn (integrable_circuitAction q k sites)]
+  rw [← integral_vecActOn_circuit,
+    adjoint_integral_vecActOn (integrable_vecActOn_circuit q k sites)]
 
 end SchurWeyl.Circuits

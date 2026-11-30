@@ -32,13 +32,17 @@ private def copySiteEquiv (q n k : ℕ) :
     (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q))).trans
     (Equiv.piComm (fun _ : Fin k => fun _ : Fin n => Fin q))
 
+/-- The copy permutation matrix in coordinates grouped by register site. -/
+private def sitePermMatrix (q : ℕ) (g : Fin n → Equiv.Perm (Fin k)) :
+    Matrix (Fin n → Fin k → Fin q) (Fin n → Fin k → Fin q) ℂ :=
+  Matrix.permMatrixHom (R := ℂ)
+    (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q))))
+
 private theorem sitePermMatrix_apply (g : Fin n → Equiv.Perm (Fin k))
     (I J : Fin n → Fin k → Fin q) :
-    (Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q)))))
-        I J = if ∀ j, I j = J j ∘ (g j).symm then 1 else 0 := by
+    sitePermMatrix q g I J = if ∀ j, I j = J j ∘ (g j).symm then 1 else 0 := by
   classical
-  simp only [Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
+  simp only [sitePermMatrix, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
     PEquiv.toMatrix_toPEquiv_eq, Matrix.submatrix_apply, Matrix.one_apply,
     Equiv.Perm.inv_def, Equiv.symm_apply_eq]
   congr 1
@@ -48,14 +52,12 @@ private theorem sitePermMatrix_apply (g : Fin n → Equiv.Perm (Fin k))
 by `g j`. -/
 def sitePerm (q : ℕ) (g : Fin n → Equiv.Perm (Fin k)) : Module.End ℂ (TensV (q ^ n) k) :=
   (toEndMatrix (q ^ n) k).symm
-    ((Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q))))).submatrix
+    ((sitePermMatrix q g).submatrix
       (copySiteEquiv q n k) (copySiteEquiv q n k))
 
 private theorem toEndMatrix_sitePerm (g : Fin n → Equiv.Perm (Fin k)) :
     toEndMatrix (q ^ n) k (sitePerm q g) =
-      (Matrix.permMatrixHom (R := ℂ)
-        (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q))))).submatrix
+      (sitePermMatrix q g).submatrix
         (copySiteEquiv q n k) (copySiteEquiv q n k) :=
   (toEndMatrix (q ^ n) k).apply_symm_apply _
 
@@ -84,20 +86,16 @@ theorem sitePerm_const (σ : Equiv.Perm (Fin k)) :
 
 /-- The identity permutation at every site acts as the identity. -/
 theorem sitePerm_one : sitePerm q (fun _ : Fin n => (1 : Equiv.Perm (Fin k))) = 1 := by
-  refine (toEndMatrix (q ^ n) k).injective ?_
-  rw [toEndMatrix_sitePerm, toEndMatrix_one]
-  have he : Equiv.piCongrRight (fun _ : Fin n =>
-      (1 : Equiv.Perm (Fin k)).arrowCongr (Equiv.refl (Fin q))) = 1 := by
-    ext I j c
-    rfl
-  rw [he, map_one, Matrix.submatrix_one_equiv]
+  simpa only [permOp_one] using (sitePerm_const (q := q) (n := n) (1 : Equiv.Perm (Fin k)))
 
 /-- Composing site-wise copy permutations multiplies their local permutations. -/
 theorem sitePerm_mul (g h : Fin n → Equiv.Perm (Fin k)) :
     sitePerm q g * sitePerm q h = sitePerm q (fun j => g j * h j) := by
   refine (toEndMatrix (q ^ n) k).injective ?_
   rw [toEndMatrix_mul, toEndMatrix_sitePerm, toEndMatrix_sitePerm, toEndMatrix_sitePerm,
-    Matrix.submatrix_mul_equiv, ← map_mul]
+    Matrix.submatrix_mul_equiv]
+  unfold sitePermMatrix
+  rw [← map_mul]
   congr 2
 
 private theorem trace_submatrix_equiv {m n : Type*} [Fintype m] [Fintype n]
@@ -106,27 +104,21 @@ private theorem trace_submatrix_equiv {m n : Type*} [Fintype m] [Fintype n]
 
 private theorem trace_sitePermutationMatrix_inner_sum (a b : Fin n → Equiv.Perm (Fin k))
     (I : Fin n → Fin k → Fin q) :
-    ∑ J : Fin n → Fin k → Fin q, star ((Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q))))) J I) *
-      (Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (b j).arrowCongr (Equiv.refl (Fin q))))) J I
+    ∑ J : Fin n → Fin k → Fin q, star (sitePermMatrix q a J I) *
+      sitePermMatrix q b J I
       = ∏ j : Fin n, (if I j ∘ (a j).symm = I j ∘ (b j).symm then (1 : ℂ) else 0) := by
   classical
   have hzero : ∀ J : Fin n → Fin k → Fin q, J ≠ (fun j => I j ∘ (a j).symm) →
-      star ((Matrix.permMatrixHom (R := ℂ)
-        (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q))))) J I) *
-        (Matrix.permMatrixHom (R := ℂ)
-        (Equiv.piCongrRight (fun j => (b j).arrowCongr (Equiv.refl (Fin q))))) J I = 0 := by
+      star (sitePermMatrix q a J I) *
+        sitePermMatrix q b J I = 0 := by
     intro J hJ
-    have : (Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q))))) J I = 0 := by
+    have : sitePermMatrix q a J I = 0 := by
       rw [sitePermMatrix_apply, if_neg]
       exact fun hI => hJ (funext fun j => hI j)
     rw [this, star_zero, zero_mul]
   rw [Finset.sum_eq_single ((fun j => I j ∘ (a j).symm)) (fun J _ hJ => hzero J hJ)
     (fun h => absurd (Finset.mem_univ _) h)]
-  have hone : (Matrix.permMatrixHom (R := ℂ)
-    (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q))))) ((fun j => I j ∘ (a j).symm)) I = 1 := by
+  have hone : sitePermMatrix q a (fun j => I j ∘ (a j).symm) I = 1 := by
     rw [sitePermMatrix_apply, if_pos]
     exact fun j => rfl
   rw [hone, star_one, one_mul, sitePermMatrix_apply, Fintype.prod_boole]
@@ -139,21 +131,13 @@ private theorem sum_indicator_eq_gram (σ π : Equiv.Perm (Fin k)) :
   rw [weingartenGram_eq_card, Finset.sum_boole, Fintype.card_subtype]
 
 private theorem trace_sitePermutationMatrix (a b : Fin n → Equiv.Perm (Fin k)) :
-    ((Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q)))))ᴴ *
-      (Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (b j).arrowCongr (Equiv.refl (Fin q)))))).trace =
+    ((sitePermMatrix q a)ᴴ * sitePermMatrix q b).trace =
       ∏ j : Fin n, weingartenGram q k (a j) (b j) := by
   classical
-  have hsum : ((Matrix.permMatrixHom (R := ℂ)
-    (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q)))))ᴴ *
-    (Matrix.permMatrixHom (R := ℂ)
-    (Equiv.piCongrRight (fun j => (b j).arrowCongr (Equiv.refl (Fin q)))))).trace
+  have hsum : ((sitePermMatrix q a)ᴴ * sitePermMatrix q b).trace
       = ∑ I : Fin n → Fin k → Fin q, ∑ J : Fin n → Fin k → Fin q,
-          star ((Matrix.permMatrixHom (R := ℂ)
-            (Equiv.piCongrRight (fun j => (a j).arrowCongr (Equiv.refl (Fin q))))) J I) *
-            (Matrix.permMatrixHom (R := ℂ)
-            (Equiv.piCongrRight (fun j => (b j).arrowCongr (Equiv.refl (Fin q))))) J I := by
+          star (sitePermMatrix q a J I) *
+            sitePermMatrix q b J I := by
     simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
   rw [hsum]
   simp only [trace_sitePermutationMatrix_inner_sum a b]
@@ -179,7 +163,7 @@ theorem toEndMatrix_sitePerm_conjTranspose {q n k : ℕ}
     (toEndMatrix (q ^ n) k (sitePerm q g))ᴴ =
       toEndMatrix (q ^ n) k (sitePerm q (fun j => (g j)⁻¹)) := by
   rw [toEndMatrix_sitePerm, toEndMatrix_sitePerm, Matrix.conjTranspose_submatrix]
-  simp only [Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix, inv_inv]
+  simp only [sitePermMatrix, Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix, inv_inv]
   rfl
 
 end SchurWeyl.Circuits

@@ -11,23 +11,26 @@ import Mathlib.Logic.Equiv.Set
 import Mathlib.Topology.Algebra.ContinuousMonoidHom
 import Mathlib.Data.Fin.Tuple.Embedding
 
-/-! Ordered local gates, using configurations of the complement directly. -/
+/-!
+# Placing a unitary on ordered sites
+
+`placeUnitary` extends a local unitary by identity on the complementary configurations.
+Its entry formula records both the order of the chosen sites and the untouched sites.
+-/
 noncomputable section
 open scoped Matrix Kronecker
 namespace SchurWeyl.Circuits
 
 /-- Act by the local unitary and by identity on the complementary configurations. -/
 def placeUnitary {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n) :
-    Matrix.unitaryGroup (Fin (q ^ s)) ℂ →ₜ* Matrix.unitaryGroup (Fin (q ^ n)) ℂ := by
-  classical
+    Matrix.unitaryGroup (Fin (q ^ s)) ℂ →ₜ* Matrix.unitaryGroup (Fin (q ^ n)) ℂ :=
   let C := {i : Fin n // i ∉ Set.range sites} → Fin q
   let e : Fin (q ^ n) ≃ Fin (q ^ s) × C :=
     finFunctionFinEquiv.symm.trans
       ((Equiv.piEquivPiSubtypeProd (· ∈ Set.range sites) (fun _ : Fin n => Fin q)).trans
         (((Equiv.arrowCongr (Equiv.ofInjective sites sites.injective).symm
           (Equiv.refl (Fin q))).trans finFunctionFinEquiv).prodCongr (Equiv.refl _)))
-  exact {
-    toFun := fun U => ⟨(U.val ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e, by
+  { toFun := fun U => ⟨(U.val ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e, by
       apply Matrix.mem_unitaryGroup_iff'.mpr
       rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_submatrix,
         Matrix.submatrix_mul_equiv]
@@ -79,12 +82,14 @@ theorem placeUnitary_apply {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n)
   · rfl
   · rfl
 
+/-- Placement has zero entries whenever a complementary site changes. -/
 theorem placeUnitary_apply_eq_zero {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n)
     (U : Matrix.unitaryGroup (Fin (q ^ s)) ℂ) (x y : Fin n → Fin q)
     (i : Fin n) (hi : i ∉ Set.range sites) (h : x i ≠ y i) :
     placeUnitary q sites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) = 0 := by
   rw [placeUnitary_apply, if_neg (fun hxy => h (hxy i hi)), mul_zero]
 
+/-- Taking the adjoint commutes with placement. -/
 @[simp] theorem placeUnitary_star {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n)
     (U : Matrix.unitaryGroup (Fin (q ^ s)) ℂ) :
     placeUnitary q sites (star U) = star (placeUnitary q sites U) := by

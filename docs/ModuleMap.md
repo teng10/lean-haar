@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-11-30: **38 library modules**, plus the library
+Current working-tree structure, 2026-11-30: **37 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -9,8 +9,8 @@ Arrows point **from a provider to a consumer**. The diagrams show selected mathe
 dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
-The library includes **five circuit modules**; trace contractions and the algebraic
-channel inverse live with ClassicalShadows, and Haar invariance lives beside Haar.
+The library includes **five circuit modules**; trace contractions live with ClassicalShadows,
+and Haar invariance lives beside Haar.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 
 ## The overall picture
@@ -203,12 +203,10 @@ flowchart TD
   P["ForPhyslib/POVM"] --> U["UnitarySnapshots<br/>physical Haar protocol"]
   U --> O["Observation59<br/>expected snapshot and unbiasedness"]
   K["k2Moment"] --> O
-  D["DepolarizingChannel"] --> O
 ```
 
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [DepolarizingChannel](../LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean) | Solves the trace-plus-identity equation with one equivalence theorem and no definitions. | Inverts the formula that Observation 59 evaluates; no library module uses it at present. |
 | [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities using Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
 | [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines the recorded snapshots and `haarShadow`; identifies trace weights with Physlib Born probabilities. | Specifies the actual experiment and connects its snapshots to the core conjugation orbit before evaluating a moment. |
 | [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Uses `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
@@ -259,8 +257,7 @@ monotone has not yet been evaluated.
 
 The channel-mixture and depolarizing-channel contribution is deferred in the local Git
 stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`), outside the active library.
-The POVM extension and the algebraic inverse in `ClassicalShadows/DepolarizingChannel`
-remain in use by classical shadows.
+The POVM extension remains in use by classical shadows.
 
 ## File boundaries
 

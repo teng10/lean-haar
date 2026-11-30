@@ -1,4 +1,3 @@
-import LeanHaar.Applications.ClassicalShadows.DepolarizingChannel
 import LeanHaar.Applications.ClassicalShadows.Observation59
 import LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble
 import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots

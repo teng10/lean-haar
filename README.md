@@ -47,8 +47,7 @@ import LeanHaar.Applications.MagicMonotone.HaarLayers
 import LeanHaar.Applications.MagicMonotone.SingleGateMoment -- single-gate fourth-moment formulas
 ```
 
-The classical-shadow application has three main calculation files and two algebraic
-helpers. `SnapshotEnsemble` contains the
+The classical-shadow application has three calculation files. `SnapshotEnsemble` contains the
 finite algebra of Observation 58. `UnitarySnapshots` defines the Haar measurement
 protocol and `haarShadow`; `Observation59` applies LeanHaar's `k2_moment` to evaluate
 the channel, then proves the reconstructed shadow's Born-weighted Haar expectation
@@ -77,7 +76,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | `tensorOp`, `tensorPow`, `toEndMatrix_tensorOp`, `tensorOp_comp` and `diagAction_eq_tensorPow` are in `LeanHaar.TensorPower.Matrix`; `actOn_tensorOp` is in `LeanHaar.Haar`; the trace formulas, `diagAction_eq_tensorPow_toMatrix'` and `conjBy` are in `LeanHaar.TensorPower.Trace`. |
 | `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; vectorized averaging laws are in `LeanHaar.Circuits.HaarMoment`. |
 | `LeanHaar.SupportingDocs.TraceContractions`, `LeanHaar.Applications.ClassicalShadows.TraceContractions` | Observation 58 uses Mathlib tensor maps and trace functionals directly in `LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble`. |
-| `LeanHaar.SupportingDocs.DepolarizingChannel` | `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel`; `LinearMap.trace_add_id_inverse_iff` supplies the inverse calculation without auxiliary channel definitions. |
+| `LeanHaar.SupportingDocs.DepolarizingChannel`, `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel` | Removed. Observation 59 is stated for physical states and no longer needs the inverse calculation. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarMoments` | General trace/integral bridge in `LeanHaar.Haar`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; commutator trace integrals in `LeanHaar.Applications.QML.CommutatorMoments`. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | `LeanHaar.Applications.MagicMonotone.RankOneCalculus`; declaration names and proofs are unchanged. |

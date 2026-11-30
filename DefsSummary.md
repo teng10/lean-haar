@@ -1,6 +1,6 @@
 # Definition summary
 
-Verified against the working tree on 2026-11-30: **38 library modules,
+Verified against the working tree on 2026-11-30: **37 library modules,
 70 explicit definitions/abbreviations (65 public, 5 private), and
 13 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
@@ -182,19 +182,6 @@ real-valuedness and the corresponding integrability facts.
 | [Observation57](LeanHaar/Applications/QML/Observation57.lean) | Gradient mean and square-moment-difference identities. |
 
 ## Classical shadows and Physlib support
-
-The algebraic helpers below import only Mathlib and retain general field/module
-types. Their maintained consumers are the finite and Haar shadow calculations.
-
-### DepolarizingChannel — no definitions
-
-Source: [DepolarizingChannel.lean](LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean).
-
-`LinearMap.trace_add_id_inverse_iff` solves
-`Y = (δ + 1)⁻¹ • (Tr(X) I + X)` as `X = (δ + 1) Y - Tr(Y) I`,
-assuming `Tr(I) = δ` and `δ + 1 ≠ 0`. This inverts the formula that Observation 59
-evaluates; no library module uses it at present. The theorem is algebraic over an arbitrary
-field and module; it makes no positivity claim about the inverse expression.
 
 ### SnapshotEnsemble — 2 definitions
 

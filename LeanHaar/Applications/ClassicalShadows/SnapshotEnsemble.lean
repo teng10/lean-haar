@@ -76,25 +76,22 @@ theorem trace_comp_measurementChannel_comm (A B : Module.End 𝕜 V) :
   rw [h, htrace, htrace]
   exact Finset.sum_congr rfl fun x _ => by ring
 
-/-- The inverse `M⁻¹` of an invertible measurement channel. -/
-def invChannel (hM : Function.Bijective (measurementChannel w S)) :
-    Module.End 𝕜 V ≃ₗ[𝕜] Module.End 𝕜 V :=
-  (LinearEquiv.ofBijective (measurementChannel w S) hM).symm
-
 /-- An invertible measurement channel has an inverse symmetric for the trace pairing. -/
 theorem trace_comp_invChannel_comm (hM : Function.Bijective (measurementChannel w S))
     (A B : Module.End 𝕜 V) :
-    LinearMap.trace 𝕜 V (A ∘ₗ invChannel w S hM B) =
-      LinearMap.trace 𝕜 V (invChannel w S hM A ∘ₗ B) := by
-  have hcancel (X : Module.End 𝕜 V) : measurementChannel w S (invChannel w S hM X) = X :=
-    (LinearEquiv.ofBijective _ hM).apply_symm_apply X
+    LinearMap.trace 𝕜 V (A ∘ₗ (LinearEquiv.ofBijective (measurementChannel w S) hM).symm B) =
+      LinearMap.trace 𝕜 V ((LinearEquiv.ofBijective (measurementChannel w S) hM).symm A ∘ₗ B) := by
+  let M := LinearEquiv.ofBijective (measurementChannel w S) hM
+  change LinearMap.trace 𝕜 V (A ∘ₗ M.symm B) = LinearMap.trace 𝕜 V (M.symm A ∘ₗ B)
+  have hcancel (X : Module.End 𝕜 V) : measurementChannel w S (M.symm X) = X :=
+    M.apply_symm_apply X
   calc
-    LinearMap.trace 𝕜 V (A ∘ₗ invChannel w S hM B) =
+    LinearMap.trace 𝕜 V (A ∘ₗ M.symm B) =
         LinearMap.trace 𝕜 V
-          (measurementChannel w S (invChannel w S hM A) ∘ₗ invChannel w S hM B) := by
+          (measurementChannel w S (M.symm A) ∘ₗ M.symm B) := by
       rw [hcancel]
     _ = LinearMap.trace 𝕜 V
-        (invChannel w S hM A ∘ₗ measurementChannel w S (invChannel w S hM B)) :=
+        (M.symm A ∘ₗ measurementChannel w S (M.symm B)) :=
       (trace_comp_measurementChannel_comm w S _ _).symm
     _ = _ := by rw [hcancel]
 
@@ -103,7 +100,7 @@ theorem trace_comp_invChannel_comm (hM : Function.Bijective (measurementChannel 
 /-- The estimator `ô = Tr(O ρ̂)` of the expectation value of an observable `O`. -/
 def observableEstimator (hM : Function.Bijective (measurementChannel w S))
     (O : Module.End 𝕜 V) (x : ι) : 𝕜 :=
-  LinearMap.trace 𝕜 V (O ∘ₗ invChannel w S hM (S x))
+  LinearMap.trace 𝕜 V (O ∘ₗ (LinearEquiv.ofBijective (measurementChannel w S) hM).symm (S x))
 
 /-- The algebraic reconstruction identity for an invertible finite measurement channel.
 
@@ -111,9 +108,10 @@ The coefficients need not form a probability distribution. When they are Born pr
 this states unbiasedness of the reconstructed state. -/
 theorem sum_smul_invChannel_eq (hM : Function.Bijective (measurementChannel w S))
     (ρ : Module.End 𝕜 V) :
-    ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) • invChannel w S hM (S x) = ρ := by
+    ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) •
+      (LinearEquiv.ofBijective (measurementChannel w S) hM).symm (S x) = ρ := by
   calc
-    _ = invChannel w S hM (measurementChannel w S ρ) := by
+    _ = (LinearEquiv.ofBijective (measurementChannel w S) hM).symm (measurementChannel w S ρ) := by
       rw [measurementChannel_apply]
       simp only [map_sum, map_smul]
     _ = ρ := (LinearEquiv.ofBijective _ hM).symm_apply_apply ρ
@@ -143,7 +141,7 @@ theorem measurementChannel_eq_partialTrace_secondTensorMoment (ρ : Module.End �
 
 /-- The estimator's weighted algebraic square moment is the third snapshot moment
 paired with the three trace functionals `t ρ`, `t B`, `t B`, where
-`t A X = Tr(A X)` and `B = invChannel w S hM O`.
+`t A X = Tr(A X)` and `B = M⁻¹(O)`.
 
 Trace symmetry of the inverse rewrites `Tr(O M⁻¹(Sₓ))` as `Tr(B Sₓ)`.
 The square supplies two factors of `Sₓ`, while the coefficient `wₓ Tr(ρ Sₓ)` supplies
@@ -154,7 +152,7 @@ positivity or probability normalization. -/
 theorem sum_mul_observableEstimator_sq_eq (hM : Function.Bijective (measurementChannel w S))
     (ρ O : Module.End 𝕜 V) :
     let t (A : Module.End 𝕜 V) := (LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 A)
-    let B := invChannel w S hM O
+    let B := (LinearEquiv.ofBijective (measurementChannel w S) hM).symm O
     ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2 =
       TensorProduct.lift ((t ρ).smulRight (TensorProduct.lift ((t B).smulRight (t B))))
         (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) := by
@@ -173,7 +171,7 @@ normalized outcome law and a real-valued estimator. -/
 theorem observableEstimatorVariance_eq_thirdTensorMoment
     (hM : Function.Bijective (measurementChannel w S)) (ρ O : Module.End 𝕜 V) :
     let t (A : Module.End 𝕜 V) := (LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 A)
-    let B := invChannel w S hM O
+    let B := (LinearEquiv.ofBijective (measurementChannel w S) hM).symm O
     (∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2) -
         LinearMap.trace 𝕜 V (O ∘ₗ ρ) ^ 2 =
       TensorProduct.lift ((t ρ).smulRight (TensorProduct.lift ((t B).smulRight (t B))))

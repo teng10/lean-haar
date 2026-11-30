@@ -201,17 +201,17 @@ probabilistic interpretation is additional work.
 flowchart TD
   T["Mathlib tensor maps + trace"] --> F["SnapshotEnsemble<br/>finite algebra / Observation 58"]
   P["ForPhyslib/POVM"] --> U["UnitarySnapshots<br/>physical Haar protocol"]
-  U --> O["Observation59<br/>channel formula and unbiasedness"]
+  U --> O["Observation59<br/>expected snapshot and unbiasedness"]
   K["k2Moment"] --> O
   D["DepolarizingChannel"] --> O
 ```
 
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [DepolarizingChannel](../LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean) | Solves the trace-plus-identity equation with one equivalence theorem and no definitions. | Gives both inverse formulas after Observation 59 evaluates the actual Haar channel. |
+| [DepolarizingChannel](../LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean) | Solves the trace-plus-identity equation with one equivalence theorem and no definitions. | Inverts the formula that Observation 59 evaluates; no library module uses it at present. |
 | [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities using Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
-| [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines recorded projectors, the Haar measurement channel and `haarShadow`; identifies trace weights with Physlib Born probabilities. | Specifies the actual experiment and connects its snapshots to the core conjugation orbit before evaluating a moment. |
-| [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Uses `k2_moment` to evaluate the actual Haar channel, prove its inverse laws and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
+| [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines the recorded snapshots and `haarShadow`; identifies trace weights with Physlib Born probabilities. | Specifies the actual experiment and connects its snapshots to the core conjugation orbit before evaluating a moment. |
+| [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Uses `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
 
 There is intentionally no arrow from Observation 58's finite tensor model to the Haar
 proof: no formal identification between these two models is asserted. The finite

@@ -3,23 +3,21 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Moments.k2Moment
-import LeanHaar.Applications.ClassicalShadows.DepolarizingChannel
 import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
-# Observation 59: the Haar channel, its inverse, and shadow reconstruction
+# Observation 59: the Haar-averaged snapshot and shadow reconstruction
 
-The measurement channel of the classical-shadow protocol on `ℂ^d` averages, over a Haar-random
-unitary `U` and over the measurement outcome `b`, the snapshot `U† |b⟩⟨b| U` weighted by its
-Born probability `⟨b| U ρ U† |b⟩ = Tr(ρ U† |b⟩⟨b| U)`. The project's **Observation 59**
-evaluates it: `M(ρ) = (Tr(ρ) I + ρ)/(d+1)`, whence
-`M⁻¹(ρ) = (d+1)ρ - Tr(ρ) I`.
+The classical-shadow protocol on `ℂ^d` draws a Haar-random unitary `U`, measures in the
+rotated basis and records the snapshot `U† |b⟩⟨b| U` of the outcome `b`. For a state `ρ` the
+expected snapshot is `𝔼_U ∑_b p(b | U, ρ) U† |b⟩⟨b| U`, with Born probabilities
+`p(b | U, ρ) = Tr(ρ U† |b⟩⟨b| U)`. The project's **Observation 59** evaluates it as
+`(I + ρ)/(d + 1)`, so the sample `(d + 1) U† |b⟩⟨b| U - I` has expectation `ρ`.
 
-The model and `haarShadow` estimator are defined in `UnitarySnapshots`. This file
-specializes `k2_moment` to the computational-basis projectors, evaluates the channel for
-`d ≥ 2`, and proves that `ρ ↦ (d + 1)ρ - Tr(ρ) I` is both its left and right inverse.
-The final corollary `haarShadow_unbiased` combines that calculation with Physlib
+The snapshots and the `haarShadow` estimator are defined in `UnitarySnapshots`. This file
+specializes `k2_moment` to the computational-basis projectors and evaluates the average for
+`d ≥ 2`. The final corollary `haarShadow_unbiased` combines that calculation with Physlib
 Born-probability normalization to recover the input state in expectation.
 
 For the protocol, see Huang, Kueng, and Preskill, *Predicting Many Properties of a Quantum
@@ -31,22 +29,18 @@ The observation numbers are the project's labels.
 
 * `ClassicalShadows.unitarySnapshotMoment_two`: the summed second snapshot moment, obtained
   from `k2_moment`.
-* `ClassicalShadows.haarMeasurementChannel_apply`: `M(ρ) = (Tr(ρ) I + ρ)/(d + 1)`.
-* `ClassicalShadows.haarMeasurementChannel_leftInverse`,
-  `ClassicalShadows.haarMeasurementChannel_rightInverse`: the formula
-  `M⁻¹(ρ) = (d + 1)ρ - Tr(ρ) I` inverts the actual integral channel in both directions.
+* `ClassicalShadows.integral_bornWeighted_snapshots`: the expected snapshot is
+  `(I + ρ)/(d + 1)`.
 * `ClassicalShadows.haarShadow_unbiased`: the Born-weighted Haar expectation of the
   reconstructed sample equals the input density state.
 
 ## Implementation notes
 
-This is a separate entrywise argument for the continuous Haar model. No identification with
-the finite weighted-snapshot model or its tensor-of-endomorphisms model is asserted.
-
-The channel and moment operator `SchurWeyl.momentOp` are integrated entrywise in the
-computational basis, avoiding a norm on `End(ℂ^d)`. The final unbiasedness theorem is a
-`HermitianMat`-valued Bochner integral; private continuity and entry-integral lemmas
-connect it to the channel calculation.
+The two results about states are `HermitianMat`-valued Bochner integrals in Physlib's types.
+Their proof works entrywise in the computational basis, where the Born weight and the
+recorded snapshot are the two tensor factors of the second moment `SchurWeyl.momentOp`.
+Working entrywise avoids a norm on `End(ℂ^d)`. The entry formula holds for an arbitrary
+operator in place of `ρ` and is kept as a private lemma.
 -/
 
 noncomputable section
@@ -66,7 +60,7 @@ and swap trace contractions are both one. The resulting unnormalized sum is
 The sum contains no Born weights. `diagAction_unitarySnapshot` identifies each
 projector-orbit moment directly with the corresponding physical snapshot moment. -/
 theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
-    (∑ b : Fin d, momentOp (diagAction d 2 (basisProjector d b))) =
+    (∑ b : Fin d, momentOp (diagAction d 2 (unitarySnapshot 1 b))) =
       ((d : ℂ) + 1)⁻¹ • ((LinearMap.id : Module.End ℂ (TensV d 2)) + 𝔽 d) := by
   let : NeZero d := ⟨by have := Fact.out (p := 2 ≤ d); omega⟩
   have hd : (d : ℂ) ≠ 0 := NeZero.natCast_ne d ℂ
@@ -82,13 +76,13 @@ theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
     ring
   simp_rw [k2_moment]
   simp only [smul_eq_mul, Module.End.mul_eq_comp, trace_diagAction, trace_swap_comp_diagAction,
-    basisProjector_comp_self, trace_basisProjector, one_pow, mul_one]
+    unitarySnapshot_one_comp_self, trace_unitarySnapshot_one, one_pow, mul_one]
   rw [Finset.sum_add_distrib]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
   rw [← Nat.cast_smul_eq_nsmul ℂ, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, smul_smul, hcoeff,
     smul_add]
 
-/-! ### The Haar measurement channel -/
+/-! ### The Haar-averaged snapshot -/
 
 /-- The entrywise Born-weighted snapshot average is the contraction against `ρ` of the
 summed projector-orbit moment `∑_b 𝔼_U[(U†|b⟩⟨b|U)^{⊗2}]`. The snapshot orbit
@@ -97,60 +91,34 @@ private theorem sum_integral_bornWeighted_snapshot (ρ : Module.End ℂ (Fin d �
     ∑ b : Fin d, ∫ U, LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ unitarySnapshot U b) *
         LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d)
       = ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-          toEndMatrix d 2 (∑ b : Fin d, momentOp (diagAction d 2 (basisProjector d b)))
+          toEndMatrix d 2 (∑ b : Fin d, momentOp (diagAction d 2 (unitarySnapshot 1 b)))
             ![p.2, i] ![p.1, j] := by
   simp_rw [_root_.map_sum, Matrix.sum_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b _ => ?_
-  simp_rw [trace_comp_mul_toMatrix', diagAction_unitarySnapshot]
+  simp_rw [trace_comp_mul_toMatrix']
   rw [MeasureTheory.integral_finsetSum]
   · refine Finset.sum_congr rfl fun p _ => ?_
     rw [MeasureTheory.integral_const_mul, toEndMatrix_momentOp]
-    rfl
-  · exact fun p _ => (integrable_actOn_entry
-      (diagAction d 2 (basisProjector d b)) ![p.2, i] ![p.1, j]).const_mul _
+    simp only [momentMatrix, ← diagAction_unitarySnapshot]
+  · intro p _
+    simpa only [← diagAction_unitarySnapshot] using
+      (integrable_actOn_entry
+        (diagAction d 2 (unitarySnapshot 1 b)) ![p.2, i] ![p.1, j]).const_mul
+          (LinearMap.toMatrix' ρ p.1 p.2)
 
-/-- **Observation 59**, first formula: the measurement channel of the Haar-random
-classical-shadow protocol is `M(ρ) = (Tr(ρ) I + ρ)/(d + 1)`. -/
-theorem haarMeasurementChannel_apply [Fact (2 ≤ d)] (ρ : Module.End ℂ (Fin d → ℂ)) :
-    haarMeasurementChannel d ρ =
-      ((d : ℂ) + 1)⁻¹ • (LinearMap.trace ℂ (Fin d → ℂ) ρ • LinearMap.id + ρ) := by
-  have hmat : (Matrix.of fun i j => ∑ b : Fin d,
-      ∫ U, LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ unitarySnapshot U b) *
-        LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d)) =
-      ((d : ℂ) + 1)⁻¹ •
-        (LinearMap.trace ℂ (Fin d → ℂ) ρ • (1 : Matrix (Fin d) (Fin d) ℂ) + LinearMap.toMatrix' ρ) := by
-    ext i j
-    simp only [Matrix.of_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
-    -- Write the channel as a contraction of the second moment.
-    rw [sum_integral_bornWeighted_snapshot]
-    -- Apply the computed second-moment formula here.
-    rw [unitarySnapshotMoment_two]
-    -- Evaluate the identity and swap contributions.
-    rw [smul_add, contract_smul_id_add_smul_swap]
-    simp [Matrix.one_apply, mul_add]
-  rw [haarMeasurementChannel, hmat]
-  simp
-
-/-- **Observation 59**, inverse formula: applying `ρ ↦ (d + 1)ρ - Tr(ρ) I` after
-the Haar measurement channel recovers the input operator. -/
-theorem haarMeasurementChannel_leftInverse [Fact (2 ≤ d)]
-    (ρ : Module.End ℂ (Fin d → ℂ)) :
-    ((d : ℂ) + 1) • haarMeasurementChannel d ρ -
-        LinearMap.trace ℂ (Fin d → ℂ) (haarMeasurementChannel d ρ) • LinearMap.id = ρ := by
-  exact ((LinearMap.trace_add_id_inverse_iff (d : ℂ) (by simp)
-    (Nat.cast_add_one_ne_zero d) ρ (haarMeasurementChannel d ρ)).mp
-      (haarMeasurementChannel_apply ρ)).symm
-
-/-- **Observation 59**, inverse formula: applying the Haar measurement channel after
-`ρ ↦ (d + 1)ρ - Tr(ρ) I` also recovers the input operator. -/
-theorem haarMeasurementChannel_rightInverse [Fact (2 ≤ d)]
-    (ρ : Module.End ℂ (Fin d → ℂ)) :
-    haarMeasurementChannel d
-      (((d : ℂ) + 1) • ρ - LinearMap.trace ℂ (Fin d → ℂ) ρ • LinearMap.id) = ρ := by
-  rw [haarMeasurementChannel_apply]
-  exact ((LinearMap.trace_add_id_inverse_iff (d : ℂ) (by simp)
-    (Nat.cast_add_one_ne_zero d) _ ρ).mpr rfl).symm
+/-- Entry form of Observation 59 for an arbitrary operator `ρ`:
+`∑_b 𝔼_U[Tr(ρ S_{U,b}) S_{U,b}] = (Tr(ρ) I + ρ)/(d + 1)`. -/
+private theorem sum_integral_bornWeighted_snapshot_eq [Fact (2 ≤ d)]
+    (ρ : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
+    ∑ b : Fin d, ∫ U, LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ unitarySnapshot U b) *
+        LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d) =
+      ((d : ℂ) + 1)⁻¹ * (LinearMap.trace ℂ (Fin d → ℂ) ρ * (1 : Matrix (Fin d) (Fin d) ℂ) i j +
+        LinearMap.toMatrix' ρ i j) := by
+  -- Write the average as a contraction of the second moment, then evaluate it.
+  rw [sum_integral_bornWeighted_snapshot, unitarySnapshotMoment_two, smul_add,
+    contract_smul_id_add_smul_swap]
+  simp [Matrix.one_apply, mul_add]
 
 /-! ### Born-weighted Haar reconstruction -/
 
@@ -165,47 +133,50 @@ private lemma continuous_bornWeighted_snapshots (ρ : MState (Fin d)) :
       ∑ b, ((POVM.unitaryBasis U).measure ρ b : ℝ) • (POVM.unitaryBasis U).mats b) :=
   continuous_finsetSum _ fun b _ => continuous_bornWeighted_snapshot ρ b
 
-/-- The `(i, j)` matrix entry of a Hermitian matrix, as a continuous `ℝ`-linear functional. -/
-private def entryCLM (i j : Fin d) : HermitianMat (Fin d) ℂ →L[ℝ] ℂ :=
-  (ContinuousLinearMap.proj j : (Fin d → ℂ) →L[ℝ] ℂ).comp
-    ((ContinuousLinearMap.proj i : Matrix (Fin d) (Fin d) ℂ →L[ℝ] (Fin d → ℂ)).comp
-      (HermitianMat.matₗ (R := ℝ)))
-
+open scoped Matrix.Norms.Elementwise in
 /-- Entries of the Haar average of a continuous `HermitianMat`-valued function are the Haar
 averages of its entries. Stated with `Continuous`, so no `ContinuousENorm` instance on
 `HermitianMat` has to be synthesized. -/
 private lemma mat_integral_apply {f : Matrix.unitaryGroup (Fin d) ℂ → HermitianMat (Fin d) ℂ}
     (hf : Continuous f) (i j : Fin d) :
-    (∫ U, f U ∂haarProb d).mat i j = ∫ U, (f U).mat i j ∂haarProb d :=
-  ((entryCLM i j).integral_comp_comm
-    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).symm
+    (∫ U, f U ∂haarProb d).mat i j = ∫ U, (f U).mat i j ∂haarProb d := by
+  have hmat : (∫ U, f U ∂haarProb d).mat = ∫ U, (f U).mat ∂haarProb d :=
+    ((HermitianMat.matₗ (R := ℝ)).integral_comp_comm
+      (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).symm
+  have hmat_int := (HermitianMat.matₗ (n := Fin d) (α := ℂ) (R := ℝ)).integrable_comp
+    (μ := haarProb d)
+    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  rw [hmat]
+  exact (congrFun (eval_integral hmat_int.eval i) j).trans
+    (eval_integral (hmat_int.eval i).eval j)
 
-private lemma integral_bornWeighted_snapshots [Fact (2 ≤ d)] (ρ : MState (Fin d)) :
+/-- **Observation 59.** The expected snapshot of the Haar-random classical-shadow protocol
+is `(I + ρ)/(d + 1)`. The integral samples the basis with `haarProb`; the inner sum weights
+each recorded snapshot by its Born probability. -/
+theorem integral_bornWeighted_snapshots [Fact (2 ≤ d)] (ρ : MState (Fin d)) :
     (∫ U, (∑ b, ((POVM.unitaryBasis U).measure ρ b : ℝ) •
       (POVM.unitaryBasis U).mats b) ∂haarProb d) =
       ((d : ℝ) + 1)⁻¹ • (1 + ρ.M) := by
   have ht : LinearMap.trace ℂ (Fin d → ℂ) (Matrix.toLin' ρ.m) = 1 := by
     rw [← trace_toMatrix', LinearMap.toMatrix'_toLin']
     exact ρ.tr'
-  have hc := congrArg LinearMap.toMatrix' (haarMeasurementChannel_apply (Matrix.toLin' ρ.m))
-  rw [haarMeasurementChannel_eq_integral_measure, ht, one_smul] at hc
   apply HermitianMat.ext
   ext i j
   rw [mat_integral_apply (continuous_bornWeighted_snapshots ρ)]
   simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_smul, Matrix.sum_apply,
     Matrix.smul_apply]
   rw [integral_finsetSum]
-  · have he := congrArg (fun M : Matrix (Fin d) (Fin d) ℂ => M i j) hc
-    simp only [map_smul, map_add,
-      LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_id, Matrix.of_apply,
-      Matrix.smul_apply, Matrix.add_apply, smul_eq_mul] at he
+  · have he := sum_integral_bornWeighted_snapshot_eq (Matrix.toLin' ρ.m) i j
+    simp_rw [← measure_unitaryBasis] at he
+    rw [ht, one_mul, LinearMap.toMatrix'_toLin'] at he
     simpa only [← toMatrix'_unitarySnapshot, HermitianMat.mat_smul,
       HermitianMat.mat_add, HermitianMat.mat_one, Matrix.smul_apply, Matrix.add_apply,
       Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_natCast,
       Complex.ofReal_one, MState.mat_M] using he
   · intro b _
     exact integrable_haarProb_of_continuous
-      ((entryCLM i j).continuous.comp (continuous_bornWeighted_snapshot ρ b))
+      ((continuous_apply_apply i j).comp
+        (HermitianMat.continuous_mat.comp (continuous_bornWeighted_snapshot ρ b)))
 
 /-- The Born-weighted expectation of the Haar shadow equals the unknown input state.
 The integral samples the basis with `haarProb`; the inner sum samples its Born outcome. -/

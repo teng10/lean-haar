@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-11-30: **38 library modules,
-73 explicit definitions/abbreviations (68 public, 5 private), and
+70 explicit definitions/abbreviations (65 public, 5 private), and
 13 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -192,11 +192,11 @@ Source: [DepolarizingChannel.lean](LeanHaar/Applications/ClassicalShadows/Depola
 
 `LinearMap.trace_add_id_inverse_iff` solves
 `Y = (δ + 1)⁻¹ • (Tr(X) I + X)` as `X = (δ + 1) Y - Tr(Y) I`,
-assuming `Tr(I) = δ` and `δ + 1 ≠ 0`. Observation 59 applies its two directions
-to the actual Haar measurement channel. The theorem is algebraic over an arbitrary
+assuming `Tr(I) = δ` and `δ + 1 ≠ 0`. This inverts the formula that Observation 59
+evaluates; no library module uses it at present. The theorem is algebraic over an arbitrary
 field and module; it makes no positivity claim about the inverse expression.
 
-### SnapshotEnsemble — 3 definitions
+### SnapshotEnsemble — 2 definitions
 
 Source: [SnapshotEnsemble.lean](LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean),
 namespace `ClassicalShadows`. Inputs are explicit weights `w`, snapshots `S`, and,
@@ -205,8 +205,7 @@ where needed, bijectivity of the measurement map.
 | Name | Type or operation |
 | --- | --- |
 | `measurementChannel` | Linear map `A ↦ ∑ x, w x • (Tr(A ∘ S x) • S x)`. |
-| `invChannel` | Inverse measurement map, bundled as a linear equivalence under bijectivity. |
-| `observableEstimator` | Trace pairing of an observable with `invChannel w S hM (S x)`. |
+| `observableEstimator` | Trace pairing of an observable with `M⁻¹(S x)`, where `M⁻¹` is `(LinearEquiv.ofBijective _ hM).symm`. |
 
 Observation 58 uses Mathlib's tensor maps directly. Applying the trace functional
 `X ↦ Tr(ρ X)` to the first factor gives the second-moment identity; applying the
@@ -222,21 +221,18 @@ assert a probabilistic variance theorem.
 `sum_smul_invChannel_eq` and `sum_mul_observableEstimator_eq` provide algebraic
 reconstruction and observable-mean identities under bijectivity.
 
-### UnitarySnapshots — 4 definitions
+### UnitarySnapshots — 2 definitions
 
 Source: [UnitarySnapshots.lean](LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `basisProjector` | Endomorphism projecting onto a computational-basis vector. | Recorded outcome before basis rotation. |
-| `unitarySnapshot` | Conjugated projector `U† P_b U`, as an endomorphism. | Raw recorded snapshot. |
-| `haarMeasurementChannel` | Born-weighted, entrywise Haar integral, extended linearly to arbitrary operators. | Defines the model evaluated by Observation59. |
+| `unitarySnapshot` | The Physlib effect `U† P_b U` of `POVM.unitaryBasis`, as an endomorphism. | Raw recorded snapshot. |
 | `haarShadow` | Hermitian matrix `(d + 1) S(U,b) − I`. | Reconstructed sample; need not be positive and is not an `MState`. |
 
 `POVM.unitaryBasis U` supplies the conditional measurement for each setting.
 Physlib's `POVM.measure` supplies Born probabilities and `haarProb` supplies the
-setting distribution. `measure_unitaryBasis` and
-`haarMeasurementChannel_eq_integral_measure` connect the trace coefficients to
+setting distribution. `measure_unitaryBasis` connects the trace coefficients to
 those probabilities on physical states. This module imports no computed moment formula.
 
 ### ForPhyslib/POVM — 1 definition
@@ -260,9 +256,9 @@ Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation5
 | `entryCLM` | Real continuous linear map evaluating an entry of a complex Hermitian matrix. Used for entrywise integration. |
 
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
-over outcomes. The channel formula, both inverse identities and Born-weighted
-unbiasedness follow under `[Fact (2 ≤ d)]`. The inverse formulas use the inversion
-theorem in `DepolarizingChannel`. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
+over outcomes. The expected-snapshot formula `integral_bornWeighted_snapshots` and
+Born-weighted unbiasedness follow under `[Fact (2 ≤ d)]`, stated for physical states
+in Physlib types. No Haar channel is defined. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
 not formally instantiated by this continuous Haar model.
 
 ## Magic monotone application

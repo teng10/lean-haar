@@ -42,6 +42,27 @@ A generic helper can remain with its sole application consumer. Conversely,
 application-facing names can remain as thin specializations of shared machinery
 when they make the mathematics easier to read. Reassess ownership when use expands.
 
+## Reconsider the proof before preserving its definitions
+
+When many helpers seem necessary, step back from their call graph. Start with the
+mathematical results a user needs and write a proof outline without referring to
+the current implementation. Identify the few operations and structures that this
+outline actually requires.
+
+Then compare proof routes. Existing bundled constructors may supply laws that the
+current code proves separately. A structural identity may replace coordinate
+expansion and the intermediate objects introduced to manage it. A helper used
+throughout the old proof may disappear when that proof is reorganized.
+
+Try the new route on one complete result before changing the interface. Keep
+meaningful mathematical vocabulary and necessary local constructions; remove
+scaffolding that the new argument no longer needs. Do not merely inline long
+expressions or replace several names with a speculative general framework.
+
+Judge the result by the definitions, proofs and client code together. The aim is
+a smaller argument that a reader can follow, not a target definition count.
+Verify that statements, conventions and trusted assumptions are preserved.
+
 ## Compare wrappers with direct use
 
 Before keeping a wrapper, write its replacement using existing operations in

@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-11-30: **40 library modules,
-80 explicit definitions/abbreviations (75 public, 5 private), and
+79 explicit definitions/abbreviations (74 public, 5 private), and
 15 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -112,6 +112,14 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | `momentMatrix` | Entrywise integral of the conjugated operator's matrix. | Implements integration in finite-dimensional coordinates. |
 | `momentOp` | Ordinary function from operators to their Haar averages. | Principal public moment operation, obtained from `momentMatrix` by the inverse coordinate equivalence. |
 
+### HaarInvariance — no definitions
+
+Source: [HaarInvariance.lean](LeanHaar/HaarInvariance.lean).
+
+Extends Haar with right/inverse invariance, integration and averaging laws.
+Its four measure instances are available through this explicit extension import;
+the measure and moment operator remain defined in Haar.
+
 ### Core modules with no definitions
 
 | Module | Main role |
@@ -119,47 +127,6 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | [Commutation](LeanHaar/Commutation.lean) | Permutation operators commute with diagonal tensor actions. |
 | [SchurWeyl](LeanHaar/SchurWeyl.lean) | Centralizer equality between diagonal actions and the span of permutations. |
 | [Weingarten](LeanHaar/Weingarten.lean) | Gram-system solvability and the permutation trace/inner-product bridge. |
-
-## Shared tensor, trace and channel support
-
-The three `SupportingDocs` modules contain **7 definitions** and four Haar instances.
-They supply shared mathematics without importing application modules or evaluated moments.
-
-### TraceContractions — 4 definitions
-
-Source: [TraceContractions.lean](LeanHaar/SupportingDocs/TraceContractions.lean).
-Names are under `LinearMap`.
-
-| Name | Type or operation |
-| --- | --- |
-| `traceMulLeft` | Linear functional `X ↦ Tr(A X)`, using the existing trace and multiplication maps. |
-| `partialTraceFirst` | Linear contraction `X ⊗ Y ↦ Tr(ρ X) • Y`. |
-| `doubleTraceContract` | Linear contraction `X ⊗ Y ↦ Tr(A X) Tr(B Y)`. |
-| `tripleTraceContract` | Three-factor version on the right-associated tensor product. |
-
-These maps act on formal tensors of endomorphism spaces. A partial-trace
-interpretation on endomorphisms of a tensor-product state space needs an identification
-between those spaces.
-
-### DepolarizingChannel — 3 definitions
-
-Source: [DepolarizingChannel.lean](LeanHaar/SupportingDocs/DepolarizingChannel.lean).
-Names are under `LinearMap`, over an arbitrary field and module.
-
-| Name | Type or operation |
-| --- | --- |
-| `depolarizingChannel` | Linear map `X ↦ (δ + 1)⁻¹ • (Tr(X) I + X)`. |
-| `depolarizingChannelInv` | Candidate inverse `X ↦ (δ + 1) X − Tr(X) I`. |
-| `depolarizingChannelEquiv` | Linear equivalence assuming `Tr(I) = δ` and `δ + 1 ≠ 0`. |
-
-This is the isotropic formula used by the shadow measurement channel. The interface
-is algebraic, not a bundled physical channel; its inverse need not preserve positivity.
-
-### Support modules with no definitions
-
-| Module | Main role |
-| --- | --- |
-| [HaarInvariance](LeanHaar/SupportingDocs/HaarInvariance.lean) | Compact-group invariance, integration facts and four measure instances. |
 
 ## Evaluated moments
 
@@ -219,6 +186,40 @@ real-valuedness and the corresponding integrability facts.
 | [Observation57](LeanHaar/Applications/QML/Observation57.lean) | Gradient mean and square-moment-difference identities. |
 
 ## Classical shadows and Physlib support
+
+The algebraic helpers below import only Mathlib and retain general field/module
+types. Their maintained consumers are the finite and Haar shadow calculations.
+
+### TraceContractions — 4 definitions
+
+Source: [TraceContractions.lean](LeanHaar/Applications/ClassicalShadows/TraceContractions.lean).
+Names are under `LinearMap`.
+
+| Name | Type or operation |
+| --- | --- |
+| `traceMulLeft` | Linear functional `X ↦ Tr(A X)`, using the existing trace and multiplication maps. |
+| `partialTraceFirst` | Linear contraction `X ⊗ Y ↦ Tr(ρ X) • Y`. |
+| `doubleTraceContract` | Linear contraction `X ⊗ Y ↦ Tr(A X) Tr(B Y)`. |
+| `tripleTraceContract` | Three-factor version on the right-associated tensor product. |
+
+These maps act on formal tensors of endomorphism spaces. A partial-trace
+interpretation on endomorphisms of a tensor-product state space needs an identification
+between those spaces.
+
+### DepolarizingChannel — 2 definitions
+
+Source: [DepolarizingChannel.lean](LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean).
+Names are under `LinearMap`, over an arbitrary field and module.
+
+| Name | Type or operation |
+| --- | --- |
+| `depolarizingChannel` | Linear map `X ↦ (δ + 1)⁻¹ • (Tr(X) I + X)`. |
+| `depolarizingChannelInv` | Candidate inverse `X ↦ (δ + 1) X − Tr(X) I`. |
+
+This is the isotropic formula used by the shadow measurement channel. The interface
+is algebraic, not a bundled physical channel; its inverse need not preserve positivity.
+
+The two inverse laws assume `Tr(I) = δ` and `δ + 1 ≠ 0`.
 
 ### SnapshotEnsemble — 3 definitions
 
@@ -378,5 +379,5 @@ instances. It does not count inferred instances or proof-local `letI` bindings.
 | DCT | `neZero_card_perm`, `permModule_finite_over_endRing` — 2, local | Maschke characteristic condition and finiteness for density. |
 | Haar | `instCompactSpaceUnitaryGroup`, `instSecondCountableMatrix`, `instSecondCountableUnitaryGroup`, `instMeasurableSpaceUnitaryGroup`, `instBorelSpaceUnitaryGroup` — 5 | Topological and measurable structure for integration on the unitary group. |
 | Haar | `instIsProbabilityMeasureHaarProb`, `instIsMulLeftInvariantHaarProb` — 2 | Normalization and left invariance of `haarProb`. |
-| SupportingDocs/HaarInvariance | `instIsHaarMeasureHaarProb`, `instInnerRegularHaarProb`, `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 4 | Haar regularity, right invariance and inversion invariance. |
+| HaarInvariance | `instIsHaarMeasureHaarProb`, `instInnerRegularHaarProb`, `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 4 | Haar regularity, right invariance and inversion invariance. |
 | Examples/UnitaryCommutant | Unnamed `Representation.IsIrreducible stdRep` instance — 1 | Supports the example's Schur-lemma argument. |

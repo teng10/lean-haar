@@ -116,3 +116,13 @@ the Heisenberg composition `layerA ∘L layerB`, as proved in
 
 The [library tests](../test/LeanHaarTest/Circuits.lean) check ordering, partial
 supports, repeated samples, coordinate entries and the Magic connection.
+
+## Proof structure
+
+The four constructions above are the mathematical interface. Their implementation
+uses existing structures to avoid a second layer of bookkeeping definitions:
+`localGate` inherits the unitary laws through `Unitary.map`, while the site-permutation
+overlap proof reduces to a trace, composes the permutations, and factors the trace
+over sites. The coordinate regrouping stays local to the construction and trace proof.
+This follows the [cleanup guide](../ApplicationCleanupGuide.md#reconsider-the-proof-before-preserving-its-definitions):
+choose the mathematical argument first, then decide which definitions it needs.

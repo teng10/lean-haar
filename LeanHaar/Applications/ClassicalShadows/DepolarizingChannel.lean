@@ -14,7 +14,7 @@ Observation 59 of `classical_shadows.tex`; the identification of `δ` with the d
 and of the channel with the measurement channel of the Haar-random classical-shadow protocol
 is carried out in `LeanHaar.Applications.ClassicalShadows.Observation59`.
 
-These are linear maps and a linear equivalence, not bundled completely positive,
+These are linear maps, not bundled completely positive,
 trace-preserving quantum channels. The coefficient is fixed by `δ`; the definition
 does not expose an independent noise parameter. The inverse is algebraic and need not be
 positive. A physical quantum-channel interpretation should use the existing Physlib
@@ -24,7 +24,6 @@ positive. A physical quantum-channel interpretation should use the existing Phys
 
 * `LinearMap.depolarizingChannel`: the isotropic channel `X ↦ (Tr(X) I + X)/(δ + 1)`.
 * `LinearMap.depolarizingChannelInv`: the candidate inverse `X ↦ (δ + 1) X - Tr(X) I`.
-* `LinearMap.depolarizingChannelEquiv`: the channel as a linear equivalence.
 
 ## Main results
 
@@ -43,13 +42,11 @@ variable (δ : 𝕜)
 
 /-- The isotropic measurement channel `X ↦ (Tr(X) I + X)/(δ + 1)`. -/
 def depolarizingChannel : Module.End 𝕜 V →ₗ[𝕜] Module.End 𝕜 V :=
-  (δ + 1)⁻¹ • ((LinearMap.trace 𝕜 V).smulRight LinearMap.id) + (δ + 1)⁻¹ • LinearMap.id
+  (δ + 1)⁻¹ • ((LinearMap.trace 𝕜 V).smulRight LinearMap.id + LinearMap.id)
 
 @[simp]
 theorem depolarizingChannel_apply (X : Module.End 𝕜 V) :
-    depolarizingChannel (V := V) δ X = (δ + 1)⁻¹ • (LinearMap.trace 𝕜 V X • LinearMap.id + X) := by
-  simp only [depolarizingChannel, LinearMap.add_apply, LinearMap.smul_apply,
-    LinearMap.smulRight_apply, LinearMap.id_apply, smul_add]
+    depolarizingChannel (V := V) δ X = (δ + 1)⁻¹ • (LinearMap.trace 𝕜 V X • LinearMap.id + X) := rfl
 
 /-- The candidate inverse `X ↦ (δ + 1) X - Tr(X) I` of the isotropic channel. -/
 def depolarizingChannelInv : Module.End 𝕜 V →ₗ[𝕜] Module.End 𝕜 V :=
@@ -83,10 +80,5 @@ theorem depolarizingChannel_comp_inv :
   match_scalars
   · ring
   · rw [mul_one, mul_inv_cancel₀ hδ1]
-
-/-- The isotropic measurement channel as a linear equivalence. -/
-def depolarizingChannelEquiv : Module.End 𝕜 V ≃ₗ[𝕜] Module.End 𝕜 V :=
-  LinearEquiv.ofLinear (depolarizingChannel (V := V) δ) (depolarizingChannelInv (V := V) δ)
-    (depolarizingChannel_comp_inv δ hδ hδ1) (depolarizingChannelInv_comp δ hδ hδ1)
 
 end LinearMap

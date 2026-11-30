@@ -12,8 +12,13 @@ import Mathlib.Topology.Algebra.ContinuousMonoidHom
 /-!
 # Invariance properties of the Haar probability measure on the unitary group
 
+This file extends `LeanHaar.Haar` with change-of-variable and averaging laws.
+`Haar` constructs the measure and moment operator and proves their connection to
+Schur–Weyl duality. This extension supplies the additional invariance instances
+used by circuits, QML and classical shadows; it defines no new measure.
+
 This file collects the invariance properties of the Haar probability measure
-`SchurWeyl.haarProb` on the unitary group `U(d)` that the examples need. The unitary group is
+`SchurWeyl.haarProb` on the unitary group `U(d)` that these consumers need. The unitary group is
 compact, so its left invariant Haar probability measure is also right invariant, and hence
 invariant under `g ↦ g⁻¹`:
 

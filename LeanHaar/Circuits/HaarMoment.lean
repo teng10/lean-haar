@@ -3,7 +3,7 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.WeingartenInverse
-import LeanHaar.SupportingDocs.HaarInvariance
+import LeanHaar.HaarInvariance
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Topology.Algebra.ContinuousMonoidHom
 import Mathlib.Analysis.Normed.Module.FiniteDimension

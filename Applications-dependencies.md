@@ -2,10 +2,11 @@
 
 Inventory date: 2026-10-02.
 
-**Current ownership update, 2026-11-29:** LeanHaar has 40 active source modules.
+**Current ownership update, 2026-11-30:** LeanHaar has 40 active source modules.
 Its five circuit modules expose four constructions. MagicMonotone uses generic layer
 evaluation with four-qubit Mathlib geometry. Shared vectorization lives in
-`TensorPower/Vectorization`. Use [DefsSummary](DefsSummary.md) and the module map
+`TensorPower/Vectorization`. Haar invariance lives beside Haar; the Mathlib-only
+trace contractions and channel inverse live under ClassicalShadows. Use [DefsSummary](DefsSummary.md) and the module map
 for the current inventory. The older counts and paths below are historical.
 
 For the current structure and readable dependency diagrams, see the

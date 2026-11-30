@@ -13,9 +13,9 @@ and magic monotones. It uses the Lean toolchain and dependencies pinned in
 | [SchurWeyl.lean](LeanHaar/SchurWeyl.lean) | Assembly of the Schur–Weyl duality theorem, formerly `Main.lean`. |
 | [Moments](LeanHaar/Moments) | `k1Moment`, `k2Moment`, and `k4Moment`, with matrix/trace corollaries in `TraceMoments`. |
 | [Circuits](LeanHaar/Circuits) | Five modules for local gates, vectorized conjugation, independent circuit moments, site permutations and layer evaluation. |
-| [SupportingDocs](LeanHaar/SupportingDocs) | Three shared modules for trace contractions, Haar invariance, and algebraic channels. |
+| [HaarInvariance](LeanHaar/HaarInvariance.lean) | Shared change-of-variable and averaging laws extending Haar. |
 | [ForPhyslib](LeanHaar/ForPhyslib/POVM.lean) | Local POVM extensions intended for Physlib; no LeanHaar dependencies and not yet upstream. |
-| [Applications](LeanHaar/Applications) | QML, ClassicalShadows, and MagicMonotone. |
+| [Applications](LeanHaar/Applications) | QML, ClassicalShadows, and MagicMonotone, with their calculation-specific helpers. |
 | [Examples](LeanHaar/Examples) | Standalone `UnitaryCommutant`, `PauliTwirling`, and `EulerAngleIntegral` examples. |
 | [notebooks](notebooks) | The symbolic fourth-moment coefficient calculation. |
 | `blueprint/` | The current mathematical blueprint. `blueprintv1/` is historical. |
@@ -48,7 +48,8 @@ import LeanHaar.Applications.MagicMonotone.HaarLayers
 import LeanHaar.Applications.MagicMonotone.SingleGateMoment -- single-gate fourth-moment formulas
 ```
 
-The classical-shadow application has three files. `SnapshotEnsemble` contains the
+The classical-shadow application has three main calculation files and two algebraic
+helpers. `SnapshotEnsemble` contains the
 finite algebra of Observation 58. `UnitarySnapshots` defines the Haar measurement
 protocol and `haarShadow`; `Observation59` applies LeanHaar's `k2_moment` to evaluate
 the channel, then proves the reconstructed shadow's Born-weighted Haar expectation
@@ -75,6 +76,9 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; declaration names and namespaces are unchanged. |
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | `tensorOp`, `tensorPow`, `toEndMatrix_tensorOp`, `tensorOp_comp` and `diagAction_eq_tensorPow` are in `LeanHaar.TensorPower.Matrix`; `actOn_tensorOp` is in `LeanHaar.Haar`; the trace formulas, `diagAction_eq_tensorPow_toMatrix'` and `conjBy` are in `LeanHaar.TensorPower.Trace`. Names and statements are unchanged. |
+| `LeanHaar.SupportingDocs.HaarInvariance` | `LeanHaar.HaarInvariance`; statements and instance availability through explicit imports are unchanged. |
+| `LeanHaar.SupportingDocs.TraceContractions` | `LeanHaar.Applications.ClassicalShadows.TraceContractions`; names, general types and proofs are unchanged. |
+| `LeanHaar.SupportingDocs.DepolarizingChannel` | `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel`; the channel, inverse and inverse laws remain. The unused `depolarizingChannelEquiv` bundle is removed. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarMoments` | General trace/integral bridge in `LeanHaar.Haar`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; inverse/commutator results in `LeanHaar.Applications.QML.CommutatorMoments`. Public names are unchanged. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | `LeanHaar.Applications.MagicMonotone.RankOneCalculus`; declaration names and proofs are unchanged. |

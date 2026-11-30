@@ -3,8 +3,8 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Moments.k2Moment
-import LeanHaar.SupportingDocs.HaarInvariance
-import LeanHaar.SupportingDocs.DepolarizingChannel
+import LeanHaar.HaarInvariance
+import LeanHaar.Applications.ClassicalShadows.DepolarizingChannel
 import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 

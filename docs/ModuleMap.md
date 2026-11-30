@@ -9,7 +9,8 @@ Arrows point **from a provider to a consumer**. The diagrams show selected mathe
 dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
-The library includes **three SupportingDocs modules** and **five circuit modules**.
+The library includes **five circuit modules**; trace contractions and the algebraic
+channel inverse live with ClassicalShadows, and Haar invariance lives beside Haar.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 
 ## The overall picture
@@ -37,7 +38,6 @@ for the physical shadow model and quantum objects used by some standalone exampl
 | --- | --- | --- |
 | Core: `LeanHaar/` and `TensorPower/` | Tensor actions and their coordinates, swap and tensor-trace identities, centralizers, Gram systems and the actual Haar integral. | No application or circuit definitions. |
 | `Moments/` | Evaluations of the core integral and their matrix/trace corollaries. | `TraceMoments` consumes k1/k2; the main moment files do not import it back. |
-| `SupportingDocs/` | Shared trace contractions, integration facts and algebraic channels. | No application or evaluated-moment imports; application-owned helpers live with their consumers. |
 | `Circuits/` | Placed gates, independent circuits, site permutations and covering-layer evaluation. | General parameters; no four-qubit paper notation. |
 | `Applications/` | Protocols, observables and paper-specific formulas. | Uses shared results to establish the intended calculation. |
 | `ForPhyslib/` | Local additions to Physlib's POVM API, intended for contribution upstream. | Depends on Physlib, not LeanHaar mathematics. |
@@ -65,6 +65,7 @@ flowchart TD
   M --> H
   V --> W["Weingarten"]
   S --> H["Haar"]
+  H --> HI["HaarInvariance"]
   W --> H
   W --> I["WeingartenInverse"]
 ```
@@ -83,6 +84,11 @@ flowchart TD
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
 | [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, `actOn` and `momentOp`; proves the action on tensor products of matrices, invariance, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
+| [HaarInvariance](../LeanHaar/HaarInvariance.lean) | Haar regularity, right/inverse invariance and integration of continuous group actions. | Justifies changes of Haar variables and the projection laws used by circuits, QML and shadows. |
+
+`HaarInvariance` extends the same Haar measure with change-of-variable and
+averaging laws. Keeping it separate from the moment construction preserves the
+explicit import of its additional instances; it introduces no new measure.
 
 ## Evaluated moments and shared support
 
@@ -96,16 +102,9 @@ the existing `momentOp`; they do not introduce different Haar measures.
 | [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Supplies the weights of the magic calculation, including two-qubit gates with `d = 4`. |
 | [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; imports k1/k2 and tensor traces without changing the main moment files. |
 
-The three support modules provide trace-contraction, invariance and channel facts.
 `k2Moment` uses the swap identities of `TensorPower/Swap`. The downstream matrix
 corollaries in `Moments/TraceMoments` use the trace formulas of `TensorPower/Trace`.
 Application-specific proof helpers live in the application folders.
-
-| Module in `SupportingDocs` | What it does | Why it is needed / where it is used |
-| --- | --- | --- |
-| [HaarInvariance](../LeanHaar/SupportingDocs/HaarInvariance.lean) | Haar regularity, right/inverse invariance and integration of continuous group actions. | Justifies changes of Haar variables and the projection laws used by circuits, QML and shadows. |
-| [TraceContractions](../LeanHaar/SupportingDocs/TraceContractions.lean) | Bundled trace contractions on formal tensors of endomorphisms. | Expresses Observation 58's finite second/third tensor identities. Its carrier differs from the operators on `TensV` in `TensorPower/Trace`. |
-| [DepolarizingChannel](../LeanHaar/SupportingDocs/DepolarizingChannel.lean) | An algebraic trace-plus-identity linear map and its inverse/equivalence. | Supplies inverse laws after Observation 59 evaluates the Haar channel. It is not a bundled CPTP channel. |
 
 ### Concrete uses of the helper results
 
@@ -207,11 +206,14 @@ flowchart TD
   P["ForPhyslib/POVM"] --> U["UnitarySnapshots<br/>physical Haar protocol"]
   U --> O["Observation59<br/>channel formula and unbiasedness"]
   K["k2Moment"] --> O
-  A["Haar invariance and<br/>algebraic channel inverse"] --> O
+  H["HaarInvariance"] --> O
+  D["DepolarizingChannel"] --> O
 ```
 
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
+| [TraceContractions](../LeanHaar/Applications/ClassicalShadows/TraceContractions.lean) | Bundled trace contractions on formal tensors of endomorphisms. | Expresses Observation 58's finite second/third tensor identities. Its carrier differs from the operators on `TensV` in `TensorPower/Trace`. |
+| [DepolarizingChannel](../LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean) | An algebraic trace-plus-identity linear map and its inverse. | Supplies inverse laws after Observation 59 evaluates the Haar channel. It is not a bundled CPTP channel. |
 | [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor-contraction identities. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
 | [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines recorded projectors, the Haar measurement channel and `haarShadow`; identifies trace weights with Physlib Born probabilities. | Specifies the actual experiment and connects its snapshots to the core conjugation orbit before evaluating a moment. |
 | [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Uses `k2_moment` to evaluate the actual Haar channel, prove its inverse laws and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
@@ -262,7 +264,7 @@ monotone has not yet been evaluated.
 
 The channel-mixture and depolarizing-channel contribution is deferred in the local Git
 stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`), outside the active library.
-The POVM extension and the algebraic inverse in `SupportingDocs/DepolarizingChannel`
+The POVM extension and the algebraic inverse in `ClassicalShadows/DepolarizingChannel`
 remain in use by classical shadows.
 
 ## File boundaries

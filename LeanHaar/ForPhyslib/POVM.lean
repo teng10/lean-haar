@@ -23,9 +23,9 @@ namespace POVM
 
 /-- The computational-basis measurement after applying the unitary `U`.
 Its effects are `U† |b⟩⟨b| U`. -/
-def unitaryBasis {n : Type*} [Fintype n] [DecidableEq n]
-    (U : Matrix.unitaryGroup n ℂ) : POVM n n where
-  mats b := HermitianMat.conj ((U : Matrix n n ℂ).conjTranspose)
+def unitaryBasis {d : Type*} [Fintype d] [DecidableEq d]
+    (U : Matrix.unitaryGroup d ℂ) : POVM d d where
+  mats b := HermitianMat.conj ((U : Matrix d d ℂ).conjTranspose)
     ⟨Matrix.single b b 1, by
       change (Matrix.single b b (1 : ℂ)).IsHermitian
       simp [Matrix.IsHermitian]⟩
@@ -34,30 +34,30 @@ def unitaryBasis {n : Type*} [Fintype n] [DecidableEq n]
   normalized := by
     apply HermitianMat.ext
     simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_one]
-    change ∑ i, (U : Matrix n n ℂ).conjTranspose * Matrix.single i i 1 *
-      (U : Matrix n n ℂ).conjTranspose.conjTranspose = 1
+    change ∑ i, (U : Matrix d d ℂ).conjTranspose * Matrix.single i i 1 *
+      (U : Matrix d d ℂ).conjTranspose.conjTranspose = 1
     rw [Matrix.conjTranspose_conjTranspose, ← Finset.sum_mul, ← Finset.mul_sum,
       Matrix.sum_single_one, Matrix.mul_one]
     exact U.prop.1
 
 /-- The matrix of a rotated-basis effect is `U† |b⟩⟨b| U`. -/
-@[simp] theorem unitaryBasis_mats_mat {n : Type*} [Fintype n] [DecidableEq n]
-    (U : Matrix.unitaryGroup n ℂ) (b : n) :
+@[simp] theorem unitaryBasis_mats_mat {d : Type*} [Fintype d] [DecidableEq d]
+    (U : Matrix.unitaryGroup d ℂ) (b : d) :
     ((unitaryBasis U).mats b).mat =
-      star (U : Matrix n n ℂ) * Matrix.single b b 1 * (U : Matrix n n ℂ) := by
+      star (U : Matrix d d ℂ) * Matrix.single b b 1 * (U : Matrix d d ℂ) := by
   simp [unitaryBasis, Matrix.star_eq_conjTranspose]
   exact (HermitianMat.conj_apply_mat _ _).trans (by simp)
 
 /-- The effects of the rotated-basis measurement depend continuously on the unitary. -/
-theorem continuous_unitaryBasis_mats {n : Type*} [Fintype n] [DecidableEq n] (b : n) :
-    Continuous (fun U : Matrix.unitaryGroup n ℂ => (unitaryBasis U).mats b) := by
+theorem continuous_unitaryBasis_mats {d : Type*} [Fintype d] [DecidableEq d] (b : d) :
+    Continuous (fun U : Matrix.unitaryGroup d ℂ => (unitaryBasis U).mats b) := by
   unfold unitaryBasis
   apply (HermitianMat.continuous_conj _).comp
   fun_prop
 
 /-- A POVM's outcome probability is the Born trace coefficient. -/
-theorem measure_eq_trace {n X : Type*} [Fintype n] [DecidableEq n]
-    [Fintype X] (E : POVM X n) (ρ : MState n) (x : X) :
+theorem measure_eq_trace {X d : Type*} [Fintype d] [DecidableEq d]
+    [Fintype X] (E : POVM X d) (ρ : MState d) (x : X) :
     (((E.measure ρ) x : ℝ) : ℂ) = Matrix.trace (ρ.m * (E.mats x).mat) := by
   change ((⟪E.mats x, ρ.M⟫ : ℝ) : ℂ) = _
   calc

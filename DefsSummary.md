@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-11-30: **40 library modules,
-82 explicit definitions/abbreviations (75 public, 7 private), and
+80 explicit definitions/abbreviations (75 public, 5 private), and
 15 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -348,9 +348,9 @@ local dimensions and copy counts; circuit schedules have uniform gate arity.
 | [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Site-wise copy permutations used in the layer formula and overlap factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 
-`SitePermutation` has private `copySiteEquiv` for coordinate regrouping and
-`sitePermMatrix` for the matrix used throughout its proofs. The coordinate split in
-`placeUnitary` remains local to its constructor. Coordinates use Mathlib's
+Coordinate regrouping stays local to `placeUnitary` and `sitePerm`. Placement uses
+Mathlib's `Unitary.map` to inherit the unitary-group laws. Site-permutation overlaps
+follow from composition, adjoints and the trace formula. Coordinates use Mathlib's
 `finFunctionFinEquiv`; site zero is the least significant digit. Local/global Haar
 averages are ordinary integrals. `endVec.symm.conj` transports a continuous
 superoperator, coerced to a linear map, back to ordinary operators.

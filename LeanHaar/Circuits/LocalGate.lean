@@ -30,34 +30,20 @@ def placeUnitary {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n) :
       ((Equiv.piEquivPiSubtypeProd (· ∈ Set.range sites) (fun _ : Fin n => Fin q)).trans
         (((Equiv.arrowCongr (Equiv.ofInjective sites sites.injective).symm
           (Equiv.refl (Fin q))).trans finFunctionFinEquiv).prodCongr (Equiv.refl _)))
-  { toFun := fun U => ⟨(U.val ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e, by
-      apply Matrix.mem_unitaryGroup_iff'.mpr
-      rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_submatrix,
-        Matrix.submatrix_mul_equiv]
-      change ((star (U.val ⊗ₖ (1 : Matrix C C ℂ)) *
-        (U.val ⊗ₖ (1 : Matrix C C ℂ))).submatrix e e) = 1
-      have h1 : (1 : Matrix C C ℂ) ∈ Matrix.unitaryGroup C ℂ := one_mem _
-      rw [(Matrix.kronecker_mem_unitary U.property h1).1, Matrix.submatrix_one_equiv]⟩
-    map_one' := by
-      apply Subtype.ext
-      change ((1 : Matrix (Fin (q ^ s)) (Fin (q ^ s)) ℂ) ⊗ₖ
-        (1 : Matrix C C ℂ)).submatrix e e = 1
-      rw [Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
-    map_mul' := fun U V => by
-      apply Subtype.ext
-      change ((U.val * V.val) ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e =
-        (U.val ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e *
-          (V.val ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e
-      rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, mul_one]
+  let extend : Matrix (Fin (q ^ s)) (Fin (q ^ s)) ℂ →⋆*
+      Matrix (Fin (q ^ n)) (Fin (q ^ n)) ℂ :=
+    { toFun M := (M ⊗ₖ (1 : Matrix C C ℂ)).submatrix e e
+      map_one' := by rw [Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
+      map_mul' M N := by
+        rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, mul_one]
+      map_star' M := by
+        simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_submatrix,
+          Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one] }
+  { (Unitary.map extend).toMonoidHom with
     continuous_toFun := by
       apply Continuous.subtype_mk
-      apply continuous_pi
-      intro i
-      apply continuous_pi
-      intro j
-      change Continuous (fun U : Matrix.unitaryGroup (Fin (q ^ s)) ℂ =>
-        U.val (e i).1 (e j).1 * (1 : Matrix C C ℂ) (e i).2 (e j).2)
-      exact (continuous_subtype_val.matrix_elem _ _).mul continuous_const }
+      exact continuous_pi fun i => continuous_pi fun j =>
+        (continuous_subtype_val.matrix_elem (e i).1 (e j).1).mul continuous_const }
 
 /-- In configuration coordinates, placement restricts the input to its ordered sites
 and preserves every complementary site. Site zero is the least significant digit. -/

@@ -162,10 +162,10 @@ flowchart TD
 
 | Module | What it does | Why it is needed |
 | --- | --- | --- |
-| [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity on complementary configurations. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
+| [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
 | [HaarMoment](../LeanHaar/Circuits/HaarMoment.lean) | Bundles `vecActOn`; proves its core bridge, adjoint and Haar-integral Weingarten formula. | Supplies continuous conjugation for integration and ties it to `momentOp`. Haar averages use ordinary integrals. |
 | [Circuit](../LeanHaar/Circuits/Circuit.lean) | Defines `circuitMoment` and proves product-measure semantics, append, adjoint and global-Haar absorption. | Every gate occurrence receives an independent sample, including repeated supports. |
-| [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds site-wise copy permutations and factors overlaps into local Gram entries. | Supplies the operators in covering-layer evaluation, using Mathlib permutation matrices. |
+| [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds site-wise copy permutations; composition and trace factorization give their Gram overlaps. | Supplies the operators in covering-layer evaluation, using Mathlib permutation matrices. |
 | [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries; the expansion requires `k ≤ q ^ s`. |
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula

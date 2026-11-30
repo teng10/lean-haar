@@ -13,6 +13,16 @@ tensor action, vectorization and Weingarten coefficients.
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
 `LeanHaar.Circuits.Layer` for disjoint-layer laws and Weingarten evaluation.
 
+`placeUnitary` places a physical gate before taking tensor powers: it tensors the
+local gate by identity and reorders coordinates to match the chosen sites.
+`diagAction` then repeats the resulting whole-register operator across copies.
+The construction uses Mathlib's `Unitary.map` for the unitary-group laws.
+
+`sitePerm` is local on the copy coordinates: at physical site `j`, it permutes the
+`k` copies by `σ j`. After grouping copies by site, these are the local operators
+`permOp q (σ j)`. A uniform choice is the whole-register permutation, as proved by
+`sitePerm_const`; different choices give the operators in the layer expansion.
+
 ## Schedules and sampling
 
 A schedule is simply `sites : Fin length → (Fin s ↪ Fin n)`: `length` gate

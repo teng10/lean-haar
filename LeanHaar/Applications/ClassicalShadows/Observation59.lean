@@ -3,7 +3,6 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Moments.k2Moment
-import LeanHaar.HaarInvariance
 import LeanHaar.Applications.ClassicalShadows.DepolarizingChannel
 import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -64,8 +63,8 @@ variable {d : ℕ}
 across the `d` basis outcomes. Each projector has trace one and is idempotent, so the identity
 and swap trace contractions are both one. The resulting unnormalized sum is
 `(I + 𝔽)/(d + 1)`. This is a corollary of the existing second Haar moment formula.
-The sum contains no Born weights. Haar invariance under `U ↦ U†` relates these
-projector-orbit moments to the physical snapshots. -/
+The sum contains no Born weights. `diagAction_unitarySnapshot` identifies each
+projector-orbit moment directly with the corresponding physical snapshot moment. -/
 theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
     (∑ b : Fin d, momentOp (diagAction d 2 (basisProjector d b))) =
       ((d : ℂ) + 1)⁻¹ • ((LinearMap.id : Module.End ℂ (TensV d 2)) + 𝔽 d) := by
@@ -92,8 +91,8 @@ theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
 /-! ### The Haar measurement channel -/
 
 /-- The entrywise Born-weighted snapshot average is the contraction against `ρ` of the
-summed projector-orbit moment. Haar invariance under `U ↦ U†` identifies this orbit moment
-with `∑_b 𝔼_U[(U†|b⟩⟨b|U)^{⊗2}]`; the proof makes that change of variables explicitly. -/
+summed projector-orbit moment `∑_b 𝔼_U[(U†|b⟩⟨b|U)^{⊗2}]`. The snapshot orbit
+uses the same Heisenberg action as the core moment operator. -/
 private theorem sum_integral_bornWeighted_snapshot (ρ : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
     ∑ b : Fin d, ∫ U, LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ unitarySnapshot U b) *
         LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d)
@@ -107,11 +106,9 @@ private theorem sum_integral_bornWeighted_snapshot (ρ : Module.End ℂ (Fin d �
   rw [MeasureTheory.integral_finsetSum]
   · refine Finset.sum_congr rfl fun p _ => ?_
     rw [MeasureTheory.integral_const_mul, toEndMatrix_momentOp]
-    exact congrArg _ (integral_star_haarProb (fun U => toEndMatrix d 2
-      (actOn (diagAction d 2 (basisProjector d b)) U) ![p.2, i] ![p.1, j]))
-  · exact fun p _ => integrable_haarProb_of_continuous (continuous_const.mul
-      ((continuous_actOn_entry (diagAction d 2 (basisProjector d b)) ![p.2, i]
-        ![p.1, j]).comp continuous_star))
+    rfl
+  · exact fun p _ => (integrable_actOn_entry
+      (diagAction d 2 (basisProjector d b)) ![p.2, i] ![p.1, j]).const_mul _
 
 /-- **Observation 59**, first formula: the measurement channel of the Haar-random
 classical-shadow protocol is `M(ρ) = (Tr(ρ) I + ρ)/(d + 1)`. -/

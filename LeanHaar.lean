@@ -1,7 +1,6 @@
 import LeanHaar.Applications.ClassicalShadows.DepolarizingChannel
 import LeanHaar.Applications.ClassicalShadows.Observation59
 import LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble
-import LeanHaar.Applications.ClassicalShadows.TraceContractions
 import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots
 import LeanHaar.Applications.MagicMonotone.BrickworkLayers
 import LeanHaar.Applications.MagicMonotone.Equation24
@@ -24,7 +23,6 @@ import LeanHaar.Examples.PauliTwirling
 import LeanHaar.Examples.UnitaryCommutant
 import LeanHaar.ForPhyslib.POVM
 import LeanHaar.Haar
-import LeanHaar.HaarInvariance
 import LeanHaar.Moments.TraceMoments
 import LeanHaar.Moments.k1Moment
 import LeanHaar.Moments.k2Moment

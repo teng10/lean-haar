@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-11-30: **40 library modules**, plus the library
+Current working-tree structure, 2026-11-30: **38 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -65,7 +65,6 @@ flowchart TD
   M --> H
   V --> W["Weingarten"]
   S --> H["Haar"]
-  H --> HI["HaarInvariance"]
   W --> H
   W --> I["WeingartenInverse"]
 ```
@@ -83,12 +82,11 @@ flowchart TD
 | [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer(diagImage) = span(permImage)`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
-| [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, `actOn` and `momentOp`; proves the action on tensor products of matrices, invariance, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
-| [HaarInvariance](../LeanHaar/HaarInvariance.lean) | Haar regularity, right/inverse invariance and integration of continuous group actions. | Justifies changes of Haar variables and the projection laws used by circuits, QML and shadows. |
+| [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, Heisenberg `actOn` and `momentOp`; supplies Haar regularity and invariance, continuous-function integrability, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
 
-`HaarInvariance` extends the same Haar measure with change-of-variable and
-averaging laws. Keeping it separate from the moment construction preserves the
-explicit import of its additional instances; it introduces no new measure.
+`actOn O U` uses `(U†)⊗k O U⊗k`, matching the observable convention in
+QML, classical shadows and circuits. The measure instances live with `haarProb`;
+vectorized averaging laws live with their action in `Circuits/HaarMoment`.
 
 ## Evaluated moments and shared support
 
@@ -162,7 +160,7 @@ flowchart TD
 | Module | What it does | Why it is needed |
 | --- | --- | --- |
 | [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
-| [HaarMoment](../LeanHaar/Circuits/HaarMoment.lean) | Bundles `vecActOn`; proves its core bridge, adjoint and Haar-integral Weingarten formula. | Supplies continuous conjugation for integration and ties it to `momentOp`. Haar averages use ordinary integrals. |
+| [HaarMoment](../LeanHaar/Circuits/HaarMoment.lean) | Defines continuous `vecActOn` with reversed composition; proves its core bridge, adjoint and Haar-integral Weingarten formula. | Supplies continuous conjugation for integration and ties it to `momentOp`. Haar averages use ordinary integrals. |
 | [Circuit](../LeanHaar/Circuits/Circuit.lean) | Defines `circuitMoment` and proves product-measure semantics, append, adjoint and global-Haar absorption. | Every gate occurrence receives an independent sample, including repeated supports. |
 | [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds site-wise copy permutations; composition and trace factorization give their Gram overlaps. | Supplies the operators in covering-layer evaluation, using Mathlib permutation matrices. |
 | [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries; the expansion requires `k ≤ q ^ s`. |
@@ -181,7 +179,6 @@ flowchart LR
   K["k1Moment + k2Moment"] --> H["Moments/TraceMoments"]
   H --> C["CostFunction"]
   H --> G["QML/CommutatorMoments"]
-  I["HaarInvariance"] --> G
   C --> A["Observation56"]
   C --> B["Observation57"]
   G --> B
@@ -190,7 +187,7 @@ flowchart LR
 | Module in `Applications/QML` | What it does | Why it is needed / connection |
 | --- | --- | --- |
 | [CostFunction](../LeanHaar/Applications/QML/CostFunction.lean) | Defines the cost and gradient expression and specializes shared Haar formulas to the cost. | Supplies the application vocabulary and moments used by both observations. |
-| [CommutatorMoments](../LeanHaar/Applications/QML/CommutatorMoments.lean) | Evaluates the inverse-conjugation and squared-commutator trace average. | Keeps Observation57's supporting calculation local; imports TraceMoments and HaarInvariance, not CostFunction or Observation57. |
+| [CommutatorMoments](../LeanHaar/Applications/QML/CommutatorMoments.lean) | Evaluates the squared-commutator trace average. | Keeps Observation57's supporting calculation local; imports TraceMoments, not CostFunction or Observation57. |
 | [Observation56](../LeanHaar/Applications/QML/Observation56.lean) | Specializes to qubit dimensions and a traceless observable. | Records the paper's cost mean and square-moment-difference formulas. |
 | [Observation57](../LeanHaar/Applications/QML/Observation57.lean) | Computes nested independent Haar averages of the gradient expression. | Records the paper's gradient mean and square-moment-difference formulas. |
 
@@ -202,19 +199,17 @@ probabilistic interpretation is additional work.
 
 ```mermaid
 flowchart TD
-  T["TraceContractions"] --> F["SnapshotEnsemble<br/>finite algebra / Observation 58"]
+  T["Mathlib tensor maps + trace"] --> F["SnapshotEnsemble<br/>finite algebra / Observation 58"]
   P["ForPhyslib/POVM"] --> U["UnitarySnapshots<br/>physical Haar protocol"]
   U --> O["Observation59<br/>channel formula and unbiasedness"]
   K["k2Moment"] --> O
-  H["HaarInvariance"] --> O
   D["DepolarizingChannel"] --> O
 ```
 
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [TraceContractions](../LeanHaar/Applications/ClassicalShadows/TraceContractions.lean) | One linear contraction of the first operator factor, repeatable on the remaining tensor. | Expresses Observation 58's finite second/third tensor identities. Its carrier differs from the operators on `TensV` in `TensorPower/Trace`. |
 | [DepolarizingChannel](../LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean) | Solves the trace-plus-identity equation with one equivalence theorem and no definitions. | Gives both inverse formulas after Observation 59 evaluates the actual Haar channel. |
-| [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor-contraction identities. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
+| [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities using Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
 | [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines recorded projectors, the Haar measurement channel and `haarShadow`; identifies trace weights with Physlib Born probabilities. | Specifies the actual experiment and connects its snapshots to the core conjugation orbit before evaluating a moment. |
 | [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Uses `k2_moment` to evaluate the actual Haar channel, prove its inverse laws and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
 

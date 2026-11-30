@@ -32,7 +32,7 @@ namespace SchurWeyl
 
 variable {d : ℕ}
 
-/-- **First Haar moment.** For any matrices `ρ` and `O`, the Haar average of `Tr[U ρ U† O]` is
+/-- **First Haar moment.** For any matrices `ρ` and `O`, the Haar average of `Tr[U† ρ U O]` is
 `Tr ρ · Tr O / d`. -/
 theorem haar_integral_trace_conj [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) :
     (∫ U, (conjBy U ρ * O).trace ∂(haarProb d)) = ρ.trace * O.trace / d := by
@@ -58,7 +58,7 @@ def cSwap (d : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
   ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
 
 /-- **Second Haar moment as an operator identity**:
-`𝔼_U [(U M U†)^{⊗2}] = cId · 𝟙 + cSwap · 𝔽`. -/
+`𝔼_U [(U† M U)^{⊗2}] = cId · 𝟙 + cSwap · 𝔽`. -/
 theorem momentOp_tensorPow_two [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ) :
     momentOp (tensorPow d 2 M) = cId d M • LinearMap.id + cSwap d M • 𝔽 d := by
   have hswap : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorPow d 2 M) = (M * M).trace := by
@@ -71,7 +71,7 @@ theorem momentOp_tensorPow_two [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ)
   simp only [cId, cSwap, smul_eq_mul]
 
 /-- **Second Haar moment, contracted form.** For any operator `Y` on `TensV d 2`,
-`𝔼_U Tr[Y (U M U†)^{⊗2}] = cId · Tr Y + cSwap · Tr(𝔽 Y)`. -/
+`𝔼_U Tr[Y (U† M U)^{⊗2}] = cId · Tr Y + cSwap · Tr(𝔽 Y)`. -/
 theorem haar_integral_trace_comp_actOn_tensorPow_two [Fact (2 ≤ d)]
     (M : Matrix (Fin d) (Fin d) ℂ) (Y : Module.End ℂ (TensV d 2)) :
     (∫ U, LinearMap.trace ℂ (TensV d 2) (Y ∘ₗ actOn (tensorPow d 2 M) U) ∂(haarProb d))

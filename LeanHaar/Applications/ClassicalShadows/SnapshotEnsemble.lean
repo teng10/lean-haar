@@ -2,7 +2,9 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import LeanHaar.Applications.ClassicalShadows.TraceContractions
+import Mathlib.LinearAlgebra.Trace
+import Mathlib.LinearAlgebra.TensorProduct.Basic
+import Mathlib.Tactic
 
 /-!
 # Finite measurement channels and the classical-shadow estimators
@@ -129,48 +131,55 @@ theorem sum_mul_observableEstimator_eq (hM : Function.Bijective (measurementChan
 
 /-! ### Tensor-moment identities (Observation 58) -/
 
-/-- **Observation 58**, first identity: contract the first factor of the second snapshot
-moment against `ρ` to obtain the measurement channel. -/
+/-- **Observation 58**, first identity: apply `X ↦ Tr(ρ X)` to the first tensor factor
+of the second snapshot moment to obtain the measurement channel.
+`rTensor` applies the trace functional to that factor; `lid` identifies `𝕜 ⊗ End(V)` with
+`End(V)` by scalar multiplication. -/
 theorem measurementChannel_eq_partialTrace_secondTensorMoment (ρ : Module.End 𝕜 V) :
-    measurementChannel w S ρ = LinearMap.partialTraceFirst ρ
-      (∑ x, w x • (S x ⊗ₜ[𝕜] S x)) := by
-  simp [smul_smul]
+    measurementChannel w S ρ = TensorProduct.lid 𝕜 _
+      ((((LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 ρ)).rTensor _)
+        (∑ x, w x • (S x ⊗ₜ[𝕜] S x))) := by
+  simp [LinearMap.comp_apply, Module.End.mul_eq_comp, smul_smul]
 
-/-- The estimator's weighted algebraic square moment is a third-tensor-moment contraction.
+/-- The estimator's weighted algebraic square moment is the third snapshot moment
+paired with the three trace functionals `t ρ`, `t B`, `t B`, where
+`t A X = Tr(A X)` and `B = invChannel w S hM O`.
 
-Write `B = invChannel w S hM O`. Trace symmetry of the inverse rewrites
-`Tr(O M⁻¹(Sₓ))` as `Tr(B Sₓ)`. The square supplies two factors of `Sₓ`, while the
-coefficient `wₓ Tr(ρ Sₓ)` supplies the third. Contract the leading factor against `ρ`,
-the next against `B`, and take the trace pairing of the last factor with `B`.
-This uses an algebraic square rather than
-an absolute square and requires no positivity or probability normalization. -/
+Trace symmetry of the inverse rewrites `Tr(O M⁻¹(Sₓ))` as `Tr(B Sₓ)`.
+The square supplies two factors of `Sₓ`, while the coefficient `wₓ Tr(ρ Sₓ)` supplies
+the third. `TensorProduct.lift` extends the product `t ρ X * t B Y * t B Z`
+from pure tensors to the tensor moment.
+This uses an algebraic square rather than an absolute square and requires no
+positivity or probability normalization. -/
 theorem sum_mul_observableEstimator_sq_eq (hM : Function.Bijective (measurementChannel w S))
     (ρ O : Module.End 𝕜 V) :
+    let t (A : Module.End 𝕜 V) := (LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 A)
+    let B := invChannel w S hM O
     ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2 =
-      LinearMap.trace 𝕜 V (invChannel w S hM O ∘ₗ
-        LinearMap.partialTraceFirst (invChannel w S hM O) (LinearMap.partialTraceFirst ρ
-          (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))))) := by
-  change _ = ((LinearMap.trace 𝕜 V).comp
-    (LinearMap.mulLeft 𝕜 (invChannel w S hM O))) _
-  simp only [map_sum, map_smul, LinearMap.partialTraceFirst_tmul]
-  simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, Module.End.mul_eq_comp,
-    smul_eq_mul, observableEstimator]
+      TensorProduct.lift ((t ρ).smulRight (TensorProduct.lift ((t B).smulRight (t B))))
+        (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) := by
+  dsimp only
+  simp only [map_sum, map_smul, TensorProduct.lift.tmul, LinearMap.smulRight_apply,
+    LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
+    Module.End.mul_eq_comp, smul_eq_mul, observableEstimator]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [trace_comp_invChannel_comm w S hM O (S x)]
   ring
 
 /-- **Observation 58**, second identity: the algebraic estimator square-moment difference
-is the contraction of the third snapshot moment against `ρ`, `M⁻¹(O)`, `M⁻¹(O)`, minus
-`Tr(O ρ)²`. This is a probabilistic variance only with a normalized outcome law and a
-real-valued estimator. -/
+is the third snapshot moment paired with `t ρ`, `t B`, `t B`, minus `Tr(O ρ)²`, where
+`t A X = Tr(A X)` and `B = M⁻¹(O)`. This is a probabilistic variance only with a
+normalized outcome law and a real-valued estimator. -/
 theorem observableEstimatorVariance_eq_thirdTensorMoment
     (hM : Function.Bijective (measurementChannel w S)) (ρ O : Module.End 𝕜 V) :
+    let t (A : Module.End 𝕜 V) := (LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 A)
+    let B := invChannel w S hM O
     (∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2) -
         LinearMap.trace 𝕜 V (O ∘ₗ ρ) ^ 2 =
-      LinearMap.trace 𝕜 V (invChannel w S hM O ∘ₗ
-        LinearMap.partialTraceFirst (invChannel w S hM O) (LinearMap.partialTraceFirst ρ
-          (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))))) -
+      TensorProduct.lift ((t ρ).smulRight (TensorProduct.lift ((t B).smulRight (t B))))
+        (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) -
         LinearMap.trace 𝕜 V (O ∘ₗ ρ) ^ 2 := by
+  dsimp only
   rw [sum_mul_observableEstimator_sq_eq]
 
 end ClassicalShadows

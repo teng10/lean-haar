@@ -6,7 +6,7 @@ tensor action, vectorization and Weingarten coefficients.
 | Construction | Meaning |
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
-| `vecActOn U` | Conjugation by `U` on every copy, expressed as a continuous linear operator on vectorized operators. |
+| `vecActOn U` | Heisenberg conjugation `(U†)⊗k X U⊗k`, expressed as a continuous linear operator on vectorized operators. |
 | `circuitMoment q k sites` | Average the circuit with independent local Haar gates at the specified occurrences. |
 | `sitePerm q σ` | Apply copy permutation `σ j` at site `j`; these operators appear in the layer expansion. |
 
@@ -39,7 +39,8 @@ The reversal fixes chronology: gates listed as A then B act as `B * A`.
 Each `samples i` is drawn independently from `haarProb (q ^ s)`, even when two
 occurrences use the same placement. The empty product is the identity.
 
-`circuitMoment` is the corresponding product of local Haar integrals.
+`circuitMoment` multiplies local Haar integrals in schedule order: A then B
+gives `M_A * M_B`, acting on observables as `M_A (M_B X)`.
 `integral_vecActOn_circuit` proves that this product equals the average of the
 sampled circuit under the product measure. It does not assume commutation.
 Appending schedules gives:
@@ -53,14 +54,15 @@ example {s n l₁ l₂ : ℕ} (q k : ℕ)
     (first : Fin l₁ → (Fin s ↪ Fin n))
     (second : Fin l₂ → (Fin s ↪ Fin n)) :
     circuitMoment q k (Fin.append first second) =
-      circuitMoment q k second * circuitMoment q k first :=
+      circuitMoment q k first * circuitMoment q k second :=
   circuitMoment_append q k first second
 ```
 
 ## Connection to the core
 
-`vecActOn` bundles the composition and continuity laws used by product and Haar
-integration theorems. On a core operator it is exactly conjugation:
+`vecActOn` is a continuous map into continuous linear operators. Its product law
+is `vecActOn (U * V) = vecActOn V * vecActOn U`, proved by `vecActOn_mul`.
+On a core operator it is exactly the same Heisenberg action:
 
 ```lean
 example {d k : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)

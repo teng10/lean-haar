@@ -172,18 +172,17 @@ theorem circuitMoment_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
         Disjoint (Set.range (sites g.succ)) (Set.range (sites h.succ)) :=
       fun g h hgh => hdisj ((Fin.succ_injective m).ne hgh)
     let A := ∫ U, vecActOn (k := k) (localGate q (sites 0) U) ∂haarProb (q ^ s)
-    have hstep : circuitMoment q k sites = circuitMoment q k (fun i => sites i.succ) * A := by
-      simp only [circuitMoment, List.ofFn_succ, List.reverse_cons,
-        List.prod_append, List.prod_singleton, A]
+    have hstep : circuitMoment q k sites = A * circuitMoment q k (fun i => sites i.succ) := by
+      simp only [circuitMoment, List.ofFn_succ, List.prod_cons, A]
     have ha : A.adjoint = A := integral_vecActOn_comp_adjoint (localGate q (sites 0))
-    have hcomm : Commute (circuitMoment q k (fun i => sites i.succ)) A := by
+    have hcomm : Commute A (circuitMoment q k (fun i => sites i.succ)) := by
       have hself := circuitMoment_adjoint_of_disjoint (k := k) q sites hdisj
       rw [hstep, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp, ha,
         circuitMoment_adjoint_of_disjoint q _ hdisj'] at hself
       exact hself.symm
     rw [hstep]
-    exact IsIdempotentElem.mul_of_commute hcomm (ih _ hdisj')
-      ((vecActOn.comp (localGate q (sites 0))).integral_mul_self_eq (haarProb (q ^ s)))
+    exact IsIdempotentElem.mul_of_commute hcomm
+      (integral_vecActOn_comp_mul_self (localGate q (sites 0))) (ih _ hdisj')
 
 variable {m k : ℕ}
 
@@ -233,8 +232,8 @@ private theorem vecActOn_placed_product_single_apply (q : ℕ)
   simp only [vecActOn_single_apply, placed_product_entry_of_equiv,
     Finset.prod_mul_distrib, ← star_prod]
   rw [Finset.prod_comm, Finset.prod_comm (f := fun c g =>
-    U g (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (p.2 c) (e (g, a))))
-      (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (r.2 c) (e (g, a)))))]
+    U g (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (r.2 c) (e (g, a))))
+      (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (p.2 c) (e (g, a)))))]
 
 /-- A covering layer's site-permutation ket factorizes into the gates' permutation kets. -/
 private theorem endVec_sitePerm_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)

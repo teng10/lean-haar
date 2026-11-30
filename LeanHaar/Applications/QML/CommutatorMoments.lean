@@ -3,19 +3,16 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Moments.TraceMoments
-import LeanHaar.HaarInvariance
 
 /-!
 # Haar commutator moments for the QML gradient calculation
 
 Observation 57 uses the average of `Tr([H, U† O U]²)`. This file derives it from
-the second Haar moment, using the swap trace identity and invariance under
-`U ↦ U⁻¹`. The calculation applies to arbitrary matrices `O` and `H`.
+the second Haar moment directly, using the swap trace identity. The calculation
+applies to arbitrary matrices `O` and `H`.
 
 ## Main declarations
 
-* `SchurWeyl.haar_integral_trace_comp_actOn_inv_tensorPow_two`: the contracted
-  second moment with inverse conjugation.
 * `SchurWeyl.haar_integral_trace_commutator_sq`: the squared-commutator average.
 -/
 
@@ -26,17 +23,6 @@ open Matrix MeasureTheory
 namespace SchurWeyl
 
 variable {d : ℕ}
-
-/-- The same average, with `U` replaced by `U⁻¹`: this is legitimate because the Haar measure is
-inversion invariant. -/
-theorem haar_integral_trace_comp_actOn_inv_tensorPow_two [Fact (2 ≤ d)]
-    (M : Matrix (Fin d) (Fin d) ℂ) (Y : Module.End ℂ (TensV d 2)) :
-    (∫ U, LinearMap.trace ℂ (TensV d 2) (Y ∘ₗ actOn (tensorPow d 2 M) U⁻¹) ∂(haarProb d))
-      = cId d M * LinearMap.trace ℂ (TensV d 2) Y
-        + cSwap d M * LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ Y) := by
-  rw [integral_inv_eq_self
-    (fun U => LinearMap.trace ℂ (TensV d 2) (Y ∘ₗ actOn (tensorPow d 2 M) U))]
-  exact haar_integral_trace_comp_actOn_tensorPow_two M Y
 
 /-! ### Commutator averages -/
 
@@ -63,40 +49,40 @@ The swap trick turns the two quartic traces into contractions of `(U† O U)^{�
 fixed operators `𝔽 (H ⊗ H)` and `𝔽 (H² ⊗ 1)`, which the second Haar moment evaluates. -/
 theorem haar_integral_trace_commutator_sq [Fact (2 ≤ d)]
     (O H : Matrix (Fin d) (Fin d) ℂ) :
-    (∫ UA, (⁅H, conjBy UA⁻¹ O⁆ * ⁅H, conjBy UA⁻¹ O⁆).trace ∂(haarProb d))
+    (∫ UA, (⁅H, conjBy UA O⁆ * ⁅H, conjBy UA O⁆).trace ∂(haarProb d))
       = 2 * cSwap d O * ((H.trace) ^ 2 - d * (H * H).trace) := by
   have hconj : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
-      tensorPow d 2 (conjBy UA⁻¹ O) = actOn (tensorPow d 2 O) UA⁻¹ := by
+      tensorPow d 2 (conjBy UA O) = actOn (tensorPow d 2 O) UA := by
     intro UA
     simp only [tensorPow, actOn_tensorOp]
     rfl
   have hpt : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
-      (⁅H, conjBy UA⁻¹ O⁆ * ⁅H, conjBy UA⁻¹ O⁆).trace
+      (⁅H, conjBy UA O⁆ * ⁅H, conjBy UA O⁆).trace
         = 2 * LinearMap.trace ℂ (TensV d 2)
-            ((𝔽 d ∘ₗ tensorOp ![H, H]) ∘ₗ actOn (tensorPow d 2 O) UA⁻¹)
+            ((𝔽 d ∘ₗ tensorOp ![H, H]) ∘ₗ actOn (tensorPow d 2 O) UA)
           - 2 * LinearMap.trace ℂ (TensV d 2)
-            ((𝔽 d ∘ₗ tensorOp ![H * H, 1]) ∘ₗ actOn (tensorPow d 2 O) UA⁻¹) := by
+            ((𝔽 d ∘ₗ tensorOp ![H * H, 1]) ∘ₗ actOn (tensorPow d 2 O) UA) := by
     intro UA
     have h₁ : LinearMap.trace ℂ (TensV d 2)
-        ((𝔽 d ∘ₗ tensorOp ![H, H]) ∘ₗ tensorPow d 2 (conjBy UA⁻¹ O))
-          = (H * conjBy UA⁻¹ O * (H * conjBy UA⁻¹ O)).trace := by
+        ((𝔽 d ∘ₗ tensorOp ![H, H]) ∘ₗ tensorPow d 2 (conjBy UA O))
+          = (H * conjBy UA O * (H * conjBy UA O)).trace := by
       rw [tensorPow, LinearMap.comp_assoc, tensorOp_comp, trace_swap_comp_tensorOp]
       simp
     have h₂ : LinearMap.trace ℂ (TensV d 2)
-        ((𝔽 d ∘ₗ tensorOp ![H * H, 1]) ∘ₗ tensorPow d 2 (conjBy UA⁻¹ O))
-          = (H * H * (conjBy UA⁻¹ O * conjBy UA⁻¹ O)).trace := by
+        ((𝔽 d ∘ₗ tensorOp ![H * H, 1]) ∘ₗ tensorPow d 2 (conjBy UA O))
+          = (H * H * (conjBy UA O * conjBy UA O)).trace := by
       rw [tensorPow, LinearMap.comp_assoc, tensorOp_comp, trace_swap_comp_tensorOp]
       simp [Matrix.mul_assoc]
     rw [trace_commutator_sq, ← hconj UA, h₁, h₂]
   simp_rw [hpt]
   rw [integral_sub
-      (((integrable_trace_comp_actOn (𝔽 d ∘ₗ tensorOp ![H, H])
-        (tensorPow d 2 O)).comp_inv).const_mul 2)
-      (((integrable_trace_comp_actOn (𝔽 d ∘ₗ tensorOp ![H * H, 1])
-        (tensorPow d 2 O)).comp_inv).const_mul 2),
+      ((integrable_trace_comp_actOn (𝔽 d ∘ₗ tensorOp ![H, H])
+        (tensorPow d 2 O)).const_mul 2)
+      ((integrable_trace_comp_actOn (𝔽 d ∘ₗ tensorOp ![H * H, 1])
+        (tensorPow d 2 O)).const_mul 2),
     integral_const_mul, integral_const_mul,
-    haar_integral_trace_comp_actOn_inv_tensorPow_two O (𝔽 d ∘ₗ tensorOp ![H, H]),
-    haar_integral_trace_comp_actOn_inv_tensorPow_two O (𝔽 d ∘ₗ tensorOp ![H * H, 1])]
+    haar_integral_trace_comp_actOn_tensorPow_two O (𝔽 d ∘ₗ tensorOp ![H, H]),
+    haar_integral_trace_comp_actOn_tensorPow_two O (𝔽 d ∘ₗ tensorOp ![H * H, 1])]
   have hY₁trace : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorOp ![H, H]) = (H * H).trace := by
     rw [trace_swap_comp_tensorOp]; simp
   have hY₁swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ 𝔽 d ∘ₗ tensorOp ![H, H])

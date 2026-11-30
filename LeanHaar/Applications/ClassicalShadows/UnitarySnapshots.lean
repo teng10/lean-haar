@@ -38,7 +38,7 @@ https://arxiv.org/abs/2002.08953), *Nature Physics* 16, 1050–1057 (2020).
 * `ClassicalShadows.haarMeasurementChannel_eq_integral_measure`: on physical states,
   the channel is the Haar average of snapshots weighted by `POVM.measure`.
 * `ClassicalShadows.diagAction_unitarySnapshot`: `(U† |b⟩⟨b| U)^{⊗k}` is the point of the
-  conjugation orbit of `(|b⟩⟨b|)^{⊗k}` at the parameter `U†`.
+  conjugation orbit of `(|b⟩⟨b|)^{⊗k}` at the parameter `U`.
 
 The evaluated theorem `ClassicalShadows.unitarySnapshotMoment_two` belongs to Observation59;
 this module does not import a computed Haar-moment formula.
@@ -119,13 +119,11 @@ theorem haarMeasurementChannel_eq_integral_measure {d : ℕ} (ρ : MState (Fin d
 
 /-- Taking tensor powers commutes with forming the physical snapshot: the tensor power
 `(U† |b⟩⟨b| U)^{⊗k}` is the point of the conjugation orbit of `(|b⟩⟨b|)^{⊗k}` at the
-parameter `U†`. -/
+parameter `U`. -/
 theorem diagAction_unitarySnapshot {d k : ℕ}
     (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) :
     diagAction d k (unitarySnapshot U b) =
-      actOn (diagAction d k (basisProjector d b)) (star U) := by
+      actOn (diagAction d k (basisProjector d b)) U := by
   rw [unitarySnapshot, actOn, ← diagAction_comp, ← diagAction_comp]
-  congr 1
-  simp
 
 end ClassicalShadows

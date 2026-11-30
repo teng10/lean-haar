@@ -30,15 +30,15 @@ local notation "sitesA" => (fun g : Fin 2 =>
 local notation "sitesB" => (fun g : Fin 2 =>
   Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingB))
 
-/-- Two independent two-qubit samples give the adjoint moment of their ordered placements. -/
+/-- Two independent two-qubit samples give the Heisenberg moment of their ordered placements. -/
 private theorem integral_vecActOn_two_gates (sites : Fin 2 → (Fin 2 ↪ Fin 4)) :
     (∫ p, vecActOn (k := 4)
-      (star (localGate 2 (sites 1) p.2 * localGate 2 (sites 0) p.1))
-      ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sites).adjoint := by
-  rw [← integral_vecActOn_star_circuit]
+      (localGate 2 (sites 1) p.2 * localGate 2 (sites 0) p.1)
+      ∂((haarProb 4).prod (haarProb 4))) = circuitMoment 2 4 sites := by
+  rw [← integral_vecActOn_circuit]
   rw [← (measurePreserving_finTwoArrow (haarProb 4)).integral_comp'
     (fun p => vecActOn (k := 4)
-      (star (localGate 2 (sites 1) p.2 * localGate 2 (sites 0) p.1)))]
+      (localGate 2 (sites 1) p.2 * localGate 2 (sites 0) p.1))]
   exact integral_congr_ae (Filter.Eventually.of_forall fun samples => by
     simp [List.ofFn_succ])
 
@@ -119,42 +119,37 @@ theorem continuous_layerUnitaryB : Continuous layerUnitaryB :=
   ((localGate 2 (sitesB 1)).continuous.comp continuous_snd).mul
     ((localGate 2 (sitesB 0)).continuous.comp continuous_fst)
 
-/-- Two independent two-qubit Haar gates give the existing layer-A fourth moment.
-The inverse conjugations are the physical Heisenberg action. -/
+/-- Two independent two-qubit Haar gates give the existing layer-A fourth moment. -/
 theorem integral_vecActOn_layerA :
-    (∫ p, vecActOn (k := 4) (star (layerUnitaryA p))
+    (∫ p, vecActOn (k := 4) (layerUnitaryA p)
       ∂((haarProb 4).prod (haarProb 4))) = layerA := by
   simp only [layerUnitaryA]
-  rw [integral_vecActOn_two_gates sitesA,
-    circuitMoment_adjoint_of_disjoint 2 sitesA (pairwise_disjoint_sites pairingA),
-    circuitMoment_eq_layerA]
+  rw [integral_vecActOn_two_gates sitesA, circuitMoment_eq_layerA]
 
 /-- The staggered ordered pairing gives the existing layer-B fourth moment. -/
 theorem integral_vecActOn_layerB :
-    (∫ p, vecActOn (k := 4) (star (layerUnitaryB p))
+    (∫ p, vecActOn (k := 4) (layerUnitaryB p)
       ∂((haarProb 4).prod (haarProb 4))) = layerB := by
   simp only [layerUnitaryB]
-  rw [integral_vecActOn_two_gates sitesB,
-    circuitMoment_adjoint_of_disjoint 2 sitesB (pairwise_disjoint_sites pairingB),
-    circuitMoment_eq_layerB]
+  rw [integral_vecActOn_two_gates sitesB, circuitMoment_eq_layerB]
 
 private theorem integrable_layerAction
     (L : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ →
       Matrix.unitaryGroup (Fin 16) ℂ) (hL : Continuous L) :
-    Integrable (fun p => vecActOn (k := 4) (star (L p)))
+    Integrable (fun p => vecActOn (k := 4) (L p))
       ((haarProb 4).prod (haarProb 4)) :=
-  (vecActOn.continuous.comp (continuous_star.comp hL)).integrable_of_hasCompactSupport
+  (vecActOn.continuous.comp hL).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 /-- Four independent Haar gates, executed as A followed by B, give the existing
 Heisenberg composition. The sampled circuit unitary is explicitly `B * A`. -/
 theorem integral_vecActOn_twoLayer :
-    (∫ p, vecActOn (k := 4) (star (layerUnitaryB p.2 * layerUnitaryA p.1))
+    (∫ p, vecActOn (k := 4) (layerUnitaryB p.2 * layerUnitaryA p.1)
       ∂(((haarProb 4).prod (haarProb 4)).prod
         ((haarProb 4).prod (haarProb 4)))) = twoLayerMoment := by
-  simp_rw [star_mul, map_mul]
+  simp_rw [vecActOn_mul]
   change (∫ p, (ContinuousLinearMap.compL ℂ Vecs Vecs Vecs)
-    (vecActOn (star (layerUnitaryA p.1))) (vecActOn (star (layerUnitaryB p.2)))
+    (vecActOn (layerUnitaryA p.1)) (vecActOn (layerUnitaryB p.2))
     ∂(((haarProb 4).prod (haarProb 4)).prod
       ((haarProb 4).prod (haarProb 4)))) = _
   rw [integral_prod_bilin _
@@ -167,27 +162,23 @@ theorem integral_vecActOn_twoLayer :
 that do not factor across a layer. Rewrite `twoLayerMoment` using Equation (24) to
 obtain the explicit kernel formula. -/
 theorem integral_twoLayer_endVec (X : RegOp) :
-    (∫ p, endVec (actOn X (star (layerUnitaryB p.2 * layerUnitaryA p.1)))
+    (∫ p, endVec (actOn X (layerUnitaryB p.2 * layerUnitaryA p.1))
       ∂(((haarProb 4).prod (haarProb 4)).prod
         ((haarProb 4).prod (haarProb 4)))) = twoLayerMoment (endVec X) := by
   have hi : Integrable (fun p => vecActOn (k := 4)
-      (star (layerUnitaryB p.2 * layerUnitaryA p.1)))
+      (layerUnitaryB p.2 * layerUnitaryA p.1))
       (((haarProb 4).prod (haarProb 4)).prod ((haarProb 4).prod (haarProb 4))) :=
-    (vecActOn.continuous.comp (continuous_star.comp
+    (vecActOn.continuous.comp
       ((continuous_layerUnitaryB.comp continuous_snd).mul
-        (continuous_layerUnitaryA.comp continuous_fst)))).integrable_of_hasCompactSupport
+        (continuous_layerUnitaryA.comp continuous_fst))).integrable_of_hasCompactSupport
           (HasCompactSupport.of_compactSpace _)
   rw [← integral_vecActOn_twoLayer, ContinuousLinearMap.integral_apply hi]
   simp_rw [vecActOn_endVec]
 
-/-- The four-copy, four-qubit Heisenberg calculation is the adjoint of the generic
-Schrödinger circuit moment for the two appended matchings. -/
-theorem twoLayerMoment_eq_adjoint_circuitMoment :
-    twoLayerMoment = (circuitMoment 2 4 (Fin.append sitesA sitesB)).adjoint := by
-  rw [circuitMoment_append, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,
-    circuitMoment_adjoint_of_disjoint 2 sitesA (pairwise_disjoint_sites pairingA),
-    circuitMoment_adjoint_of_disjoint 2 sitesB (pairwise_disjoint_sites pairingB),
-    circuitMoment_eq_layerA, circuitMoment_eq_layerB]
+/-- The four-copy, four-qubit calculation is the circuit moment of the two appended matchings. -/
+theorem twoLayerMoment_eq_circuitMoment :
+    twoLayerMoment = circuitMoment 2 4 (Fin.append sitesA sitesB) := by
+  rw [circuitMoment_append, circuitMoment_eq_layerA, circuitMoment_eq_layerB]
   rfl
 
 end MagicMonotone

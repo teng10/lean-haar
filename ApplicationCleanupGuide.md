@@ -63,12 +63,42 @@ Judge the result by the definitions, proofs and client code together. The aim is
 a smaller argument that a reader can follow, not a target definition count.
 Verify that statements, conventions and trusted assumptions are preserved.
 
+## Align conventions before adding conversion layers
+
+When layers express the same operation with different conventions, first choose
+one convention that fits the intended mathematics. Check pointwise formulas and
+composition order: symmetry can make averages agree while hiding different
+sampled operations. Keep both conventions only when clients need the distinction.
+
+Then reassess the supporting modules. Remove adapters whose purpose has vanished;
+keep essential properties beside the object they describe, and derived laws with
+their mathematical consumers. Instances are part of the interface, even when no
+proof names them explicitly. Check inherited instances and the pinned dependency's
+current API before retaining local proofs or forwarding declarations.
+
+Reassess the operation, its name and its separate file independently. A useful
+operation does not automatically justify a standalone module. Verify that clients
+still obtain the required instances and laws after imports change.
+
 ## Compare wrappers with direct use
 
 Before keeping a wrapper, write its replacement using existing operations in
 representative statements and proofs. Compare the resulting code, including
 conversion lemmas, imports and documentation. Repeated use and shorter formulas
 establish convenience; they do not establish that a separate definition is needed.
+
+Identifying an application formula with a standard mathematical operation often
+calls for a theorem, rather than a new definition. Express that identity through
+the dependency's existing operations. Compare alternative mathematical
+formulations as well as inlining the old body: a scalar result may be obtained by
+applying its functionals directly, avoiding intermediate operators constructed
+only to be contracted again. Theorem-local bindings can keep these expressions
+readable without adding public infrastructure.
+
+Preserve the mathematical content of the statement. Keep meaningful tensor,
+integral or operator identities instead of reducing both sides to the same
+expanded sum. Verify replacements on arbitrary inputs with the original
+hypotheses, not only on the particular inputs used by one application.
 
 Distinguish the required operation from its optional name. Different input or
 output types may require composition, conversion or an inner product; they do not

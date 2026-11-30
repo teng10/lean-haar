@@ -16,10 +16,10 @@ This file formalizes the linear-algebra core of the Weingarten "moment" theorem
 (Theorem 10 in the accompanying blueprint).
 
 For an operator `O ∈ End((ℂ^d)^{⊗k})`, the Haar moment operator
-`𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]` is, by Schur–Weyl duality, a linear combination of
+`𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` is, by Schur–Weyl duality, a linear combination of
 the permutation operators `V_d(π)`:
 ```
-  𝔼[U^{⊗k} O U^{†⊗k}] = ∑_{π ∈ S_k} c_π(O) · V_d(π),
+  𝔼[U^{†⊗k} O U^{⊗k}] = ∑_{π ∈ S_k} c_π(O) · V_d(π),
 ```
 and the coefficients `c_π(O)` are determined by the linear system of `k!` equations
 ```
@@ -165,7 +165,7 @@ whose Hilbert–Schmidt projections agree with those of `O`:
 
 This is the moment-operator decomposition: the coefficients `c_π` solve the Weingarten
 linear system, and `M` is exactly the operator characterized by the trace conditions. (In
-the full Haar statement, `M` is the moment operator `𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`.) -/
+the full Haar statement, `M` is the moment operator `𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`.) -/
 theorem weingarten_moment_operator_spec (O : Module.End ℂ (TensV d k)) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
       (∑ π, c π • permOp d π) ∈ Submodule.span ℂ (permImage d k) ∧
@@ -176,17 +176,17 @@ theorem weingarten_moment_operator_spec (O : Module.End ℂ (TensV d k)) :
 
 /-! ### Connection to the Haar moment operator
 
-`LeanHaar.Haar` constructs the moment operator `M = 𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`
+`LeanHaar.Haar` constructs the moment operator `M = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`
 by integrating matrix entries against the Haar probability measure on `U(d)`.
 The theorem below derives its Weingarten decomposition from two properties,
 proved there for that integral:
 
-* **(P1)** `M ∈ span (permImage d k)`. Left invariance of Haar measure gives
-  `W^{⊗k} M W^{†⊗k} = M` for every unitary `W`. The diagonal-torus argument and
+* **(P1)** `M ∈ span (permImage d k)`. Right invariance of Haar measure gives
+  `W^{†⊗k} M W^{⊗k} = M` for every unitary `W`. The diagonal-torus argument and
   singular value decomposition extend commutation to every `g^{⊗k}`.
   Schur–Weyl duality then gives span membership (`SchurWeyl.momentOp_mem_span`).
 * **(P2)** `Tr(V_d^†(σ) M) = Tr(V_d^†(σ) O)` for all `σ`. For the Haar integral the
-  integrand `Tr(V_d^†(σ) U^{⊗k} O U^{†⊗k}) = Tr(U^{†⊗k} V_d^†(σ) U^{⊗k} O) = Tr(V_d^†(σ) O)`
+  integrand `Tr(V_d^†(σ) U^{†⊗k} O U^{⊗k}) = Tr(U^{⊗k} V_d^†(σ) U^{†⊗k} O) = Tr(V_d^†(σ) O)`
   is constant in `U` (since `V_d(σ)` commutes with `U^{⊗k}`), and the Haar measure is a
   probability measure.
 -/
@@ -199,7 +199,7 @@ linear combination of the permutation operators, `M = ∑_{π ∈ S_k} c_π · V
 coefficients `c_π` solve the Weingarten linear system
 `Tr(V_d^†(σ) O) = ∑_π c_π · Tr(V_d^†(σ) V_d(π))` for all `σ ∈ S_k`.
 
-Taking `M = 𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]` gives precisely Theorem 10. -/
+Taking `M = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` gives precisely Theorem 10. -/
 theorem weingarten_moment_decomposition_of_props (O M : Module.End ℂ (TensV d k))
     (hMspan : M ∈ Submodule.span ℂ (permImage d k))
     (hMtrace : ∀ σ, ⟪σ, M⟫_HS = ⟪σ, O⟫_HS) :

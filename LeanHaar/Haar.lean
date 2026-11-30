@@ -6,6 +6,7 @@ import Aesop
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.Tactic
 import Mathlib.Topology.Algebra.Star.Unitary
@@ -23,7 +24,7 @@ import LeanHaar.Weingarten
 
 This file builds the measure-theoretic foundation behind the Weingarten moment operator
 and constructs the genuine Haar moment operator
-`𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]` as a (componentwise) integral over the unitary group.
+`𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` as a (componentwise) integral over the unitary group.
 
 ## Main contents
 
@@ -32,7 +33,7 @@ and constructs the genuine Haar moment operator
 * The **Haar probability measure** `SchurWeyl.haarProb d` on `U(d)`: the normalized
   (left-invariant, regular) Haar measure, with `IsProbabilityMeasure` and
   `IsMulLeftInvariant` instances.
-* `SchurWeyl.actOn` — the conjugation action `O ↦ U^{⊗k} O U^{†⊗k}`.
+* `SchurWeyl.actOn` — the conjugation action `O ↦ U^{†⊗k} O U^{⊗k}`.
 * `SchurWeyl.actOn_tensorOp` — conjugating a tensor product of matrices conjugates each
   factor.
 * `SchurWeyl.momentOp` — the Haar moment operator, defined componentwise as the
@@ -111,28 +112,44 @@ instance instIsProbabilityMeasureHaarProb (d : ℕ) : IsProbabilityMeasure (haar
     (Measure.haarMeasure_self
       (K₀ := (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin d) ℂ))))
 
-/-- `haarProb d` is left invariant. -/
-instance instIsMulLeftInvariantHaarProb (d : ℕ) : (haarProb d).IsMulLeftInvariant := by
+/-- The Haar probability measure on `U(d)` inherits Mathlib's Haar-measure instance. -/
+instance instIsHaarMeasureHaarProb (d : ℕ) : (haarProb d).IsHaarMeasure := by
   unfold haarProb
   infer_instance
+
+/-- Right translation preserves Haar probability by uniqueness of normalized Haar measure. -/
+instance instIsMulRightInvariantHaarProb (d : ℕ) : (haarProb d).IsMulRightInvariant :=
+  ⟨fun _ => Measure.isHaarMeasure_eq_of_isProbabilityMeasure _ _⟩
+
+/-- Inversion preserves Haar probability: the inverse measure is again normalized Haar. -/
+instance instIsInvInvariantHaarProb (d : ℕ) : (haarProb d).IsInvInvariant := by
+  have : (haarProb d).inv.IsHaarMeasure := {}
+  have : IsProbabilityMeasure (haarProb d).inv := ⟨by rw [Measure.inv_apply]; simp⟩
+  exact ⟨Measure.isHaarMeasure_eq_of_isProbabilityMeasure _ _⟩
+
+/-- A continuous function on the compact group `U(d)` is Haar integrable. -/
+theorem integrable_haarProb_of_continuous {d : ℕ}
+    {f : Matrix.unitaryGroup (Fin d) ℂ → ℂ} (hf : Continuous f) :
+    Integrable f (haarProb d) :=
+  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
 
 /-! ### The conjugation action and the moment operator -/
 
 variable {d k : ℕ}
 
-/-- The conjugation action `O ↦ U^{⊗k} O U^{†⊗k}` on operators, where `U†` is the
+/-- The conjugation action `O ↦ U^{†⊗k} O U^{⊗k}` on operators, where `U†` is the
 conjugate transpose `star U`. -/
 def actOn (O : Module.End ℂ (TensV d k)) (U : Matrix.unitaryGroup (Fin d) ℂ) :
     Module.End ℂ (TensV d k) :=
-  diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ O ∘ₗ
-    diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))
+  diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ O ∘ₗ
+    diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))
 
-/-- Conjugating a tensor product of matrices by `U^{⊗k}` conjugates each factor. -/
+/-- Heisenberg conjugation of a tensor product conjugates each factor by `U† (·) U`. -/
 theorem actOn_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ)
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
     actOn (tensorOp f) U =
-      tensorOp (fun m => (U : Matrix (Fin d) (Fin d) ℂ) * f m *
-        star (U : Matrix (Fin d) (Fin d) ℂ)) := by
+      tensorOp (fun m => star (U : Matrix (Fin d) (Fin d) ℂ) * f m *
+        (U : Matrix (Fin d) (Fin d) ℂ)) := by
   unfold actOn
   rw [diagAction_eq_tensorPow, diagAction_eq_tensorPow, tensorPow, tensorPow,
     ← LinearMap.comp_assoc, tensorOp_comp, tensorOp_comp]
@@ -158,17 +175,15 @@ theorem continuous_actOn_entry (O : Module.End ℂ (TensV d k))
     (I J : Fin k → Fin d) :
     Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       toEndMatrix d k (actOn O U) I J) := by
-  have h_cont : Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ => (toEndMatrix d k (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) * toEndMatrix d k O * toEndMatrix d k (diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) ) I J) := by
-    have h_cont : Continuous (fun U : Matrix (Fin d) (Fin d) ℂ => (toEndMatrix d k (diagAction d k (Matrix.toLin' U)) * toEndMatrix d k O * toEndMatrix d k (diagAction d k (Matrix.toLin' (star U)))) I J) := by
-      simp +decide only [mul_apply, toEndMatrix_diagAction];
-      simp +decide;
-      fun_prop;
-    exact h_cont.comp continuous_subtype_val;
-  unfold actOn;
-  convert h_cont using 2;
-  simp +decide [ toEndMatrix ];
-  rw [ ← LinearMap.toMatrix_comp, ← LinearMap.toMatrix_comp ];
-  rw [ LinearMap.comp_assoc ]
+  have h : Continuous (fun U : Matrix (Fin d) (Fin d) ℂ =>
+      (toEndMatrix d k (diagAction d k (Matrix.toLin' (star U))) *
+        (toEndMatrix d k O * toEndMatrix d k (diagAction d k (Matrix.toLin' U)))) I J) := by
+    simp only [Matrix.mul_apply, toEndMatrix_diagAction,
+      LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply]
+    fun_prop
+  simpa only [actOn, toEndMatrix_comp, Function.comp_def] using
+    h.comp (continuous_subtype_val : Continuous
+      (fun U : Matrix.unitaryGroup (Fin d) ℂ => (U : Matrix (Fin d) (Fin d) ℂ)))
 
 /-- Each matrix entry of the conjugation action is `haarProb`-integrable. -/
 theorem integrable_actOn_entry (O : Module.End ℂ (TensV d k))
@@ -183,7 +198,7 @@ def momentMatrix (O : Module.End ℂ (TensV d k)) :
     Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
   fun I J => ∫ U, toEndMatrix d k (actOn O U) I J ∂(haarProb d)
 
-/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]`.
+/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`.
 Its matrix in the computational basis is the entrywise Haar average of `actOn O U`. -/
 def momentOp (O : Module.End ℂ (TensV d k)) : Module.End ℂ (TensV d k) :=
   (toEndMatrix d k).symm (momentMatrix O)
@@ -231,29 +246,29 @@ theorem haar_integral_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
 
 /-
 **Pointwise (P2).** Since `V_d^†(σ)` commutes with `U^{⊗k}` and
-`(U†)^{⊗k} ∘ U^{⊗k} = id`, conjugating `O` by `U` does not change the value
+`U^{⊗k} ∘ (U†)^{⊗k} = id`, conjugating `O` by `U` does not change the value
 `Tr(V_d^†(σ) · )`.
 -/
 theorem trace_permOp_inv_actOn (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k))
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
     LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U) =
       LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-  have hPD : permOp d σ⁻¹ ∘ₗ diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) =
-      diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ permOp d σ⁻¹ :=
+  have hPD : permOp d σ⁻¹ ∘ₗ diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) =
+      diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ permOp d σ⁻¹ :=
     SchurWeyl.permAction_diagAction_comm σ⁻¹ _
   calc LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U)
       = LinearMap.trace ℂ (TensV d k)
-          (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ
+          (diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
             (permOp d σ⁻¹ ∘ₗ O ∘ₗ
-              diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))))) := by
+              diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)))) := by
         rw [actOn, ← LinearMap.comp_assoc, hPD, LinearMap.comp_assoc]
     _ = LinearMap.trace ℂ (TensV d k)
           ((permOp d σ⁻¹ ∘ₗ O ∘ₗ
-              diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) ∘ₗ
-            diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) :=
+              diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
+            diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) :=
         LinearMap.trace_comp_comm' _ _
     _ = LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-        rw [LinearMap.comp_assoc, LinearMap.comp_assoc, diagAction_unitary_left, LinearMap.comp_id]
+        rw [LinearMap.comp_assoc, LinearMap.comp_assoc, diagAction_unitary_right, LinearMap.comp_id]
 
 /-
 **Property (P2).** The Haar moment operator has the same `Tr(V_d^†(σ) · )` values
@@ -268,75 +283,53 @@ theorem momentOp_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)
 
 /-! ### Unitary invariance of the moment operator -/
 
-/-
-Conjugating `actOn O U` by a unitary `W` corresponds to left-translating the
-argument: `W^{⊗k} (actOn O U) (W†)^{⊗k} = actOn O (W * U)`.
--/
+/-- Heisenberg conjugation reverses composition: acting first by `U`, then by `W`,
+is conjugation by `U * W`. -/
 theorem conj_actOn (O : Module.End ℂ (TensV d k)) (W U : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ actOn O U ∘ₗ
-        diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ))) =
-      actOn O (W * U) := by
-  ext;
-  simp +decide [ actOn, Matrix.toLin'_mul ];
-  rw [ ← diagAction_comp, ← diagAction_comp ];
-  rfl
+    actOn (actOn O U) W = actOn O (U * W) := by
+  simp [actOn, Matrix.toLin'_mul, ← diagAction_comp, LinearMap.comp_assoc]
 
-/-
-**Unitary invariance (P1, geometric form).** The Haar moment operator is invariant
-under conjugation by every unitary `W`: `W^{⊗k} M (W†)^{⊗k} = M`. This is the
-left-invariance of the Haar measure.
--/
+/-- **Unitary invariance (P1).** The Haar moment is fixed by Heisenberg conjugation.
+This follows by right translation of the Haar variable. -/
 theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O ∘ₗ
-        diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ))) =
-      momentOp O := by
-  -- By definition of `momentOp`, we know that `toEndMatrix d k (momentOp O) = momentMatrix O`.
-  have h_momentOp : toEndMatrix d k (momentOp O) = momentMatrix O :=
-    toEndMatrix_momentOp O
-  refine' ( toEndMatrix d k ).injective _;
-  -- We'll use the fact that `toEndMatrix d k` is linear and multiplicative to simplify the expression.
-  have h_linear (A B : Module.End ℂ (TensV d k)) :
-      toEndMatrix d k (A ∘ₗ B) = toEndMatrix d k A * toEndMatrix d k B :=
-    toEndMatrix_comp A B
-  have h_integral : ∀ (I J : Fin k → Fin d), ∫ U : Matrix.unitaryGroup (Fin d) ℂ, (toEndMatrix d k (actOn O (W * U))) I J ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, (toEndMatrix d k (actOn O U)) I J ∂(haarProb d) := by
-    have h_integral : ∀ (f : Matrix.unitaryGroup (Fin d) ℂ → ℂ), MeasureTheory.Integrable f (haarProb d) → ∫ U : Matrix.unitaryGroup (Fin d) ℂ, f (W * U) ∂(haarProb d) = ∫ U : Matrix.unitaryGroup (Fin d) ℂ, f U ∂(haarProb d) := by
-      intro f hf;
-      convert MeasureTheory.integral_mul_left_eq_self ( fun U => f U ) W using 1;
-      infer_instance;
-    exact fun I J => h_integral _ ( SchurWeyl.integrable_actOn_entry O I J );
-  ext I J; simp +decide [ *, Matrix.mul_apply ] ;
-  convert h_integral I J using 1;
-  on_goal 2 => rfl
-  rw [ show ( fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ) ( actOn O ( W * U ) ) I J ) = fun U : Matrix.unitaryGroup ( Fin d ) ℂ => ( toEndMatrix d k ( diagAction d k ( Matrix.toLin' ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) * ( toEndMatrix d k ( actOn O U ) ) * ( toEndMatrix d k ( diagAction d k ( Matrix.toLin' ( star ( W : Matrix ( Fin d ) ( Fin d ) ℂ ) ) ) ) ) ) I J from funext fun U => ?_ ];
-  · simp +decide [ Matrix.mul_apply, Finset.mul_sum _ _ _, Finset.sum_mul ];
-    rw [ MeasureTheory.integral_finsetSum ];
-    · rw [ Finset.sum_comm ];
-      refine' Finset.sum_congr rfl fun i hi => _;
-      rw [ MeasureTheory.integral_finsetSum ];
-      · simp +decide [ mul_assoc, MeasureTheory.integral_const_mul, MeasureTheory.integral_mul_const, momentMatrix ];
-      · exact fun _ _ => MeasureTheory.Integrable.mul_const ( MeasureTheory.Integrable.const_mul ( SchurWeyl.integrable_actOn_entry O _ _ ) _ ) _;
-    · intro i hi; exact MeasureTheory.integrable_finsetSum _ fun j hj => MeasureTheory.Integrable.mul_const ( MeasureTheory.Integrable.const_mul ( SchurWeyl.integrable_actOn_entry O j i ) _ ) _;
-  · rw [ ← h_linear, ← h_linear ];
-    rw [ ← conj_actOn ];
-    rw [ LinearMap.comp_assoc ]
+    actOn (momentOp O) W = momentOp O := by
+  apply (toEndMatrix d k).injective
+  ext I J
+  have h_integral :
+      (∫ U, toEndMatrix d k (actOn O (U * W)) I J ∂haarProb d) =
+        toEndMatrix d k (momentOp O) I J := by
+    simpa only [toEndMatrix_momentOp, momentMatrix] using
+      (integral_mul_right_eq_self (μ := haarProb d)
+        (fun U => toEndMatrix d k (actOn O U) I J) W)
+  rw [← h_integral]
+  simp_rw [← conj_actOn O W]
+  have h_conj (X : Module.End ℂ (TensV d k)) :
+      toEndMatrix d k (actOn X W) =
+        toEndMatrix d k (diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ)))) *
+          toEndMatrix d k X *
+          toEndMatrix d k (diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ))) := by
+    rw [actOn, toEndMatrix_comp, toEndMatrix_comp, Matrix.mul_assoc]
+  simp_rw [h_conj, Matrix.mul_apply, Finset.sum_mul]
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
+    ((integrable_actOn_entry O j i).const_mul _).mul_const _]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [integral_finsetSum _ fun j _ =>
+    ((integrable_actOn_entry O j i).const_mul _).mul_const _]
+  simp only [integral_mul_const, integral_const_mul, toEndMatrix_momentOp, momentMatrix]
 
-/-
-The Haar moment operator commutes with `W^{⊗k}` for every unitary `W`.
--/
+
+/-- The Haar moment operator commutes with `W^{⊗k}` for every unitary `W`. -/
 theorem momentOp_comm_unitary (O : Module.End ℂ (TensV d k))
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
     momentOp O ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
       diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O := by
-  -- Apply the equality from h_unitary_commutativity.
-  have := SchurWeyl.momentOp_conj_unitary O W;
-  simp_all +decide [ LinearMap.ext_iff ];
-  intro x
-  have := this ((diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ)))) x)
-  simp_all +decide;
-  rw [ ← this ];
-  congr! 2;
-  convert SchurWeyl.diagAction_unitary_left W |> congr_arg ( fun f => f x ) using 1
+  have h := congrArg
+    (fun X => diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
+    (momentOp_conj_unitary O W)
+  simpa only [actOn, ← LinearMap.comp_assoc, diagAction_unitary_right,
+    LinearMap.id_comp] using h
 
 /-! ### Property (P1) and Theorem 10 for the genuine Haar moment operator
 
@@ -596,7 +589,7 @@ theorem momentOp_mem_span (O : Module.End ℂ (TensV d k)) :
   schur_weyl.le (mem_centralizer_of_comm_unitary (momentOp O) (momentOp_comm_unitary O))
 
 /-- **Computing moments (Theorem 10), for the genuine Haar moment operator.** The Haar
-moment operator `momentOp O = 𝔼_{U∼μ_H}[U^{⊗k} O U^{†⊗k}]` is a linear combination of the
+moment operator `momentOp O = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` is a linear combination of the
 permutation operators `V_d(π)` whose coefficients `c_π` solve the Weingarten linear
 system. -/
 theorem weingarten_moment_haar (O : Module.End ℂ (TensV d k)) :

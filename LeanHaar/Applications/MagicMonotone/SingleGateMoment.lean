@@ -10,7 +10,7 @@ import LeanHaar.Moments.k4Moment
 This file connects the vectorized calculus of `magic_monotones.pdf` to the Haar moment
 operator that the repository actually constructs and computes:
 
-* `SchurWeyl.momentOp X = 𝔼_{U∼μ_H}[U^{⊗k} X U^{†⊗k}]` (`LeanHaar/Haar.lean`), the
+* `SchurWeyl.momentOp X = 𝔼_{U∼μ_H}[U^{†⊗k} X U^{⊗k}]` (`LeanHaar/Haar.lean`), the
   genuine Haar average over the unitary group; and
 * `SchurWeyl.K4.k4_moment` (`LeanHaar/Moments/k4Moment.lean`), which
   evaluates it for `k = 4` copies as a Weingarten combination of permutation operators.

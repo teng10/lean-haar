@@ -1,8 +1,8 @@
 # Definition summary
 
-Verified against the working tree on 2026-11-30: **40 library modules,
-74 explicit definitions/abbreviations (69 public, 5 private), and
-15 explicit instances**. Counts exclude the umbrella, external applications,
+Verified against the working tree on 2026-11-30: **38 library modules,
+73 explicit definitions/abbreviations (68 public, 5 private), and
+13 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
 This is an inventory of the current interfaces and their mathematical roles.
@@ -63,7 +63,7 @@ Source: [Trace.lean](LeanHaar/TensorPower/Trace.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `conjBy` | Matrix conjugation `U M U†`. | Shared matrix-facing conjugation notation. |
+| `conjBy` | Matrix conjugation `U† M U`. | Shared matrix-facing conjugation notation. |
 
 The module proves the traces of tensor products and tensor powers, the swap contraction
 `Tr(𝔽 (A ⊗ B)) = Tr(A B)`, and their coordinate forms. It uses no Haar integral.
@@ -108,17 +108,13 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | Name | Type or operation | Role |
 | --- | --- | --- |
 | `haarProb` | `Measure` on the unitary group, normalized to total mass one. | The sampling law for Haar integrals. |
-| `actOn` | Conjugation of an operator by the tensor power of a unitary. | The integrand's operator action. |
+| `actOn` | Heisenberg conjugation `(U†)⊗k O U⊗k`. | The integrand's operator action. |
 | `momentMatrix` | Entrywise integral of the conjugated operator's matrix. | Implements integration in finite-dimensional coordinates. |
 | `momentOp` | Ordinary function from operators to their Haar averages. | Principal public moment operation, obtained from `momentMatrix` by the inverse coordinate equivalence. |
 
-### HaarInvariance — no definitions
-
-Source: [HaarInvariance.lean](LeanHaar/HaarInvariance.lean).
-
-Extends Haar with right/inverse invariance, integration and averaging laws.
-Its four measure instances are available through this explicit extension import;
-the measure and moment operator remain defined in Haar.
+Haar also supplies regularity, right/inverse invariance and integrability of
+continuous functions. The action reverses products: applying `U`, then `W` to
+an observable gives `actOn O (U * W)`.
 
 ### Core modules with no definitions
 
@@ -172,8 +168,8 @@ Source: [CostFunction.lean](LeanHaar/Applications/QML/CostFunction.lean), namesp
 
 | Name | Type or operation | Interpretation |
 | --- | --- | --- |
-| `cost` | Complex trace `Tr(U ρ U† O)`. | Cost expression for the unitary circuit. |
-| `gradient` | Complex commutator trace for a circuit split into `UA`, `UB`. | A gradient expression; identification with a parameterized-circuit derivative requires a separate theorem. |
+| `cost` | Complex trace `Tr(U† O U ρ)`, equal by cyclicity to `Tr(U ρ U† O)`. | Cost expression for the unitary circuit. |
+| `gradient` | Complex trace `i Tr(UB† [H, UA† O UA] UB ρ)` for a circuit split into `UA`, `UB`. | A gradient expression; identification with a parameterized-circuit derivative requires a separate theorem. |
 
 Haar expectations use `haarProb` directly. The variance-labelled results are
 complex square-moment differences; a probabilistic variance interpretation needs
@@ -181,7 +177,7 @@ real-valuedness and the corresponding integrability facts.
 
 | Module with no definitions | Main role |
 | --- | --- |
-| [CommutatorMoments](LeanHaar/Applications/QML/CommutatorMoments.lean) | Inverse-conjugation and squared-commutator integrals for Observation57. |
+| [CommutatorMoments](LeanHaar/Applications/QML/CommutatorMoments.lean) | Squared-commutator trace integrals for Observation57. |
 | [Observation56](LeanHaar/Applications/QML/Observation56.lean) | Cost mean and square-moment-difference identities. |
 | [Observation57](LeanHaar/Applications/QML/Observation57.lean) | Gradient mean and square-moment-difference identities. |
 
@@ -189,20 +185,6 @@ real-valuedness and the corresponding integrability facts.
 
 The algebraic helpers below import only Mathlib and retain general field/module
 types. Their maintained consumers are the finite and Haar shadow calculations.
-
-### TraceContractions — 1 definition
-
-Source: [TraceContractions.lean](LeanHaar/Applications/ClassicalShadows/TraceContractions.lean).
-Names are under `LinearMap`.
-
-| Name | Type or operation |
-| --- | --- |
-| `partialTraceFirst` | Linear contraction `X ⊗ Y ↦ Tr(ρ X) • Y`, with the remaining factor in any module. |
-
-Observation 58 contracts the second moment once. For the third moment `T₃`,
-it uses `Tr(B ∘ partialTraceFirst B (partialTraceFirst ρ T₃))`, where `B = M⁻¹(O)`.
-These are formal tensors of endomorphisms; no identification with operators on a
-tensor-product state space is assumed.
 
 ### DepolarizingChannel — no definitions
 
@@ -226,8 +208,13 @@ where needed, bijectivity of the measurement map.
 | `invChannel` | Inverse measurement map, bundled as a linear equivalence under bijectivity. |
 | `observableEstimator` | Trace pairing of an observable with `invChannel w S hM (S x)`. |
 
-Observation 58's identities are finite algebraic tensor-contraction formulas. The
-inputs need not be probabilities or positive operators. For a physical interpretation
+Observation 58 uses Mathlib's tensor maps directly. Applying the trace functional
+`X ↦ Tr(ρ X)` to the first factor gives the second-moment identity; applying the
+three functionals `Tr(ρ ·)`, `Tr(B ·)`, `Tr(B ·)`, with `B = M⁻¹(O)`, gives the
+third-moment identity. These are tensors of endomorphisms, with no identification
+with operators on a tensor-product state space assumed.
+
+The inputs need not be probabilities or positive operators. For a physical interpretation
 with effects `Fₓ = wₓ Sₓ`, positivity and completeness `∑ₓ Fₓ = I` matter;
 `∑ₓ wₓ = 1` alone is insufficient. Trace-pairing symmetry of the channel and its
 inverse is proved in this module. Its square-moment identities do not by themselves
@@ -337,8 +324,8 @@ local dimensions and copy counts; circuit schedules have uniform gate arity.
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
-| [HaarMoment](LeanHaar/Circuits/HaarMoment.lean) | `vecActOn` | Continuous monoid homomorphism representing tensor-power conjugation on vectorized operators; `vecActOn_endVec` connects it to core `actOn`. |
-| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitMoment` | Chronological product of local Haar averages, proved equal to the independent-sample integral. |
+| [HaarMoment](LeanHaar/Circuits/HaarMoment.lean) | `vecActOn` | Continuous map representing Heisenberg conjugation on vectorized operators; it reverses multiplication, and `vecActOn_endVec` connects it to core `actOn`. |
+| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitMoment` | Product of local Heisenberg Haar averages in schedule order, proved equal to the independent-sample integral of the physical circuit. |
 | [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Site-wise copy permutations used in the layer formula and overlap factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 
@@ -361,7 +348,7 @@ partial, overlapping, repeated-support and empty schedules are allowed.
 | [EulerAngleIntegral](LeanHaar/Examples/EulerAngleIntegral.lean) | `sigmaZ`, `U`, `U_dagger`, `haarIntegral` — 4 | Coordinate Pauli matrix, Euler-angle matrix formula, expanded adjoint and angular integral. The integral has mass `8π²`; identification with normalized Haar measure is not proved. |
 | [PauliTwirling](LeanHaar/Examples/PauliTwirling.lean) | `pauliTwirl`, `blochState` — 2 | Four-Pauli conjugation average and a real-parameter Bloch matrix, using Physlib's Pauli matrices. The algebraic twirl theorem does not require the positivity condition for physical Bloch states. |
 
-## Explicit instances — 15
+## Explicit instances — 13
 
 This counts source-level `instance` declarations, including the two local DCT
 instances. It does not count inferred instances or proof-local `letI` bindings.
@@ -371,6 +358,6 @@ instances. It does not count inferred instances or proof-local `letI` bindings.
 | TensorPower/Matrix | `tensV_module_finite` — 1 | Finite-dimensionality of the tensor space. |
 | DCT | `neZero_card_perm`, `permModule_finite_over_endRing` — 2, local | Maschke characteristic condition and finiteness for density. |
 | Haar | `instCompactSpaceUnitaryGroup`, `instSecondCountableMatrix`, `instSecondCountableUnitaryGroup`, `instMeasurableSpaceUnitaryGroup`, `instBorelSpaceUnitaryGroup` — 5 | Topological and measurable structure for integration on the unitary group. |
-| Haar | `instIsProbabilityMeasureHaarProb`, `instIsMulLeftInvariantHaarProb` — 2 | Normalization and left invariance of `haarProb`. |
-| HaarInvariance | `instIsHaarMeasureHaarProb`, `instInnerRegularHaarProb`, `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 4 | Haar regularity, right invariance and inversion invariance. |
+| Haar | `instIsProbabilityMeasureHaarProb` — 1 | Normalization of `haarProb`. |
+| Haar | `instIsHaarMeasureHaarProb`, `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 3 | Haar structure, right invariance and inversion invariance. Mathlib infers left invariance and inner regularity. |
 | Examples/UnitaryCommutant | Unnamed `Representation.IsIrreducible stdRep` instance — 1 | Supports the example's Schur-lemma argument. |

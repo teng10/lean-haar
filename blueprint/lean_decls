@@ -49,7 +49,7 @@ SchurWeyl.instMeasurableSpaceUnitaryGroup
 SchurWeyl.instBorelSpaceUnitaryGroup
 SchurWeyl.haarProb
 SchurWeyl.instIsProbabilityMeasureHaarProb
-SchurWeyl.instIsMulLeftInvariantHaarProb
+SchurWeyl.instIsHaarMeasureHaarProb
 SchurWeyl.diagAction_comp
 SchurWeyl.actOn
 SchurWeyl.diagAction_unitary_left

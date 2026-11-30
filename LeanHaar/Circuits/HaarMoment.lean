@@ -3,7 +3,7 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.WeingartenInverse
-import LeanHaar.HaarInvariance
+import LeanHaar.Haar
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Topology.Algebra.ContinuousMonoidHom
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -14,8 +14,9 @@ import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 /-!
 # Vectorized unitary conjugation and Haar integration
 
-`vecActOn` is the continuous monoid homomorphism representing tensor-power
-conjugation on Euclidean operator coordinates. `vecActOn_endVec` identifies it
+`vecActOn` is the continuous Heisenberg action `U† O U` on Euclidean operator
+coordinates. It reverses products: `vecActOn (U * V) = vecActOn V * vecActOn U`.
+`vecActOn_endVec` identifies it
 with the core action `actOn`; its Haar integral therefore computes `momentOp`.
 Multiplication is composition, so `B * A` applies `A` first.
 
@@ -35,7 +36,7 @@ variable {d k : ℕ}
 private theorem matrix_action_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
     (X : Module.End ℂ (TensV d k)) :
     (Matrix.toEuclideanLin (fun p q =>
-      (∏ c, U (p.1 c) (q.1 c)) * star (∏ c, U (p.2 c) (q.2 c)))).toContinuousLinearMap
+      star (∏ c, U (q.1 c) (p.1 c)) * (∏ c, U (q.2 c) (p.2 c)))).toContinuousLinearMap
         (endVec X) = endVec (actOn X U) := by
   let A : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
     fun I J => ∏ c, (U : Matrix (Fin d) (Fin d) ℂ) (I c) (J c)
@@ -43,40 +44,27 @@ private theorem matrix_action_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
     ext I J
     simp only [toEndMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
       LinearMap.toMatrix'_toLin', A]
-  have hstar : (toEndMatrix d k (diagAction d k
-      (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))))).transpose = A.map star := by
+  have hstar : toEndMatrix d k (diagAction d k
+      (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) = A.conjTranspose := by
     ext I J
-    rw [Matrix.map_apply]
-    simp only [Matrix.transpose_apply, toEndMatrix_diagAction,
-      LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply, A, star_prod]
+    simp only [toEndMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
+      LinearMap.toMatrix'_toLin', Matrix.star_apply]
+    change (∏ c, star (U (J c) (I c))) = star (∏ c, U (J c) (I c))
+    simp only [star_prod]
   -- Mathlib vectorizes by (column, row), while endVec uses (row, column).
   apply (WithLp.equiv 2 _).injective
-  change (A ⊗ₖ A.map star) *ᵥ (toEndMatrix d k X).transpose.vec =
+  change (A.conjTranspose ⊗ₖ A.transpose) *ᵥ (toEndMatrix d k X).transpose.vec =
     (toEndMatrix d k (actOn X U)).transpose.vec
   rw [Matrix.kronecker_mulVec_vec, actOn, toEndMatrix_comp, toEndMatrix_comp]
   simp only [Matrix.transpose_mul, hU, hstar, Matrix.mul_assoc]
 
-/-- Tensor-power conjugation on vectorized operators, with its composition and
-continuity laws. The Euclidean inner product is the Hilbert–Schmidt inner product. -/
-def vecActOn : Matrix.unitaryGroup (Fin d) ℂ →ₜ*
+/-- Continuous Heisenberg conjugation on vectorized operators.
+The Euclidean inner product is the Hilbert–Schmidt inner product. -/
+def vecActOn : ContinuousMap (Matrix.unitaryGroup (Fin d) ℂ)
     (EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) →L[ℂ]
       EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d))) where
   toFun U := (Matrix.toEuclideanLin (fun p q : (Fin k → Fin d) × (Fin k → Fin d) =>
-    (∏ c, U (p.1 c) (q.1 c)) * star (∏ c, U (p.2 c) (q.2 c)))).toContinuousLinearMap
-  map_one' := by
-    apply ContinuousLinearMap.ext
-    intro x
-    obtain ⟨X, rfl⟩ := endVec.surjective x
-    rw [matrix_action_endVec]
-    have hid : diagAction d k LinearMap.id = LinearMap.id := map_one (diagAction d k)
-    simp [actOn, Matrix.toLin'_one, hid]
-  map_mul' U V := by
-    apply ContinuousLinearMap.ext
-    intro x
-    obtain ⟨X, rfl⟩ := endVec.surjective x
-    rw [mul_apply_eq_comp, matrix_action_endVec, matrix_action_endVec,
-      matrix_action_endVec]
-    exact congrArg endVec (conj_actOn X U V).symm
+    star (∏ c, U (q.1 c) (p.1 c)) * (∏ c, U (q.2 c) (p.2 c)))).toContinuousLinearMap
   continuous_toFun := by
     refine continuous_clm_apply.mpr ?_
     intro x
@@ -94,20 +82,38 @@ def vecActOn : Matrix.unitaryGroup (Fin d) ℂ →ₜ*
 private theorem vecActOn_matrix (U : Matrix.unitaryGroup (Fin d) ℂ) :
     vecActOn (k := k) U =
       (Matrix.toEuclideanLin (fun p q =>
-        (∏ c, U (p.1 c) (q.1 c)) * star (∏ c, U (p.2 c) (q.2 c)))).toContinuousLinearMap := rfl
+        star (∏ c, U (q.1 c) (p.1 c)) * (∏ c, U (q.2 c) (p.2 c)))).toContinuousLinearMap := rfl
 
 /-- Vectorized conjugation is exactly the existing tensor-power conjugation. -/
 theorem vecActOn_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
     (X : Module.End ℂ (TensV d k)) :
     vecActOn U (endVec X) = endVec (actOn X U) := matrix_action_endVec U X
 
+/-- The identity unitary acts as the identity operator. -/
+@[simp] theorem vecActOn_one : vecActOn (d := d) (k := k) 1 = 1 := by
+  apply ContinuousLinearMap.ext
+  intro x
+  obtain ⟨X, rfl⟩ := endVec.surjective x
+  rw [vecActOn_endVec]
+  have hid : diagAction d k LinearMap.id = LinearMap.id := map_one (diagAction d k)
+  simp [actOn, Matrix.toLin'_one, hid]
+
+/-- Heisenberg conjugation reverses the order of physical gate multiplication. -/
+theorem vecActOn_mul (U V : Matrix.unitaryGroup (Fin d) ℂ) :
+    vecActOn (k := k) (U * V) = vecActOn V * vecActOn U := by
+  apply ContinuousLinearMap.ext
+  intro x
+  obtain ⟨X, rfl⟩ := endVec.surjective x
+  simp only [mul_apply_eq_comp, vecActOn_endVec]
+  exact congrArg endVec (conj_actOn X V U).symm
+
 /-- Matrix entries of the vectorized conjugation operator. -/
 theorem vecActOn_single_apply (U : Matrix.unitaryGroup (Fin d) ℂ)
     (p r : (Fin k → Fin d) × (Fin k → Fin d)) :
     vecActOn (k := k) U (EuclideanSpace.single r 1) p =
-      (∏ c, U (p.1 c) (r.1 c)) * star (∏ c, U (p.2 c) (r.2 c)) := by
+      star (∏ c, U (r.1 c) (p.1 c)) * (∏ c, U (r.2 c) (p.2 c)) := by
   exact congrFun (Matrix.mulVec_single_one (fun i j : (Fin k → Fin d) × (Fin k → Fin d) =>
-    (∏ c, U (i.1 c) (j.1 c)) * star (∏ c, U (i.2 c) (j.2 c))) r) p
+    star (∏ c, U (j.1 c) (i.1 c)) * (∏ c, U (j.2 c) (i.2 c))) r) p
 
 /-- Adjoint conjugation is conjugation by the inverse unitary. -/
 @[simp] theorem vecActOn_adjoint (U : Matrix.unitaryGroup (Fin d) ℂ) :
@@ -159,6 +165,51 @@ private theorem integrable_vecActOn_comp {D : ℕ}
     Integrable (fun U => vecActOn (k := k) (J U)) (haarProb d) :=
   (vecActOn.continuous.comp J.continuous).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
+
+/-- A Haar average along a placement absorbs its represented gates on the left. -/
+theorem vecActOn_comp_mul_integral {D : ℕ}
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ)
+    (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    vecActOn (k := k) (J U) * (∫ V, vecActOn (k := k) (J V) ∂haarProb d) =
+      ∫ V, vecActOn (k := k) (J V) ∂haarProb d := by
+  let E := EuclideanSpace ℂ ((Fin k → Fin D) × (Fin k → Fin D))
+  calc
+    _ = ∫ V, vecActOn (k := k) (J U) * vecActOn (k := k) (J V) ∂haarProb d :=
+      ((ContinuousLinearMap.compL ℂ E E E (vecActOn (k := k) (J U))).integral_comp_comm
+        (integrable_vecActOn_comp J)).symm
+    _ = ∫ V, vecActOn (k := k) (J (V * U)) ∂haarProb d := by
+      simp_rw [map_mul, vecActOn_mul]
+    _ = _ := integral_mul_right_eq_self (fun V => vecActOn (k := k) (J V)) U
+
+/-- A Haar average along a placement absorbs its represented gates on the right. -/
+theorem integral_vecActOn_comp_mul {D : ℕ}
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ)
+    (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    (∫ V, vecActOn (k := k) (J V) ∂haarProb d) * vecActOn (k := k) (J U) =
+      ∫ V, vecActOn (k := k) (J V) ∂haarProb d := by
+  let E := EuclideanSpace ℂ ((Fin k → Fin D) × (Fin k → Fin D))
+  calc
+    _ = ∫ V, vecActOn (k := k) (J V) * vecActOn (k := k) (J U) ∂haarProb d :=
+      (((ContinuousLinearMap.compL ℂ E E E).flip (vecActOn (k := k) (J U))).integral_comp_comm
+        (integrable_vecActOn_comp J)).symm
+    _ = ∫ V, vecActOn (k := k) (J (U * V)) ∂haarProb d := by
+      simp_rw [map_mul, vecActOn_mul]
+    _ = _ := integral_mul_left_eq_self (fun V => vecActOn (k := k) (J V)) U
+
+/-- A normalized Haar average along a placement is idempotent. -/
+theorem integral_vecActOn_comp_mul_self {D : ℕ}
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
+    (∫ V, vecActOn (k := k) (J V) ∂haarProb d) *
+        (∫ V, vecActOn (k := k) (J V) ∂haarProb d) =
+      ∫ V, vecActOn (k := k) (J V) ∂haarProb d := by
+  let E := EuclideanSpace ℂ ((Fin k → Fin D) × (Fin k → Fin D))
+  calc
+    _ = ∫ U, vecActOn (k := k) (J U) *
+        (∫ V, vecActOn (k := k) (J V) ∂haarProb d) ∂haarProb d :=
+      (((ContinuousLinearMap.compL ℂ E E E).flip
+        (∫ V, vecActOn (k := k) (J V) ∂haarProb d)).integral_comp_comm
+          (integrable_vecActOn_comp J)).symm
+    _ = _ := by simp_rw [vecActOn_comp_mul_integral J]; simp
 
 /-- Averaging conjugation along any continuous placement gives a self-adjoint operator. -/
 theorem integral_vecActOn_comp_adjoint {D : ℕ}

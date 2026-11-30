@@ -1,3 +1,4 @@
+import LeanHaar.TensorPower.Trace
 import LeanHaar.Circuits.HaarMoment
 import LeanHaar.Circuits.LocalGate
 import LeanHaar.Circuits.Layer
@@ -26,11 +27,31 @@ local notation "sitesB" => (fun g : Fin 2 =>
   Function.Embedding.trans (Function.Embedding.sectR g (Fin 2)) (Equiv.toEmbedding pairingB))
 
 
--- This statement uses no commutativity assumption: the first listed gate acts first.
+private def phaseGate : Matrix.unitaryGroup (Fin 2) ℂ :=
+  ⟨!![1, 0; 0, Complex.I], by
+    rw [Matrix.mem_unitaryGroup_iff]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [Matrix.mul_apply, Fin.sum_univ_two]⟩
+
+private def flipGate : Matrix.unitaryGroup (Fin 2) ℂ :=
+  ⟨!![0, 1; 1, 0], by
+    rw [Matrix.mem_unitaryGroup_iff]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [Matrix.mul_apply, Fin.sum_univ_two]⟩
+
+-- These gates do not commute as actions: this checks a sign that changes with the convention.
+theorem heisenbergNoncommutingOrder :
+    (SchurWeyl.conjBy (phaseGate * flipGate) !![0, 1; 0, 0]) 1 0 = Complex.I ∧
+      (SchurWeyl.conjBy phaseGate (SchurWeyl.conjBy flipGate !![0, 1; 0, 0])) 1 0 = -Complex.I := by
+  norm_num [SchurWeyl.conjBy, phaseGate, flipGate, Matrix.mul_apply, Fin.sum_univ_two]
+
+-- Physical gates act in listed order; their Heisenberg actions compose in reverse order.
 theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
     circuitMoment q k ![first, second] =
-      (∫ U, vecActOn (k := k) (localGate q second U) ∂haarProb (q ^ s)) *
-        (∫ U, vecActOn (k := k) (localGate q first U) ∂haarProb (q ^ s)) := by
+      (∫ U, vecActOn (k := k) (localGate q first U) ∂haarProb (q ^ s)) *
+        (∫ U, vecActOn (k := k) (localGate q second U) ∂haarProb (q ^ s)) := by
   simp [circuitMoment, List.ofFn_succ]
 
 -- Reusing one placement still samples two independent unitary variables.
@@ -42,16 +63,12 @@ theorem repeatedIndependentGate {d D k : ℕ}
         ∫ U, vecActOn (k := k) (J U) ∂haarProb d := by
   have hprod (samples : Fin 2 → Matrix.unitaryGroup (Fin d) ℂ) :
       vecActOn (k := k) (List.ofFn (fun i => J (samples i))).reverse.prod =
-        (List.ofFn (fun i => vecActOn (k := k) (J (samples i)))).reverse.prod := by
-    have h := map_list_prod (vecActOn (d := D) (k := k)).toMonoidHom
-      (List.ofFn (fun i => J (samples i))).reverse
-    simp only [List.map_reverse, List.map_ofFn, Function.comp_def] at h
-    exact h
+        (List.ofFn (fun i => vecActOn (k := k) (J (samples i)))).prod := by
+    simp [List.ofFn_succ, vecActOn_mul]
   simp_rw [hprod]
-  rw [integral_reverse_prod (fun _ : Fin 2 => fun U => vecActOn (k := k) (J U))
+  rw [integral_list_prod (fun _ : Fin 2 => fun U => vecActOn (k := k) (J U))
     (fun _ => vecActOn.continuous.comp J.continuous)]
-  simpa [List.ofFn_succ] using
-    ((vecActOn (d := D) (k := k)).comp J).integral_mul_self_eq (haarProb d)
+  simpa [List.ofFn_succ] using integral_vecActOn_comp_mul_self (k := k) J
 
 -- A one-qubit block in a three-qubit register admits the fifth moment.
 private def singleSite : (Fin 1 ↪ Fin 3) where
@@ -62,7 +79,7 @@ theorem aboveLocalDimensionIdempotent :
     (∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2) *
       (∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2) =
         ∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2 :=
-  (vecActOn.comp (localGate 2 singleSite)).integral_mul_self_eq (haarProb 2)
+  integral_vecActOn_comp_mul_self (k := 5) (localGate 2 singleSite)
 
 theorem aboveLocalDimensionAdjoint :
     (∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2).adjoint =
@@ -244,8 +261,8 @@ end LeanHaarTest
 /-- info: 'SchurWeyl.integral_vecActOn_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms SchurWeyl.integral_vecActOn_comp_adjoint
 
-/-- info: 'MagicMonotone.twoLayerMoment_eq_adjoint_circuitMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms MagicMonotone.twoLayerMoment_eq_adjoint_circuitMoment
+/-- info: 'MagicMonotone.twoLayerMoment_eq_circuitMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms MagicMonotone.twoLayerMoment_eq_circuitMoment
 
 /-- info: 'SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint

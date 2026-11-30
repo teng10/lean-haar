@@ -24,7 +24,7 @@ products, `SchurWeyl.actOn_tensorOp`, is in `LeanHaar.Haar`.
 
 ## Main definitions
 
-* `SchurWeyl.conjBy`: the unitary conjugate `U M U†` of a matrix.
+* `SchurWeyl.conjBy`: the unitary conjugate `U† M U` of a matrix.
 
 ## Main results
 
@@ -47,10 +47,10 @@ variable {d k : ℕ}
 
 /-! ### Unitary conjugation of a matrix -/
 
-/-- The unitary conjugate `U M U†` of a matrix. -/
+/-- The unitary conjugate `U† M U` of a matrix. -/
 def conjBy (U : Matrix.unitaryGroup (Fin d) ℂ) (M : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
-  (U : Matrix (Fin d) (Fin d) ℂ) * M * star (U : Matrix (Fin d) (Fin d) ℂ)
+  star (U : Matrix (Fin d) (Fin d) ℂ) * M * (U : Matrix (Fin d) (Fin d) ℂ)
 
 /-! ### Traces of tensor products of matrices -/
 

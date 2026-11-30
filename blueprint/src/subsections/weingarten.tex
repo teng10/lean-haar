@@ -194,10 +194,12 @@ We define the normalized Haar measure on the unitary group and use it to define 
   The Haar probability measure $\mu_H$ is indeed a probability measure (has total mass 1).
 \end{theorem}
 
-\begin{theorem}[Haar Probability is Left Invariant]\label{thm:instIsMulLeftInvariantHaarProb}
-  \lean{SchurWeyl.instIsMulLeftInvariantHaarProb}\uses{def:haarProb}\leanok
-  The Haar probability measure $\mu_H$ is left-invariant under multiplication.
+{\chat
+\begin{theorem}[Haar Structure of the Probability Measure]\label{thm:instIsHaarMeasureHaarProb}
+  \lean{SchurWeyl.instIsHaarMeasureHaarProb}\uses{def:haarProb}\leanok
+  The normalized measure $\mu_H$ is a Haar measure. Its left invariance follows from this structure; Mathlib also supplies inner regularity on the compact unitary group.
 \end{theorem}
+} % end revision color
 
 {\chat
 Matrices act on $\mathbb{C}^d$ through Mathlib's \texttt{Matrix.toLin'}.
@@ -219,7 +221,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
   \lean{SchurWeyl.actOn}\uses{def:diagAction}\leanok
   For $O \in \text{End}(V^{\otimes k})$ and $U \in U(d)$, the conjugation action is:
   \begin{equation}
-    U^{\otimes k} O (U^\dagger)^{\otimes k}
+    {\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}
   \end{equation}
 \end{definition}
 
@@ -254,7 +256,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 
 \begin{definition}[Haar Moment Operator]\label{def:momentOp}
   \lean{SchurWeyl.momentOp}\uses{def:momentMatrix, def:toEndMatrix}\leanok
-  The Haar moment operator $\mathbb{E}_{U \sim \mu_H}[U^{\otimes k} O (U^\dagger)^{\otimes k}]$, defined as the operator whose matrix in the computational basis is the Haar average of the conjugation action.
+  The Haar moment operator $\mathbb{E}_{U \sim \mu_H}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}]$, defined as the operator whose matrix in the computational basis is the Haar average of the conjugation action.
 \end{definition}
 
 \begin{theorem}[Matrix of Haar Moment Operator]\label{thm:toEndMatrix_momentOp}
@@ -263,7 +265,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 \end{theorem}
 
 \begin{theorem}[Pointwise Trace Invariance under Conjugation]\label{thm:trace_permOp_inv_actOn}
-  \lean{SchurWeyl.trace_permOp_inv_actOn}\uses{def:permOp, def:actOn, def:diagAction, thm:diagAction_unitary_left, thm:permAction_diagAction_comm}\leanok
+  \lean{SchurWeyl.trace_permOp_inv_actOn}\uses{def:permOp, def:actOn, def:diagAction, thm:diagAction_unitary_right, thm:permAction_diagAction_comm}\leanok
   The trace against $V_d^\dagger(\sigma)$ is invariant under unitary conjugation of the operator.
 \end{theorem}
 
@@ -271,15 +273,15 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
   \lean{SchurWeyl.momentOp_trace}\uses{def:momentOp, def:permOp, def:toEndMatrix, def:actOn, thm:trace_permOp_inv_actOn, thm:toEndMatrix_momentOp, thm:integrable_actOn_entry, def:haarProb}\leanok
   The moment operator preserves the traces:
   \begin{equation}
-    \text{Tr}(V_d^\dagger(\sigma) \mathbb{E}[U^{\otimes k} O (U^\dagger)^{\otimes k}]) = \text{Tr}(V_d^\dagger(\sigma) O)
+    \text{Tr}(V_d^\dagger(\sigma) \mathbb{E}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}]) = \text{Tr}(V_d^\dagger(\sigma) O)
   \end{equation}
 \end{theorem}
 
 {\chat
 \begin{theorem}[Translation of Conjugation Action]\label{thm:conj_actOn}
   \lean{SchurWeyl.conj_actOn}\uses{def:diagAction, def:actOn, thm:diagAction_comp}\leanok
-  Conjugating by a unitary matrix $W$ corresponds to left translation:
-  \[W^{\otimes k} (\text{actOn}(O, U)) (W^\dagger)^{\otimes k} = \text{actOn}(O, W U).\]
+  Conjugating by a unitary matrix $W$ corresponds to right translation:
+  \[(W^\dagger)^{\otimes k} (\text{actOn}(O, U)) W^{\otimes k} = \text{actOn}(O, U W).\]
 \end{theorem}
 } % end revision color
 
@@ -289,7 +291,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 \end{theorem}
 
 \begin{theorem}[Unitary Commutativity of Moment Operator]\label{thm:momentOp_comm_unitary}
-  \lean{SchurWeyl.momentOp_comm_unitary}\uses{def:momentOp, def:diagAction, thm:momentOp_conj_unitary, thm:diagAction_unitary_left}\leanok
+  \lean{SchurWeyl.momentOp_comm_unitary}\uses{def:momentOp, def:diagAction, thm:momentOp_conj_unitary, thm:diagAction_unitary_right}\leanok
   The moment operator commutes with $W^{\otimes k}$ for any unitary matrix $W \in U(d)$.
 \end{theorem}
 
@@ -380,7 +382,7 @@ We extend this commutation property to all matrices using a diagonal-torus argum
   \lean{SchurWeyl.momentOp_mem_span}\uses{def:momentOp, thm:momentOp_comm_unitary, thm:mem_centralizer_of_comm_unitary, thm:schur_weyl}\leanok
   The Haar moment operator lies in the span of the permutation operators:
   \begin{equation}
-    \mathbb{E}_{U}[U^{\otimes k} O (U^\dagger)^{\otimes k}] \in \text{Span}(\mathcal{P}_{d,k})
+    \mathbb{E}_{U}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}] \in \text{Span}(\mathcal{P}_{d,k})
   \end{equation}
 \end{theorem}
 

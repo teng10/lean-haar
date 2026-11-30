@@ -28,7 +28,7 @@ theorem placed_product_apply_of_disjoint {m : ℕ} (q : ℕ)
     (sites : Fin m → (Fin s ↪ Fin n))
     (hdisj : Pairwise fun g h => Disjoint (Set.range (sites g)) (Set.range (sites h)))
     (U : Fin m → Matrix.unitaryGroup (Fin (q ^ s)) ℂ) (x y : Fin n → Fin q) :
-    (List.ofFn (fun g => placeUnitary q (sites g) (U g))).reverse.prod
+    (List.ofFn (fun g => localGate q (sites g) (U g))).reverse.prod
         (finFunctionFinEquiv x) (finFunctionFinEquiv y) =
       (∏ g, U g (finFunctionFinEquiv (x ∘ sites g)) (finFunctionFinEquiv (y ∘ sites g))) *
         if (∀ i, (∀ g, i ∉ Set.range (sites g)) → x i = y i) then 1 else 0 := by
@@ -47,8 +47,8 @@ theorem placed_product_apply_of_disjoint {m : ℕ} (q : ℕ)
     rw [List.ofFn_succ, List.reverse_cons, List.prod_append, List.prod_singleton,
       Matrix.UnitaryGroup.mul_apply, Matrix.mul_apply]
     rw [← (finFunctionFinEquiv : (Fin n → Fin q) ≃ Fin (q ^ n)).sum_comp
-      (fun z => (List.ofFn (fun g : Fin m => placeUnitary q (sites g.succ) (U g.succ))).reverse.prod
-        (finFunctionFinEquiv x) z * placeUnitary q (sites 0) (U 0) z (finFunctionFinEquiv y))]
+      (fun z => (List.ofFn (fun g : Fin m => localGate q (sites g.succ) (U g.succ))).reverse.prod
+        (finFunctionFinEquiv x) z * localGate q (sites 0) (U 0) z (finFunctionFinEquiv y))]
     let z₀ : Fin n → Fin q := fun i => if i ∈ Set.range (sites 0) then x i else y i
     have hoff : ∀ (g : Fin m) {i : Fin n}, i ∈ Set.range (sites g.succ) →
         i ∉ Set.range (sites 0) :=
@@ -78,11 +78,11 @@ theorem placed_product_apply_of_disjoint {m : ℕ} (q : ℕ)
           · rfl
           · exact h i (fun g => Fin.cases h0 hi g)
       rw [ih (fun g => sites g.succ) hdisj' (fun g => U g.succ) x z₀,
-        placeUnitary_apply, hread0, if_pos hP, mul_one, Fin.prod_univ_succ]
+        localGate_apply, hread0, if_pos hP, mul_one, Fin.prod_univ_succ]
       simp only [hreadS, hT]
       ring
     · intro z _ hz
-      rw [ih (fun g => sites g.succ) hdisj' (fun g => U g.succ) x z, placeUnitary_apply]
+      rw [ih (fun g => sites g.succ) hdisj' (fun g => U g.succ) x z, localGate_apply]
       by_cases hP : ∀ i, i ∉ Set.range (sites 0) → z i = y i
       · by_cases hT : ∀ i, (∀ g : Fin m, i ∉ Set.range (sites g.succ)) → x i = z i
         · exfalso
@@ -102,8 +102,8 @@ theorem placed_product_comp_perm_of_disjoint {m : ℕ} (q : ℕ)
     (sites : Fin m → (Fin s ↪ Fin n))
     (hdisj : Pairwise fun g h => Disjoint (Set.range (sites g)) (Set.range (sites h)))
     (U : Fin m → Matrix.unitaryGroup (Fin (q ^ s)) ℂ) (e : Equiv.Perm (Fin m)) :
-    (List.ofFn (fun g => placeUnitary q (sites (e g)) (U (e g)))).reverse.prod =
-      (List.ofFn (fun g => placeUnitary q (sites g) (U g))).reverse.prod := by
+    (List.ofFn (fun g => localGate q (sites (e g)) (U (e g)))).reverse.prod =
+      (List.ofFn (fun g => localGate q (sites g) (U g))).reverse.prod := by
   have hdisj' : Pairwise fun g h =>
       Disjoint (Set.range (sites (e g))) (Set.range (sites (e h))) :=
     fun g h hgh => hdisj (e.injective.ne hgh)
@@ -119,10 +119,10 @@ theorem placed_product_comp_perm_of_disjoint {m : ℕ} (q : ℕ)
   exact ⟨fun h g => by simpa using h (e.symm g), fun h g => h (e g)⟩
 
 /-- Gates on disjoint supports commute. -/
-theorem placeUnitary_commute_of_disjoint (q : ℕ) (sites₁ sites₂ : Fin s ↪ Fin n)
+theorem localGate_commute_of_disjoint (q : ℕ) (sites₁ sites₂ : Fin s ↪ Fin n)
     (h : Disjoint (Set.range sites₁) (Set.range sites₂))
     (U V : Matrix.unitaryGroup (Fin (q ^ s)) ℂ) :
-    Commute (placeUnitary q sites₁ U) (placeUnitary q sites₂ V) := by
+    Commute (localGate q sites₁ U) (localGate q sites₂ V) := by
   have hdisj : Pairwise fun g h : Fin 2 =>
       Disjoint (Set.range (![sites₁, sites₂] g)) (Set.range (![sites₁, sites₂] h)) := by
     intro g h' hgh
@@ -142,10 +142,10 @@ theorem circuitMoment_comp_perm_of_disjoint {m k : ℕ} (q : ℕ)
   have hmp := (measurePreserving_piCongrLeft
     (fun _ : Fin m => haarProb (q ^ s)) e.symm).integral_comp'
       (fun U => vecActOn (k := k)
-        (List.ofFn (fun g => placeUnitary q (sites (e g)) (U g))).reverse.prod)
+        (List.ofFn (fun g => localGate q (sites (e g)) (U g))).reverse.prod)
   calc
     _ = ∫ U, vecActOn (k := k)
-        (List.ofFn (fun g => placeUnitary q (sites (e g)) (U (e g)))).reverse.prod
+        (List.ofFn (fun g => localGate q (sites (e g)) (U (e g)))).reverse.prod
         ∂Measure.pi (fun _ : Fin m => haarProb (q ^ s)) := by
       simpa [MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply] using hmp.symm
     _ = _ := integral_congr_ae (Filter.Eventually.of_forall fun U =>
@@ -171,11 +171,11 @@ theorem circuitMoment_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
     have hdisj' : Pairwise fun g h : Fin m =>
         Disjoint (Set.range (sites g.succ)) (Set.range (sites h.succ)) :=
       fun g h hgh => hdisj ((Fin.succ_injective m).ne hgh)
-    let A := ∫ U, vecActOn (k := k) (placeUnitary q (sites 0) U) ∂haarProb (q ^ s)
+    let A := ∫ U, vecActOn (k := k) (localGate q (sites 0) U) ∂haarProb (q ^ s)
     have hstep : circuitMoment q k sites = circuitMoment q k (fun i => sites i.succ) * A := by
       simp only [circuitMoment, List.ofFn_succ, List.reverse_cons,
         List.prod_append, List.prod_singleton, A]
-    have ha : A.adjoint = A := integral_vecActOn_comp_adjoint (placeUnitary q (sites 0))
+    have ha : A.adjoint = A := integral_vecActOn_comp_adjoint (localGate q (sites 0))
     have hcomm : Commute (circuitMoment q k (fun i => sites i.succ)) A := by
       have hself := circuitMoment_adjoint_of_disjoint (k := k) q sites hdisj
       rw [hstep, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp, ha,
@@ -183,7 +183,7 @@ theorem circuitMoment_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
       exact hself.symm
     rw [hstep]
     exact IsIdempotentElem.mul_of_commute hcomm (ih _ hdisj')
-      ((vecActOn.comp (placeUnitary q (sites 0))).integral_mul_self_eq (haarProb (q ^ s)))
+      ((vecActOn.comp (localGate q (sites 0))).integral_mul_self_eq (haarProb (q ^ s)))
 
 variable {m k : ℕ}
 
@@ -202,7 +202,7 @@ theorem pairwise_disjoint_sites (e : Fin m × Fin s ≃ Fin n) :
 /-- A covering layer has no complementary delta factor. -/
 private theorem placed_product_entry_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
     (U : Fin m → Matrix.unitaryGroup (Fin (q ^ s)) ℂ) (x y : Fin (q ^ n)) :
-    (List.ofFn (fun g => placeUnitary q
+    (List.ofFn (fun g => localGate q
       ((Function.Embedding.sectR g (Fin s)).trans e.toEmbedding) (U g))).reverse.prod x y =
       ∏ g, U g
         (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm x (e (g, a))))
@@ -222,7 +222,7 @@ private theorem vecActOn_placed_product_single_apply (q : ℕ)
     (p r : (Fin k → Fin (q ^ n)) × (Fin k → Fin (q ^ n))) :
     let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
       fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
-    vecActOn (k := k) (List.ofFn (fun g => placeUnitary q
+    vecActOn (k := k) (List.ofFn (fun g => localGate q
       ((Function.Embedding.sectR g (Fin s)).trans e.toEmbedding) (U g))).reverse.prod
       (EuclideanSpace.single r 1) p =
       ∏ g, vecActOn (k := k) (U g)

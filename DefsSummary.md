@@ -325,7 +325,7 @@ Source: [HaarLayers.lean](LeanHaar/Applications/MagicMonotone/HaarLayers.lean).
 
 | Names | Role |
 | --- | --- |
-| `layerUnitaryA`, `layerUnitaryB` | Sampled physical four-qubit layers, each an explicit product of two `placeUnitary` gates on its ordered matching. |
+| `layerUnitaryA`, `layerUnitaryB` | Sampled physical four-qubit layers, each an explicit product of two `localGate` gates on its ordered matching. |
 
 Sampling uses independent Haar two-qubit gates (`haarProb 4`), not a global
 four-qubit Haar gate (`haarProb 16`). The physical A-then-B product is `B * A`;
@@ -342,13 +342,13 @@ local dimensions and copy counts; circuit schedules have uniform gate arity.
 
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
-| [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `placeUnitary` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
+| [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
 | [HaarMoment](LeanHaar/Circuits/HaarMoment.lean) | `vecActOn` | Continuous monoid homomorphism representing tensor-power conjugation on vectorized operators; `vecActOn_endVec` connects it to core `actOn`. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitMoment` | Chronological product of local Haar averages, proved equal to the independent-sample integral. |
 | [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Site-wise copy permutations used in the layer formula and overlap factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 
-Coordinate regrouping stays local to `placeUnitary` and `sitePerm`. Placement uses
+Coordinate regrouping stays local to `localGate` and `sitePerm`. Placement uses
 Mathlib's `Unitary.map` to inherit the unitary-group laws. Site-permutation overlaps
 follow from composition, adjoints and the trace formula. Coordinates use Mathlib's
 `finFunctionFinEquiv`; site zero is the least significant digit. Local/global Haar

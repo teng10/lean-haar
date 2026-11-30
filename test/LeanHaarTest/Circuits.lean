@@ -29,8 +29,8 @@ local notation "sitesB" => (fun g : Fin 2 =>
 -- This statement uses no commutativity assumption: the first listed gate acts first.
 theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
     circuitMoment q k ![first, second] =
-      (∫ U, vecActOn (k := k) (placeUnitary q second U) ∂haarProb (q ^ s)) *
-        (∫ U, vecActOn (k := k) (placeUnitary q first U) ∂haarProb (q ^ s)) := by
+      (∫ U, vecActOn (k := k) (localGate q second U) ∂haarProb (q ^ s)) *
+        (∫ U, vecActOn (k := k) (localGate q first U) ∂haarProb (q ^ s)) := by
   simp [circuitMoment, List.ofFn_succ]
 
 -- Reusing one placement still samples two independent unitary variables.
@@ -58,14 +58,14 @@ private def singleSite : (Fin 1 ↪ Fin 3) where
   inj' _ _ _ := Subsingleton.elim _ _
 
 theorem aboveLocalDimensionIdempotent :
-    (∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2) *
-      (∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2) =
-        ∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2 :=
-  (vecActOn.comp (placeUnitary 2 singleSite)).integral_mul_self_eq (haarProb 2)
+    (∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2) *
+      (∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2) =
+        ∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2 :=
+  (vecActOn.comp (localGate 2 singleSite)).integral_mul_self_eq (haarProb 2)
 
 theorem aboveLocalDimensionAdjoint :
-    (∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2).adjoint =
-      ∫ U, vecActOn (k := 5) (placeUnitary 2 singleSite U) ∂haarProb 2 :=
+    (∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2).adjoint =
+      ∫ U, vecActOn (k := 5) (localGate 2 singleSite U) ∂haarProb 2 :=
   integral_vecActOn_comp_adjoint _
 
 -- Two one-site gates leave the third site uncovered.
@@ -96,10 +96,10 @@ private def wrapSites : (Fin 2 ↪ Fin 4) := Function.Embedding.embFinTwo (a := 
 
 -- The wrapping gate takes site 3 as its first input and site 0 as its second.
 theorem wrapEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin 4 → Fin 2) :
-    placeUnitary 2 wrapSites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) =
+    localGate 2 wrapSites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) =
       U (finFunctionFinEquiv ![x 3, x 0]) (finFunctionFinEquiv ![y 3, y 0]) *
         if x 1 = y 1 ∧ x 2 = y 2 then 1 else 0 := by
-  rw [placeUnitary_apply]
+  rw [localGate_apply]
   have hread (z : Fin 4 → Fin 2) : z ∘ wrapSites = ![z 3, z 0] := by
     funext a
     fin_cases a <;> rfl
@@ -112,11 +112,11 @@ theorem wrapEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin 4 → F
 -- A changed site outside that wrapping block forces a zero matrix entry.
 theorem wrapOutsideEntry (U : Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ) (x y : Fin 4 → Fin 2)
     (h : x 1 ≠ y 1) :
-    placeUnitary 2 wrapSites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) = 0 := by
+    localGate 2 wrapSites U (finFunctionFinEquiv x) (finFunctionFinEquiv y) = 0 := by
   have hout : (1 : Fin 4) ∉ Set.range wrapSites := by
     change ¬ ∃ a, wrapSites a = 1
     decide
-  exact placeUnitary_apply_eq_zero 2 wrapSites U x y 1 hout h
+  exact localGate_apply_eq_zero 2 wrapSites U x y 1 hout h
 
 -- Site 0 is the least significant digit in the public register encoding.
 theorem registerDigitOrder :
@@ -127,7 +127,7 @@ theorem registerDigitOrder :
 theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ) (sites : Fin length → (Fin s ↪ Fin n))
     (X : Module.End ℂ (TensV (q ^ n) k)) :
     circuitMoment q k sites (endVec X) =
-      ∫ samples, endVec (actOn X ((List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod))
+      ∫ samples, endVec (actOn X ((List.ofFn (fun i => localGate q (sites i) (samples i))).reverse.prod))
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
   circuitMoment_endVec q k sites X
 
@@ -135,7 +135,7 @@ theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ) (sites : Fin length
 theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ) (sites : Fin length → (Fin s ↪ Fin n))
     (X : Module.End ℂ (TensV (q ^ n) k)) (i j : Fin k → Fin (q ^ n)) :
     toEndMatrix (q ^ n) k ((endVec.symm.conj ((circuitMoment q k sites)).toLinearMap) X) i j =
-      ∫ samples, toEndMatrix (q ^ n) k (actOn X ((List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod)) i j
+      ∫ samples, toEndMatrix (q ^ n) k (actOn X ((List.ofFn (fun i => localGate q (sites i) (samples i))).reverse.prod)) i j
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   rw [LinearEquiv.conj_apply_apply]
   rw [LinearEquiv.symm_symm, ContinuousLinearMap.coe_coe,
@@ -234,8 +234,8 @@ end LeanHaarTest
 /-- info: 'SchurWeyl.Circuits.integral_vecActOn_circuit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms SchurWeyl.Circuits.integral_vecActOn_circuit
 
-/-- info: 'SchurWeyl.Circuits.placeUnitary_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.placeUnitary_apply
+/-- info: 'SchurWeyl.Circuits.localGate_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms SchurWeyl.Circuits.localGate_apply
 
 /-- info: 'LeanHaarTest.aboveLocalDimensionIdempotent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms LeanHaarTest.aboveLocalDimensionIdempotent

@@ -153,7 +153,7 @@ laws are kept with their objects and the covering-layer result.
 ```mermaid
 flowchart TD
   Core["Core Haar + vectorization"] --> H["HaarMoment: vecActOn"]
-  L["LocalGate: placeUnitary"] --> C["Circuit: circuitMoment"]
+  L["LocalGate: localGate"] --> C["Circuit: circuitMoment"]
   H --> C
   P["SitePermutation: sitePerm"] --> D["Layer: covering-layer formula"]
   C --> D

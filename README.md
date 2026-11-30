@@ -69,7 +69,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.Schedule` | Use `(List.ofFn gates).reverse.prod`; circuit integration and append laws live in `LeanHaar.Circuits.Circuit`. |
 | `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is in `LeanHaar.Applications.MagicMonotone.HaarLayers`. |
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
-| `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `placeUnitary` constructs the local gate directly using Mathlib tensor/reindexing operations. |
+| `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `localGate` constructs the local gate directly using Mathlib tensor/reindexing operations. |
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Retained action and Haar results are in `LeanHaar.Circuits.HaarMoment`; the unused tensor-averaging route is retired. |
 | `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. The former `endVecEquiv` is now `endVec`; use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
@@ -90,10 +90,11 @@ The unused `HilbertSpace` wrapper, `Example` smoke test, original wrapper-based
 Schur example, and two duplicate Pauli-twirling implementations were retired.
 Their history remains in Git. No forwarding modules preserve the old imports.
 
-The circuit API has four constructions: `placeUnitary`, bundled `vecActOn`,
+The circuit API has four constructions: `localGate`, bundled `vecActOn`,
 `circuitMoment` and `sitePerm`. Mathlib supplies register coordinates, products,
 integrals and operator transport. The [circuit guide](docs/Circuits.md) gives examples.
 MagicMonotone uses the shared layer theorem with its own four-qubit matchings.
+`placeUnitary` and its `placeUnitary_*` lemmas are now `localGate` and `localGate_*`.
 The entrywise integral theorem is `circuitMoment_endVec_apply` (formerly
 `circuitChannel_entry`); sampled-action integrability is `integrable_vecActOn_circuit`
 (formerly `integrable_circuitAction`). The coordinate factorization lemma

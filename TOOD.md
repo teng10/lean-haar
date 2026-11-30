@@ -304,7 +304,7 @@ Historical step, superseded by the shared circuit route below.
   `Circuits`. The four-qubit layer proofs use the general covering-layer formula;
   the application has four modules and retains its paper equations.
 - [x] Remove the unused alternate tensor-averaging route and `EuclideanTensor`.
-  Keep the physical tensor product used by `placeUnitary`.
+  Keep the physical tensor product used by `localGate`.
 - [x] Add only the `sitePerm_const` semantic bridge and `endVec_apply` computation
   rule; simplify private helpers and scope the required recursion overrides.
 - [x] Correct proof-route documentation and expose the circuit guide in the README.

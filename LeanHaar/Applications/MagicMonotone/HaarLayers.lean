@@ -33,12 +33,12 @@ local notation "sitesB" => (fun g : Fin 2 =>
 /-- Two independent two-qubit samples give the adjoint moment of their ordered placements. -/
 private theorem integral_vecActOn_two_gates (sites : Fin 2 → (Fin 2 ↪ Fin 4)) :
     (∫ p, vecActOn (k := 4)
-      (star (placeUnitary 2 (sites 1) p.2 * placeUnitary 2 (sites 0) p.1))
+      (star (localGate 2 (sites 1) p.2 * localGate 2 (sites 0) p.1))
       ∂((haarProb 4).prod (haarProb 4))) = (circuitMoment 2 4 sites).adjoint := by
   rw [← integral_vecActOn_star_circuit]
   rw [← (measurePreserving_finTwoArrow (haarProb 4)).integral_comp'
     (fun p => vecActOn (k := 4)
-      (star (placeUnitary 2 (sites 1) p.2 * placeUnitary 2 (sites 0) p.1)))]
+      (star (localGate 2 (sites 1) p.2 * localGate 2 (sites 0) p.1)))]
   exact integral_congr_ae (Filter.Eventually.of_forall fun samples => by
     simp [List.ofFn_succ])
 
@@ -99,25 +99,25 @@ private theorem circuitMoment_eq_layerB : circuitMoment 2 4 sitesB = layerB := b
 the least significant bit of the local gate index. -/
 def layerUnitaryA (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ) :
     Matrix.unitaryGroup (Fin 16) ℂ :=
-  placeUnitary 2 (sitesA 1) p.2 *
-    placeUnitary 2 (sitesA 0) p.1
+  localGate 2 (sitesA 1) p.2 *
+    localGate 2 (sitesA 0) p.1
 
 /-- `p.1` acts on `(1,2)` and `p.2` on `(3,0)`. The first qubit in each pair is
 the least significant bit of the local gate index, so the wrapping gate reads qubit 3 first. -/
 def layerUnitaryB (p : Matrix.unitaryGroup (Fin 4) ℂ × Matrix.unitaryGroup (Fin 4) ℂ) :
     Matrix.unitaryGroup (Fin 16) ℂ :=
-  placeUnitary 2 (sitesB 1) p.2 *
-    placeUnitary 2 (sitesB 0) p.1
+  localGate 2 (sitesB 1) p.2 *
+    localGate 2 (sitesB 0) p.1
 
 /-- The layer-A gate depends continuously on its two samples. -/
 theorem continuous_layerUnitaryA : Continuous layerUnitaryA :=
-  ((placeUnitary 2 (sitesA 1)).continuous.comp continuous_snd).mul
-    ((placeUnitary 2 (sitesA 0)).continuous.comp continuous_fst)
+  ((localGate 2 (sitesA 1)).continuous.comp continuous_snd).mul
+    ((localGate 2 (sitesA 0)).continuous.comp continuous_fst)
 
 /-- The layer-B gate depends continuously on its two samples. -/
 theorem continuous_layerUnitaryB : Continuous layerUnitaryB :=
-  ((placeUnitary 2 (sitesB 1)).continuous.comp continuous_snd).mul
-    ((placeUnitary 2 (sitesB 0)).continuous.comp continuous_fst)
+  ((localGate 2 (sitesB 1)).continuous.comp continuous_snd).mul
+    ((localGate 2 (sitesB 0)).continuous.comp continuous_fst)
 
 /-- Two independent two-qubit Haar gates give the existing layer-A fourth moment.
 The inverse conjugations are the physical Heisenberg action. -/

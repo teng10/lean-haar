@@ -5,7 +5,7 @@ tensor action, vectorization and Weingarten coefficients.
 
 | Construction | Meaning |
 | --- | --- |
-| `placeUnitary q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
+| `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
 | `vecActOn U` | Conjugation by `U` on every copy, expressed as a continuous linear operator on vectorized operators. |
 | `circuitMoment q k sites` | Average the circuit with independent local Haar gates at the specified occurrences. |
 | `sitePerm q σ` | Apply copy permutation `σ j` at site `j`; these operators appear in the layer expansion. |
@@ -13,7 +13,7 @@ tensor action, vectorization and Weingarten coefficients.
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
 `LeanHaar.Circuits.Layer` for disjoint-layer laws and Weingarten evaluation.
 
-`placeUnitary` places a physical gate before taking tensor powers: it tensors the
+`localGate` places a physical gate before taking tensor powers: it tensors the
 local gate by identity and reorders coordinates to match the chosen sites.
 `diagAction` then repeats the resulting whole-register operator across copies.
 The construction uses Mathlib's `Unitary.map` for the unitary-group laws.
@@ -32,7 +32,7 @@ has local dimension `q`. Occurrences can overlap, repeat, or leave sites untouch
 The sampled unitary is the ordinary product
 
 ```lean
-(List.ofFn (fun i => placeUnitary q (sites i) (samples i))).reverse.prod
+(List.ofFn (fun i => localGate q (sites i) (samples i))).reverse.prod
 ```
 
 The reversal fixes chronology: gates listed as A then B act as `B * A`.
@@ -98,7 +98,7 @@ e : Fin m × Fin s ≃ Fin n
 Here `e (g, a)` is local site `a` of gate `g`. Gate ownership is `(e.symm i).1`.
 `circuitMoment_eq_weingarten_sum q hk e`, with `hk : k ≤ q ^ s`, expands the
 layer moment using the inverse local Weingarten Gram matrix and `sitePerm` kets.
-The full covering proof uses the configuration entry formula for `placeUnitary`.
+The full covering proof uses the configuration entry formula for `localGate`.
 No separate partition structure or lookup function is required.
 
 Register coordinates use Mathlib's `finFunctionFinEquiv`; site zero is the least

@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-11-30: **37 library modules,
-70 explicit definitions/abbreviations (65 public, 5 private), and
+69 explicit definitions/abbreviations (65 public, 4 private), and
 13 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -80,14 +80,6 @@ Source: [DCT.lean](LeanHaar/DCT.lean).
 
 The proof uses `Representation.asAlgebraHom` for the group-algebra action.
 Its semisimplicity and density helpers are private theorems.
-
-### PermutationCentralizer — 1 private definition
-
-Source: [PermutationCentralizer.lean](LeanHaar/PermutationCentralizer.lean).
-
-| Name | Role |
-| --- | --- |
-| `pairCount` | Joint multiplicities of index pairs, as finitely supported polynomial exponents. Classifies the permutation orbits used by the polynomial proof. |
 
 ### WeingartenInverse — 1 definition
 

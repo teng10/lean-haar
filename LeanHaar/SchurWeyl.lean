@@ -41,7 +41,7 @@ variable {d k : ℕ}
 
 /-- The linear span of `permImage` is contained in the centralizer of `diagImage`
 (easy direction of Schur-Weyl). -/
-theorem span_permImage_le_centralizer_diagImage :
+theorem span_permImage_subset_centralizer_diagImage :
     (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))) ⊆
     (diagImage d k).centralizer := by
   have hc : permImage d k ⊆ ↑(Subalgebra.centralizer ℂ (diagImage d k)).toSubmodule := by
@@ -59,7 +59,7 @@ theorem span_permImage_le_centralizer_diagImage :
 The polynomial description of the permutation centralizer places an operator
 commuting with `diagImage` in the double centralizer of the permutation span;
 the double-centralizer theorem then places it in the permutation span itself. -/
-theorem centralizer_diagImage_le_span_permImage :
+theorem centralizer_diagImage_subset_span_permImage :
     (diagImage d k).centralizer ⊆
     (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))) := by
   intro X hX
@@ -67,7 +67,7 @@ theorem centralizer_diagImage_le_span_permImage :
     intro Y hY
     have hY' : Y ∈ (permImage d k).centralizer := by
       intro z hz; exact hY z (Submodule.subset_span hz)
-    have hY_diag := centralizer_permImage_le_span_diagImage hY'
+    have hY_diag := centralizer_permImage_subset_span_diagImage hY'
     revert hY_diag
     apply Submodule.span_induction
     · intro y hy; obtain ⟨g, rfl⟩ := hy; exact hX _ ⟨g, rfl⟩
@@ -86,8 +86,8 @@ Both sides are subspaces of `Module.End ℂ (TensV d k)`: `Subalgebra.centralize
 centralizer as a subalgebra, and `toSubmodule` forgets its multiplication. -/
 theorem schur_weyl :
     (Subalgebra.centralizer ℂ (diagImage d k)).toSubmodule = Submodule.span ℂ (permImage d k) :=
-  le_antisymm centralizer_diagImage_le_span_permImage
-    span_permImage_le_centralizer_diagImage
+  le_antisymm centralizer_diagImage_subset_span_permImage
+    span_permImage_subset_centralizer_diagImage
 
 end SchurWeyl
 

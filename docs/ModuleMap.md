@@ -54,8 +54,8 @@ Here, the diagonal action means applying the same arbitrary map to every tensor 
 flowchart TD
   T["TensorPower"] --> M["TensorPower/Matrix"]
   T --> C["Commutation"]
-  M --> D["DCT"]
-  M --> P["PermutationCentralizer"]
+  T --> D["DCT"]
+  T --> P["PermutationCentralizer"]
   C --> S["SchurWeyl"]
   D --> S
   P --> S
@@ -72,12 +72,12 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; gives basic conversion laws, action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives centralizer proofs, integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; gives basic conversion laws, action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
 | [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment`, tensor trace calculations and two-copy sectors together. It imports no Haar or Weingarten module. |
 | [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
-| [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Proves monomial coefficient independence, then identifies operators commuting with permutations as combinations of diagonal tensor actions. | Provides the polynomial half of duality for all `d,k`. Includes the former `PolyIndep` theorem under its unchanged public name. |
+| [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Identifies operators commuting with permutations as combinations of diagonal tensor actions, without coordinates: tensor products of maps span all operators, and polarization rewrites their symmetrizations. | Provides the polynomial half of duality for all `d,k`. Its general lemmas (`MultilinearMap.polarization`, `PiTensorProduct.span_range_map_eq_top`, `PiTensorProduct.reindex_arrowCongr_map`, `PiTensorProduct.reindex_conj_map`) use only Mathlib notions. |
 | [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private. |
 | [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer(diagImage) = span(permImage)`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |

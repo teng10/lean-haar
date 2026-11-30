@@ -6,9 +6,10 @@ import Aesop
 import Mathlib.Algebra.Module.Equiv.Basic
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.RepresentationTheory.Maschke
+import Mathlib.LinearAlgebra.PiTensorProduct.Finite
 import Mathlib.Tactic
 
-import LeanHaar.TensorPower.Matrix
+import LeanHaar.TensorPower
 
 /-!
 # Double Commutant Theorem for the Permutation Algebra

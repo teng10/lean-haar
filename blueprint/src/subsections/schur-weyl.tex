@@ -142,43 +142,65 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
   If $g \in \text{End}(V)$ is a diagonal operator with entries $f$, then $g^{\otimes k}$ is a diagonal operator with entries $\prod_{m=1}^k f(I(m))$.
 \end{lemma}
 
-\begin{lemma}[Monomial Coefficient Independence]\label{lem:monomial_coeff_zero_of_eval_zero}
-  \lean{monomial_coeff_zero_of_eval_zero}\leanok
-  If a linear combination of distinct monomials in $d^2$ variables over $\mathbb{C}$ evaluates to zero at all points, then all coefficients are zero.
+{\chat
+\begin{lemma}[Polarization]\label{lem:polarization}
+  \lean{MultilinearMap.polarization}\leanok
+  Let $f$ be a multilinear map of $n$ arguments in a module $M$, and let $v_1,\dots,v_n\in M$. Then
+  \begin{equation}
+    \sum_{\sigma\in S_n} f(v_{\sigma(1)},\dots,v_{\sigma(n)})
+      =\sum_{S\subseteq[n]}(-1)^{n-|S|}\,
+        f\Big(\sum_{i\in S}v_i,\dots,\sum_{i\in S}v_i\Big).
+  \end{equation}
 \end{lemma}
 
-{\chat
-The proof groups pairs of index functions $I,J:[k]\to[d]$ by their
-pair multiplicities
-\[
-  c_{I,J}(a,b)=\#\{m\mid (I(m),J(m))=(a,b)\}.
-\]
-These multiplicities classify the simultaneous permutation orbits: two pairs
-have the same multiplicities if and only if one is obtained from the other by
-precomposing both indices with a permutation. Hence, if $X$ commutes with all
-$W_\sigma$, its entries $X_{I,J}$ are constant on each such class. The product
-in the diagonal-action matrix formula is the corresponding monomial:
-\[
-  \prod_{m=1}^k g_{I(m),J(m)}
-    =\prod_{(a,b)\in[d]^2}g_{a,b}^{c_{I,J}(a,b)}.
-\]
-The pair-count definition, orbit classification and regrouping lemmas are
-private auxiliaries in the Lean proof.
+By multilinearity, $f(\sum_{i\in S}v_i,\dots,\sum_{i\in S}v_i)$ is the sum of
+$f(v_{r(1)},\dots,v_{r(n)})$ over all maps $r:[n]\to S$. Inclusion--exclusion
+over the values that $r$ misses shows that the signed sum over $S$ keeps exactly
+the surjective maps $r:[n]\to[n]$, which are the permutations.
 
-% Separation uses Submodule.exists_le_ker_of_notMem.
-Suppose that $X$ does not belong to $\text{Span}(\mathcal{D}_{d,k})$.
-Mathlib's separation theorem gives a linear
-functional $\varphi$ vanishing on this span with $\varphi(X)\ne0$.
-Write $\varphi(T)=\sum_{I,J}C_{I,J}T_{I,J}$. Vanishing on every
-$g^{\otimes k}$ and monomial independence force
-$\sum_{c_{I,J}=c}C_{I,J}=0$ for every pair-multiplicity class $c$.
-Since $X_{I,J}$ is constant on each class, regrouping the sum gives
-$\varphi(X)=0$, a contradiction.
-} % end revision color
+\begin{lemma}[Tensor Products of Operators Span]\label{lem:span_range_map_eq_top}
+  \lean{PiTensorProduct.span_range_map_eq_top}\leanok
+  Let $M_1,\dots,M_n$ be finite free modules and $N_1,\dots,N_n$ arbitrary modules
+  over a commutative ring. The maps $A_1\otimes\dots\otimes A_n$ with
+  $A_i\in\text{Hom}(M_i,N_i)$ span
+  $\text{Hom}(M_1\otimes\dots\otimes M_n,\,N_1\otimes\dots\otimes N_n)$.
+  In particular, for finite-dimensional vector spaces the operators
+  $A_1\otimes\dots\otimes A_n$ span $\text{End}(M_1\otimes\dots\otimes M_n)$.
+\end{lemma}
 
-{\chat
-\begin{theorem}[First Fundamental Theorem]\label{thm:centralizer_permImage_le_span_diagImage}
-  \lean{SchurWeyl.centralizer_permImage_le_span_diagImage}\uses{lem:monomial_coeff_zero_of_eval_zero, lem:permAction_tensorBasis, lem:toEndMatrix_diagAction, def:toEndMatrix, def:permImage, def:diagImage}\leanok
+Every linear map out of a finite free module is a sum of rank-one maps
+$x\mapsto\varphi(x)\,y$. Pure tensors span $M_1\otimes\dots\otimes M_n$, and the
+functionals $\varphi_1\otimes\dots\otimes\varphi_n$ span its dual. The rank-one
+map built from $\varphi_1\otimes\dots\otimes\varphi_n$ and
+$y_1\otimes\dots\otimes y_n$ is the tensor product of the rank-one maps
+built from the pairs $\varphi_i$, $y_i$.
+
+\begin{lemma}[Conjugating Tensor Products by Permutations]\label{lem:reindex_conj_map}
+  \lean{PiTensorProduct.reindex_conj_map, PiTensorProduct.reindex_arrowCongr_map}\uses{def:permAction}\leanok
+  For a permutation $\sigma\in S_k$ and operators $A_1,\dots,A_k\in\text{End}(V)$,
+  \begin{equation}
+    W_\sigma\,(A_1\otimes\dots\otimes A_k)\,W_\sigma^{-1}
+      =A_{\sigma^{-1}(1)}\otimes\dots\otimes A_{\sigma^{-1}(k)}.
+  \end{equation}
+  The Lean statements hold for any reindexing of a tensor product; the general
+  form transports maps between two families of modules.
+\end{lemma}
+
+Let $X$ commute with every $W_\sigma$. Then
+$X=\frac{1}{k!}\sum_{\sigma}W_\sigma XW_\sigma^{-1}$. The symmetrization
+$Y\mapsto\sum_\sigma W_\sigma YW_\sigma^{-1}$ is linear, so by
+Lemma~\ref{lem:span_range_map_eq_top} it suffices to show that it sends each
+$A_1\otimes\dots\otimes A_k$ into $\text{Span}(\mathcal{D}_{d,k})$. By
+Lemma~\ref{lem:reindex_conj_map} the image is
+$\sum_\sigma A_{\sigma(1)}\otimes\dots\otimes A_{\sigma(k)}$.
+Lemma~\ref{lem:polarization}, applied to the multilinear map
+$(A_1,\dots,A_k)\mapsto A_1\otimes\dots\otimes A_k$, rewrites this sum as
+$\sum_{S\subseteq[k]}(-1)^{k-|S|}\big(\sum_{i\in S}A_i\big)^{\otimes k}$,
+a linear combination of diagonal operators. The proof uses no matrix
+coordinates.
+
+\begin{theorem}[First Fundamental Theorem]\label{thm:centralizer_permImage_subset_span_diagImage}
+  \lean{SchurWeyl.centralizer_permImage_subset_span_diagImage}\uses{lem:polarization, lem:span_range_map_eq_top, lem:reindex_conj_map, def:permImage, def:diagImage, def:diagAction}\leanok
   The centralizer of the permutation action is contained in the span of the diagonal image:
   \begin{equation}
     \text{Comm}(\mathcal{P}_{d,k}) \subseteq \text{Span}(\mathcal{D}_{d,k})
@@ -235,8 +257,8 @@ $X$ in the double commutant of $A$, and the preceding inclusion puts it in $A$.
 } % end revision color
 
 {\chat
-\begin{theorem}[Hard Direction of Schur-Weyl Duality]\label{thm:centralizer_diagImage_le_span_permImage}
-  \lean{SchurWeyl.centralizer_diagImage_le_span_permImage}\uses{thm:centralizer_permImage_le_span_diagImage, thm:double_centralizer_permImage, def:diagImage, def:permImage}\leanok
+\begin{theorem}[Hard Direction of Schur-Weyl Duality]\label{thm:centralizer_diagImage_subset_span_permImage}
+  \lean{SchurWeyl.centralizer_diagImage_subset_span_permImage}\uses{thm:centralizer_permImage_subset_span_diagImage, thm:double_centralizer_permImage, def:diagImage, def:permImage}\leanok
   The centralizer of the diagonal image is contained in the span of the permutation image:
   \begin{equation}
     \text{Comm}(\mathcal{D}_{d,k}) \subseteq \text{Span}(\mathcal{P}_{d,k})
@@ -244,8 +266,8 @@ $X$ in the double commutant of $A$, and the preceding inclusion puts it in $A$.
 \end{theorem}
 } % end revision color
 
-\begin{theorem}[Easy Direction of Schur-Weyl Duality]\label{thm:span_permImage_le_centralizer_diagImage}
-  \lean{SchurWeyl.span_permImage_le_centralizer_diagImage}\uses{def:permImage, def:diagImage, thm:permImage_subset_centralizer_diagImage}\leanok
+\begin{theorem}[Easy Direction of Schur-Weyl Duality]\label{thm:span_permImage_subset_centralizer_diagImage}
+  \lean{SchurWeyl.span_permImage_subset_centralizer_diagImage}\uses{def:permImage, def:diagImage, thm:permImage_subset_centralizer_diagImage}\leanok
   The span of the permutation image is contained in the centralizer of the diagonal image:
   \begin{equation}
     \text{Span}(\mathcal{P}_{d,k}) \subseteq \text{Comm}(\mathcal{D}_{d,k})
@@ -253,7 +275,7 @@ $X$ in the double commutant of $A$, and the preceding inclusion puts it in $A$.
 \end{theorem}
 
 \begin{theorem}[Schur-Weyl Duality]\label{thm:schur_weyl}
-  \lean{SchurWeyl.schur_weyl}\uses{thm:centralizer_diagImage_le_span_permImage, thm:span_permImage_le_centralizer_diagImage, def:diagImage, def:permImage}\leanok
+  \lean{SchurWeyl.schur_weyl}\uses{thm:centralizer_diagImage_subset_span_permImage, thm:span_permImage_subset_centralizer_diagImage, def:diagImage, def:permImage}\leanok
   The centralizer of the diagonal image is exactly equal to the span of the permutation image:
   \begin{equation}
     \text{Comm}(\mathcal{D}_{d,k}) = \text{Span}(\mathcal{P}_{d,k})

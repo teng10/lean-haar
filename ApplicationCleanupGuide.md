@@ -218,3 +218,11 @@ inventories and usage guides.
 Keep project-specific plans, findings, validation evidence and history in separate
 review records. Distinguish proposed work from completed work; keep this guide
 focused on reusable design principles.
+
+### Commit completed changes
+
+Commit every completed, verified change automatically, including documentation-only
+updates. Finish applicable checks, independent review and reader-facing
+documentation updates first. Stage only the task's changes; use selective staging
+when files also contain unrelated edits. Include the agreed co-author signature
+and report the commit hash and any work left uncommitted.

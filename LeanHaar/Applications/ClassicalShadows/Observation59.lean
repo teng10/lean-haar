@@ -141,11 +141,9 @@ theorem haarMeasurementChannel_leftInverse [Fact (2 ≤ d)]
     (ρ : Module.End ℂ (Fin d → ℂ)) :
     ((d : ℂ) + 1) • haarMeasurementChannel d ρ -
         LinearMap.trace ℂ (Fin d → ℂ) (haarMeasurementChannel d ρ) • LinearMap.id = ρ := by
-  simpa only [LinearMap.comp_apply, LinearMap.id_apply,
-    LinearMap.depolarizingChannel_apply, LinearMap.depolarizingChannelInv_apply,
-    haarMeasurementChannel_apply] using
-    congrArg (fun f => f ρ) (LinearMap.depolarizingChannelInv_comp
-      (V := Fin d → ℂ) (d : ℂ) (by simp) (Nat.cast_add_one_ne_zero d))
+  exact ((LinearMap.trace_add_id_inverse_iff (d : ℂ) (by simp)
+    (Nat.cast_add_one_ne_zero d) ρ (haarMeasurementChannel d ρ)).mp
+      (haarMeasurementChannel_apply ρ)).symm
 
 /-- **Observation 59**, inverse formula: applying the Haar measurement channel after
 `ρ ↦ (d + 1)ρ - Tr(ρ) I` also recovers the input operator. -/
@@ -153,11 +151,9 @@ theorem haarMeasurementChannel_rightInverse [Fact (2 ≤ d)]
     (ρ : Module.End ℂ (Fin d → ℂ)) :
     haarMeasurementChannel d
       (((d : ℂ) + 1) • ρ - LinearMap.trace ℂ (Fin d → ℂ) ρ • LinearMap.id) = ρ := by
-  simpa only [LinearMap.comp_apply, LinearMap.id_apply,
-    LinearMap.depolarizingChannel_apply, LinearMap.depolarizingChannelInv_apply,
-    haarMeasurementChannel_apply] using
-    congrArg (fun f => f ρ) (LinearMap.depolarizingChannel_comp_inv
-      (V := Fin d → ℂ) (d : ℂ) (by simp) (Nat.cast_add_one_ne_zero d))
+  rw [haarMeasurementChannel_apply]
+  exact ((LinearMap.trace_add_id_inverse_iff (d : ℂ) (by simp)
+    (Nat.cast_add_one_ne_zero d) _ ρ).mpr rfl).symm
 
 /-! ### Born-weighted Haar reconstruction -/
 

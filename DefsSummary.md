@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-11-30: **40 library modules,
-79 explicit definitions/abbreviations (74 public, 5 private), and
+74 explicit definitions/abbreviations (69 public, 5 private), and
 15 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -190,36 +190,29 @@ real-valuedness and the corresponding integrability facts.
 The algebraic helpers below import only Mathlib and retain general field/module
 types. Their maintained consumers are the finite and Haar shadow calculations.
 
-### TraceContractions — 4 definitions
+### TraceContractions — 1 definition
 
 Source: [TraceContractions.lean](LeanHaar/Applications/ClassicalShadows/TraceContractions.lean).
 Names are under `LinearMap`.
 
 | Name | Type or operation |
 | --- | --- |
-| `traceMulLeft` | Linear functional `X ↦ Tr(A X)`, using the existing trace and multiplication maps. |
-| `partialTraceFirst` | Linear contraction `X ⊗ Y ↦ Tr(ρ X) • Y`. |
-| `doubleTraceContract` | Linear contraction `X ⊗ Y ↦ Tr(A X) Tr(B Y)`. |
-| `tripleTraceContract` | Three-factor version on the right-associated tensor product. |
+| `partialTraceFirst` | Linear contraction `X ⊗ Y ↦ Tr(ρ X) • Y`, with the remaining factor in any module. |
 
-These maps act on formal tensors of endomorphism spaces. A partial-trace
-interpretation on endomorphisms of a tensor-product state space needs an identification
-between those spaces.
+Observation 58 contracts the second moment once. For the third moment `T₃`,
+it uses `Tr(B ∘ partialTraceFirst B (partialTraceFirst ρ T₃))`, where `B = M⁻¹(O)`.
+These are formal tensors of endomorphisms; no identification with operators on a
+tensor-product state space is assumed.
 
-### DepolarizingChannel — 2 definitions
+### DepolarizingChannel — no definitions
 
 Source: [DepolarizingChannel.lean](LeanHaar/Applications/ClassicalShadows/DepolarizingChannel.lean).
-Names are under `LinearMap`, over an arbitrary field and module.
 
-| Name | Type or operation |
-| --- | --- |
-| `depolarizingChannel` | Linear map `X ↦ (δ + 1)⁻¹ • (Tr(X) I + X)`. |
-| `depolarizingChannelInv` | Candidate inverse `X ↦ (δ + 1) X − Tr(X) I`. |
-
-This is the isotropic formula used by the shadow measurement channel. The interface
-is algebraic, not a bundled physical channel; its inverse need not preserve positivity.
-
-The two inverse laws assume `Tr(I) = δ` and `δ + 1 ≠ 0`.
+`LinearMap.trace_add_id_inverse_iff` solves
+`Y = (δ + 1)⁻¹ • (Tr(X) I + X)` as `X = (δ + 1) Y - Tr(Y) I`,
+assuming `Tr(I) = δ` and `δ + 1 ≠ 0`. Observation 59 applies its two directions
+to the actual Haar measurement channel. The theorem is algebraic over an arbitrary
+field and module; it makes no positivity claim about the inverse expression.
 
 ### SnapshotEnsemble — 3 definitions
 
@@ -281,8 +274,8 @@ Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation5
 
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
 over outcomes. The channel formula, both inverse identities and Born-weighted
-unbiasedness follow under `[Fact (2 ≤ d)]`. The inverse uses the shared algebraic
-depolarizing map. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
+unbiasedness follow under `[Fact (2 ≤ d)]`. The inverse formulas use the inversion
+theorem in `DepolarizingChannel`. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
 not formally instantiated by this continuous Haar model.
 
 ## Magic monotone application

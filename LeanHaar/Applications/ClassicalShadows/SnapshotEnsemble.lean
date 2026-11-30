@@ -140,14 +140,20 @@ theorem measurementChannel_eq_partialTrace_secondTensorMoment (ρ : Module.End �
 
 Write `B = invChannel w S hM O`. Trace symmetry of the inverse rewrites
 `Tr(O M⁻¹(Sₓ))` as `Tr(B Sₓ)`. The square supplies two factors of `Sₓ`, while the
-coefficient `wₓ Tr(ρ Sₓ)` supplies the third. This uses an algebraic square rather than
+coefficient `wₓ Tr(ρ Sₓ)` supplies the third. Contract the leading factor against `ρ`,
+the next against `B`, and take the trace pairing of the last factor with `B`.
+This uses an algebraic square rather than
 an absolute square and requires no positivity or probability normalization. -/
 theorem sum_mul_observableEstimator_sq_eq (hM : Function.Bijective (measurementChannel w S))
     (ρ O : Module.End 𝕜 V) :
     ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2 =
-      LinearMap.tripleTraceContract ρ (invChannel w S hM O) (invChannel w S hM O)
-        (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) := by
-  simp only [map_sum, map_smul, LinearMap.tripleTraceContract_tmul,
+      LinearMap.trace 𝕜 V (invChannel w S hM O ∘ₗ
+        LinearMap.partialTraceFirst (invChannel w S hM O) (LinearMap.partialTraceFirst ρ
+          (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))))) := by
+  change _ = ((LinearMap.trace 𝕜 V).comp
+    (LinearMap.mulLeft 𝕜 (invChannel w S hM O))) _
+  simp only [map_sum, map_smul, LinearMap.partialTraceFirst_tmul]
+  simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, Module.End.mul_eq_comp,
     smul_eq_mul, observableEstimator]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [trace_comp_invChannel_comm w S hM O (S x)]
@@ -161,8 +167,9 @@ theorem observableEstimatorVariance_eq_thirdTensorMoment
     (hM : Function.Bijective (measurementChannel w S)) (ρ O : Module.End 𝕜 V) :
     (∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2) -
         LinearMap.trace 𝕜 V (O ∘ₗ ρ) ^ 2 =
-      LinearMap.tripleTraceContract ρ (invChannel w S hM O) (invChannel w S hM O)
-        (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) -
+      LinearMap.trace 𝕜 V (invChannel w S hM O ∘ₗ
+        LinearMap.partialTraceFirst (invChannel w S hM O) (LinearMap.partialTraceFirst ρ
+          (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))))) -
         LinearMap.trace 𝕜 V (O ∘ₗ ρ) ^ 2 := by
   rw [sum_mul_observableEstimator_sq_eq]
 

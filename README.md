@@ -77,8 +77,8 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; declaration names and namespaces are unchanged. |
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | `tensorOp`, `tensorPow`, `toEndMatrix_tensorOp`, `tensorOp_comp` and `diagAction_eq_tensorPow` are in `LeanHaar.TensorPower.Matrix`; `actOn_tensorOp` is in `LeanHaar.Haar`; the trace formulas, `diagAction_eq_tensorPow_toMatrix'` and `conjBy` are in `LeanHaar.TensorPower.Trace`. Names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarInvariance` | `LeanHaar.HaarInvariance`; statements and instance availability through explicit imports are unchanged. |
-| `LeanHaar.SupportingDocs.TraceContractions` | `LeanHaar.Applications.ClassicalShadows.TraceContractions`; names, general types and proofs are unchanged. |
-| `LeanHaar.SupportingDocs.DepolarizingChannel` | `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel`; the channel, inverse and inverse laws remain. The unused `depolarizingChannelEquiv` bundle is removed. |
+| `LeanHaar.SupportingDocs.TraceContractions` | `LeanHaar.Applications.ClassicalShadows.TraceContractions`; `partialTraceFirst` accepts any remaining module and is applied repeatedly for higher tensor moments. |
+| `LeanHaar.SupportingDocs.DepolarizingChannel` | `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel`; `LinearMap.trace_add_id_inverse_iff` supplies the inverse calculation without auxiliary channel definitions. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.HaarMoments` | General trace/integral bridge in `LeanHaar.Haar`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; inverse/commutator results in `LeanHaar.Applications.QML.CommutatorMoments`. Public names are unchanged. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | `LeanHaar.Applications.MagicMonotone.RankOneCalculus`; declaration names and proofs are unchanged. |

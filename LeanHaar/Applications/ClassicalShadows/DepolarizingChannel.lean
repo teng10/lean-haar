@@ -6,30 +6,14 @@ import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic
 
 /-!
-# The algebraic isotropic map and its inverse
+# Solving the isotropic channel equation
 
-This file studies the isotropic channel `X ↦ (Tr(X) I + X)/(δ + 1)` on the endomorphisms of a
-module over an arbitrary field, and inverts it explicitly. It is the algebraic content of
-Observation 59 of `classical_shadows.tex`; the identification of `δ` with the dimension `d`
-and of the channel with the measurement channel of the Haar-random classical-shadow protocol
-is carried out in `LeanHaar.Applications.ClassicalShadows.Observation59`.
+The equation `Y = (Tr(X) I + X)/(δ + 1)` is equivalent to
+`X = (δ + 1) Y - Tr(Y) I`, provided `Tr(I) = δ` and `δ + 1 ≠ 0`.
 
-These are linear maps, not bundled completely positive,
-trace-preserving quantum channels. The coefficient is fixed by `δ`; the definition
-does not expose an independent noise parameter. The inverse is algebraic and need not be
-positive. A physical quantum-channel interpretation should use the existing Physlib
-`CPTPMap` infrastructure rather than introducing another channel bundle here.
-
-## Main definitions
-
-* `LinearMap.depolarizingChannel`: the isotropic channel `X ↦ (Tr(X) I + X)/(δ + 1)`.
-* `LinearMap.depolarizingChannelInv`: the candidate inverse `X ↦ (δ + 1) X - Tr(X) I`.
-
-## Main results
-
-* `LinearMap.depolarizingChannelInv_comp`,
-  `LinearMap.depolarizingChannel_comp_inv`: the two inversion identities, whose only
-  dimension-dependent input is `Tr(I) = δ`.
+Observation 59 first evaluates the actual Haar measurement channel, then applies
+the two directions of this equivalence to prove its inverse formulas. This file
+contains the algebraic calculation over an arbitrary field; it defines no channel.
 -/
 
 noncomputable section
@@ -38,47 +22,26 @@ namespace LinearMap
 
 variable {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
 
-variable (δ : 𝕜)
-
-/-- The isotropic measurement channel `X ↦ (Tr(X) I + X)/(δ + 1)`. -/
-def depolarizingChannel : Module.End 𝕜 V →ₗ[𝕜] Module.End 𝕜 V :=
-  (δ + 1)⁻¹ • ((LinearMap.trace 𝕜 V).smulRight LinearMap.id + LinearMap.id)
-
-@[simp]
-theorem depolarizingChannel_apply (X : Module.End 𝕜 V) :
-    depolarizingChannel (V := V) δ X = (δ + 1)⁻¹ • (LinearMap.trace 𝕜 V X • LinearMap.id + X) := rfl
-
-/-- The candidate inverse `X ↦ (δ + 1) X - Tr(X) I` of the isotropic channel. -/
-def depolarizingChannelInv : Module.End 𝕜 V →ₗ[𝕜] Module.End 𝕜 V :=
-  (δ + 1) • LinearMap.id - (LinearMap.trace 𝕜 V).smulRight LinearMap.id
-
-@[simp]
-theorem depolarizingChannelInv_apply (X : Module.End 𝕜 V) :
-    depolarizingChannelInv (V := V) δ X = (δ + 1) • X - LinearMap.trace 𝕜 V X • LinearMap.id := rfl
-
-variable (hδ : LinearMap.trace 𝕜 V (LinearMap.id : Module.End 𝕜 V) = δ) (hδ1 : δ + 1 ≠ 0)
-
-include hδ hδ1
-
-/-- `X ↦ (δ + 1) X - Tr(X) I` is a left inverse of the isotropic channel. The only
-dimension-dependent input is `Tr(I) = δ`. -/
-theorem depolarizingChannelInv_comp :
-    depolarizingChannelInv (V := V) δ ∘ₗ depolarizingChannel (V := V) δ = LinearMap.id := by
-  refine LinearMap.ext fun X => ?_
-  simp only [LinearMap.comp_apply, depolarizingChannel_apply, depolarizingChannelInv_apply,
-    map_smul, map_add, hδ, LinearMap.id_apply]
-  match_scalars
-  · ring
-  · rw [mul_one, inv_mul_cancel₀ hδ1]
-
-/-- `X ↦ (δ + 1) X - Tr(X) I` is a right inverse of the isotropic channel. -/
-theorem depolarizingChannel_comp_inv :
-    depolarizingChannel (V := V) δ ∘ₗ depolarizingChannelInv (V := V) δ = LinearMap.id := by
-  refine LinearMap.ext fun X => ?_
-  simp only [LinearMap.comp_apply, depolarizingChannel_apply, depolarizingChannelInv_apply,
-    map_sub, map_smul, hδ, LinearMap.id_apply]
-  match_scalars
-  · ring
-  · rw [mul_one, mul_inv_cancel₀ hδ1]
+/-- Solve the trace-plus-identity equation: `Y = (Tr(X) I + X)/(δ + 1)` exactly
+when `X = (δ + 1) Y - Tr(Y) I`. The dimension input is `Tr(I) = δ`. -/
+theorem trace_add_id_inverse_iff (δ : 𝕜)
+    (hδ : trace 𝕜 V (id : Module.End 𝕜 V) = δ) (hδ1 : δ + 1 ≠ 0)
+    (X Y : Module.End 𝕜 V) :
+    Y = (δ + 1)⁻¹ • (trace 𝕜 V X • id + X) ↔
+      X = (δ + 1) • Y - trace 𝕜 V Y • id := by
+  constructor
+  · rintro rfl
+    have ht : trace 𝕜 V ((δ + 1)⁻¹ • (trace 𝕜 V X • id + X)) = trace 𝕜 V X := by
+      simp only [map_smul, map_add, hδ, smul_eq_mul]
+      calc
+        _ = (δ + 1)⁻¹ * ((δ + 1) * trace 𝕜 V X) := by ring
+        _ = trace 𝕜 V X := by rw [← mul_assoc, inv_mul_cancel₀ hδ1, one_mul]
+    rw [ht, smul_inv_smul₀ hδ1, add_sub_cancel_left]
+  · intro hX
+    have ht : trace 𝕜 V X = trace 𝕜 V Y := by
+      rw [hX]
+      simp only [map_sub, map_smul, hδ]
+      ring
+    rw [ht, hX, ← add_sub_assoc, add_sub_cancel_left, inv_smul_smul₀ hδ1]
 
 end LinearMap

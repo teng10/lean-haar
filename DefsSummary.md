@@ -1,7 +1,7 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-01: **34 library modules,
-42 explicit definitions/abbreviations (39 public, 3 private), and
+Verified against the working tree on 2026-12-01: **35 library modules,
+43 explicit definitions/abbreviations (40 public, 3 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -110,11 +110,30 @@ Haar also supplies regularity, right/inverse invariance and integrability of
 continuous functions. The action reverses products: applying `U`, then `W` to
 an observable gives `actOn O (U * W)`.
 
+### Moment — 1 definition
+
+Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
+
+| Name | Type or operation | Role |
+| --- | --- | --- |
+| `momentChannel` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, entrywise. | A Physlib-native channel on arbitrary matrices, with linearity in its type. |
+
+Complete positivity needs only a finite measure. Probability normalization gives
+unitality, trace preservation and permutation fixation. Convolution reverses channel
+composition; `momentChannel_pi` identifies independent gate sampling with the product
+of the gate moments. Haar specialization has permutation-span membership, inverse-Gram
+coefficients for `k ≤ d`, absorption, idempotence and trace self-duality.
+
+`momentChannel_eq_momentOp` identifies the Haar specialization with the existing
+operator moment in tensor-basis coordinates. Existing moment formulas and circuit
+consumers still use their original interfaces during this additive migration stage.
+No new basis, vectorization or channel structure is defined here.
+
 ### Core modules with no definitions
 
 | Module | Main role |
 | --- | --- |
-| [TensorPower/PiProd](LeanHaar/TensorPower/PiProd.lean) | Optional bridge identifying diagonal actions with Physlib matrix tensor products and permutation operators with Mathlib permutation matrices; transfers commutation. |
+| [TensorPower/PiProd](LeanHaar/TensorPower/PiProd.lean) | Bridge used by `Moment`, identifying diagonal actions with Physlib matrix tensor products and permutation operators with Mathlib permutation matrices; transfers commutation. |
 | [ForPhyslib/PiProd](LeanHaar/ForPhyslib/PiProd.lean) | Generic multiplication, identity and conjugate-transpose laws for Physlib’s `Matrix.piProd`. |
 | [Commutation](LeanHaar/Commutation.lean) | Permutation operators commute with diagonal tensor actions. |
 | [SchurWeyl](LeanHaar/SchurWeyl.lean) | Centralizer equality between diagonal actions and the span of permutations. |
@@ -237,7 +256,7 @@ Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation5
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
 over outcomes. The expected-snapshot formula `integral_bornWeighted_snapshots` and
 Born-weighted unbiasedness follow under `[Fact (2 ≤ d)]`, stated for physical states
-in Physlib types. No Haar channel is defined. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
+in Physlib types. This application does not define a Haar channel. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
 not formally instantiated by this continuous Haar model.
 
 ## Reusable circuits

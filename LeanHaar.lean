@@ -18,6 +18,7 @@ import LeanHaar.Examples.UnitaryCommutant
 import LeanHaar.ForPhyslib.POVM
 import LeanHaar.ForPhyslib.PiProd
 import LeanHaar.Haar
+import LeanHaar.Moment
 import LeanHaar.Moments.TraceMoments
 import LeanHaar.Moments.k1Moment
 import LeanHaar.Moments.k2Moment

@@ -1,4 +1,4 @@
-import LeanHaar.Haar
+import LeanHaar.Moment
 import LeanHaar.Weingarten
 import LeanHaar.WeingartenInverse
 
@@ -17,11 +17,12 @@ It provides:
   property of the Weingarten coefficients, so this validates the numbers used in the notebook.
 
 * **(Part 2)** the fourth moment operator itself (`k4_moment`): for `4 ≤ d`,
-  `momentOp O = ∑_{π ∈ S₄} c_π(O) • V_d(π)`, where the coefficient `c_π(O)` is assembled
-  exactly as in the notebook, `c_π(O) = ∑_{σ ∈ S₄} Wg(π⁻¹σ) · Tr(V_d^†(σ) O)`.
+  `momentChannel 4 (haarProb d) X = ∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ X)) Pπ`.
+  The input is an arbitrary matrix on four copies; the coefficients are written directly
+  in the statement, using the inverse-Gram formula.
 
-As in the notebook, `k4_moment` keeps all `24` traces `Tr(V_d^†(σ) O)` distinct.
-For a general operator `O`, these traces need not agree within a conjugacy class.
+As in the notebook, `k4_moment` keeps all `24` traces `Tr(Pσ⁻¹ X)` distinct.
+For a general matrix `X`, these traces need not agree within a conjugacy class.
 Using one trace value per cycle type requires constancy on each conjugacy class.
 
 ## The Weingarten values (Part 1)
@@ -52,7 +53,7 @@ def numCyc (σ : Equiv.Perm (Fin 4)) : ℕ := σ.cycleType.card + (4 - σ.cycleT
 /-- The index `0,…,4` of the cycle type of a permutation of `Fin 4`:
 `0 ↦ (4)`, `1 ↦ (3,1)`, `2 ↦ (2,2)`, `3 ↦ (2,1,1)`, `4 ↦ (1,1,1,1)`.
 This encoding also indexes the finite count tables in the inversion proof. -/
-def ctIdx (σ : Equiv.Perm (Fin 4)) : ℕ :=
+private def ctIdx (σ : Equiv.Perm (Fin 4)) : ℕ :=
   if σ.cycleType = {4} then 0
   else if σ.cycleType = {3} then 1
   else if σ.cycleType = {2, 2} then 2
@@ -63,10 +64,10 @@ def ctIdx (σ : Equiv.Perm (Fin 4)) : ℕ :=
 /-! ### Part 1: the Weingarten function values for `S₄` -/
 
 /-- The common denominator factor `P d = (d-3)(d-2)(d-1)(d+1)(d+2)(d+3)`. -/
-noncomputable def Pden (d : ℂ) : ℂ := (d - 3) * (d - 2) * (d - 1) * (d + 1) * (d + 2) * (d + 3)
+private noncomputable def Pden (d : ℂ) : ℂ := (d - 3) * (d - 2) * (d - 1) * (d + 1) * (d + 2) * (d + 3)
 /-- The numerator of the Weingarten value, as a function of the cycle-type index. -/
 
-noncomputable def wgNum (i : ℕ) (d : ℂ) : ℂ :=
+private noncomputable def wgNum (i : ℕ) (d : ℂ) : ℂ :=
   if i = 0 then -5 * d                    -- (4)
   else if i = 1 then 2 * d ^ 2 - 3        -- (3,1)
   else if i = 2 then d ^ 2 + 6            -- (2,2)
@@ -246,13 +247,13 @@ The heart of the computation is the identity `∑_μ Wg(μ⁻¹ν) · d^{#cycles
 (`wg_class_sum`). We prove it by reducing to the five conjugacy-class representatives of `S₄`
 and, for each representative, grouping the 24 summands by the pair
 `(ctIdx (μ⁻¹ ν₀), numCyc μ)` and clearing denominators. -/
-lemma ctIdx_lt (x : Equiv.Perm (Fin 4)) : ctIdx x < 5 := by
+private lemma ctIdx_lt (x : Equiv.Perm (Fin 4)) : ctIdx x < 5 := by
   unfold ctIdx
   split_ifs <;> omega
 
 /-- Generic reduction of the class sum to a fibered sum over the 25 possible values of the
 key `5 * numCyc μ + ctIdx (μ⁻¹ ν0)`. -/
-lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
+private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
     (∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν0) * (d : ℂ) ^ (numCyc μ))
       = ∑ j ∈ Finset.range 25,
           (Finset.univ.filter
@@ -278,7 +279,7 @@ lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
   rw [wgVal, hci, hnc]
 
 /-- Nonzero denominator facts for `4 ≤ d`. -/
-lemma denom_facts (d : ℕ) (hd : 4 ≤ d) : (d : ℂ) ≠ 0 ∧ Pden (d : ℂ) ≠ 0 := by
+private lemma denom_facts (d : ℕ) (hd : 4 ≤ d) : (d : ℂ) ≠ 0 ∧ Pden (d : ℂ) ≠ 0 := by
   have hne : ∀ m : ℕ, m < 4 → (d : ℂ) - m ≠ 0 := by
     intro m hm h
     have : d = m := by exact_mod_cast (sub_eq_zero.mp h)
@@ -373,7 +374,7 @@ lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
   unfold Pden
   ring
 
-lemma ctIdx_conj (g κ : Equiv.Perm (Fin 4)) : ctIdx (g * κ * g⁻¹) = ctIdx κ := by
+private lemma ctIdx_conj (g κ : Equiv.Perm (Fin 4)) : ctIdx (g * κ * g⁻¹) = ctIdx κ := by
   simp only [ctIdx, Equiv.Perm.cycleType_conj]
 
 lemma wgVal_conj (d : ℂ) (g τ : Equiv.Perm (Fin 4)) :
@@ -448,41 +449,19 @@ theorem inv_weingartenGram_four (d : ℕ) (hd : 4 ≤ d) (σ π : Equiv.Perm (Fi
     exact Finset.sum_congr rfl fun π _ => by rw [Matrix.of_apply, mul_comm]
   rw [Matrix.inv_eq_right_inv h, Matrix.of_apply]
 
-/-! ### Part 2: the fourth moment operator -/
-/-- The notebook coefficient `c_π(O) = ∑_σ Wg(π⁻¹σ) · Tr(V_d^†(σ) O)`. -/
-noncomputable def coeff (d : ℕ) (O : Module.End ℂ (TensV d 4))
-    (π : Equiv.Perm (Fin 4)) : ℂ :=
-  ∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) *
-    LinearMap.trace ℂ (TensV d 4) (permOp d σ⁻¹ ∘ₗ O)
+/-! ### Part 2: the fourth moment -/
 
-/-- The notebook coefficient vector solves the Weingarten linear system. -/
-lemma weingartenVec_eq_sum_coeff (d : ℕ) (hd : 4 ≤ d) (O : Module.End ℂ (TensV d 4))
-    (σ : Equiv.Perm (Fin 4)) :
-    LinearMap.trace ℂ (TensV d 4) (permOp d σ⁻¹ ∘ₗ O) =
-      ∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π := by
-  have hrhs : (∑ π : Equiv.Perm (Fin 4), coeff d O π * weingartenGram d 4 σ π)
-      = ∑ ρ : Equiv.Perm (Fin 4), LinearMap.trace ℂ (TensV d 4) (permOp d ρ⁻¹ ∘ₗ O)
-          * (∑ π : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * ρ) * weingartenGram d 4 σ π) := by
-    simp only [coeff, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun ρ _ => ?_)
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun π _ => ?_)
-    ring
-  rw [hrhs]
-  simp only [wgVal_inverts_gram d hd]
-  simp
+/-- For `4 ≤ d`, the fourth Haar moment is the explicit permutation-matrix sum
+`∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ X)) Pπ`. The input `X` is any four-copy matrix;
+no tensor-factorization or conjugacy-class symmetry of its trace pairings is assumed. -/
+theorem k4_moment (d : ℕ) (hd : 4 ≤ d)
+    (X : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) :
+    momentChannel 4 (haarProb d) X = ∑ π : Equiv.Perm (Fin 4),
+      (∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) *
+        ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
+          Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) * X).trace) •
+        Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) := by
+  rw [momentChannel_haar_eq_sum hd]
+  simp only [Matrix.mulVec, dotProduct, inv_weingartenGram_four d hd]
 
-/-- **Part 2: the fourth Haar moment.** For `4 ≤ d` and any operator `O`, the Haar moment
-operator is the explicit linear combination of permutation operators
-`momentOp O = ∑_{π ∈ S₄} c_π(O) • V_d(π)`, with the coefficients `c_π(O)` computed exactly as
-expected. -/
-theorem k4_moment (d : ℕ) (hd : 4 ≤ d) (O : Module.End ℂ (TensV d 4)) :
-    momentOp O = ∑ π : Equiv.Perm (Fin 4), (coeff d O π) • permOp d π := by
-  obtain ⟨c, hmom, hsys⟩ := weingarten_moment_haar O
-  -- `c` and the notebook coefficients both solve the Weingarten system, whose solution is
-  -- unique for `4 ≤ d`
-  have hc : c = coeff d O :=
-    (weingarten_solution_unique hd O).unique hsys (weingartenVec_eq_sum_coeff d hd O)
-  rw [hmom, hc]
 end SchurWeyl.K4

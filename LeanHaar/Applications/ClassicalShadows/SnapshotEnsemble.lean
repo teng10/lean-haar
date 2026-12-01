@@ -29,10 +29,10 @@ These are algebraic identities over an arbitrary field. In a physical finite pro
 use `w (a, b) = q a`; these coefficients need not sum to one over the combined index.
 Positivity and completeness are not hypotheses of the algebraic identities below.
 
-Physlib's `POVM.measure` supplies probabilities in the physical model; `UnitarySnapshots`
-relates them to the trace coefficients and Haar averaging. The finite tensor sums here live
-in tensor products of endomorphisms, whereas `SchurWeyl.momentOp` integrates operators on
-`TensV d k`. No identification between these tensor models is assumed.
+Physlib's `POVM.measure` supplies probabilities in the physical model; `Observation59`
+uses their trace formula in the Haar average. The finite tensor sums here live in tensor
+products of endomorphisms, whereas `SchurWeyl.momentChannel` averages matrices indexed
+by copy configurations. No identification between these tensor models is assumed.
 -/
 
 noncomputable section

@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-12-01: **35 library modules**, plus the library
+Current working-tree structure, 2026-12-01: **34 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -22,7 +22,7 @@ flowchart TD
   T --> W["Weingarten linear algebra"]
   S --> H["Haar averaging: momentOp"]
   W --> H
-  H --> M["Evaluated moments: k = 1, 2, 4"]
+  MC --> M["Evaluated moments: k = 1, 2, 4"]
   H --> C["Reusable circuits and layers"]
   H --> MC["MatrixMap ensemble moments: Moment"]
   W --> MC
@@ -36,8 +36,9 @@ the underlying algebra and analysis throughout. Physlib supplies states and POVM
 for the physical shadow model and quantum objects used by some standalone examples.
 `Moment` supplies a Physlib-native `MatrixMap` for any finite unitary ensemble,
 using `TensorPower/PiProd` to connect matrix tensor products to Schur–Weyl.
-The abstract core remains Mathlib-only. Existing evaluated moments and circuits
-still use their original interfaces; the equality bridge proves Haar agreement.
+The abstract Schur–Weyl core remains Mathlib-only. Evaluated moments, QML and Haar
+shadows use the matrix channel. Circuits still use the operator/vectorized interface;
+the equality bridge proves Haar agreement during that remaining migration.
 
 | Part | Owns | Boundary |
 | --- | --- | --- |
@@ -65,8 +66,7 @@ flowchart TD
   D --> S
   P --> S
   M --> V["TensorPower/Vectorization"]
-  M --> SW["TensorPower/Swap"]
-  SW --> TR["TensorPower/Trace"]
+  FP["ForPhyslib/PiProd"] --> SW["TensorPower/Swap"]
   M --> H
   V --> W["Weingarten"]
   S --> H["Haar"]
@@ -81,11 +81,10 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Operator sets use Mathlib’s `Set.range` directly. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Proves the entries of Mathlib’s `PiTensorProduct.map` for different factor maps. | Gives integration and vectorization a common coordinate system. `Haar` states conjugation of tensor products using that same map. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Proves the entries of Mathlib’s `PiTensorProduct.map` for different factor maps. | Gives the abstract operator layer and its vectorization a common coordinate system. |
 | [TensorPower/PiProd](../LeanHaar/TensorPower/PiProd.lean) | Identifies diagonal tensor actions with `Matrix.piProd`, identifies copy permutations with `Matrix.permMatrixHom`, and transfers their commutation. | Physlib bridge used by Moment; imports Matrix and Commutation, while the abstract core remains Mathlib-only. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
-| [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment`, tensor trace calculations and two-copy sectors together. It imports no Haar or Weingarten module. |
-| [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
+| [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-copy swap matrix and proves its entries, involution, trace, swap trick and partial-trace contraction. | Supports `k2Moment`, QML and shadows directly on matrices. It imports only matrix tensor-product support and Mathlib. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
 | [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Identifies operators commuting with permutations as combinations of diagonal tensor actions, without coordinates: tensor products of maps span all operators, and polarization rewrites their symmetrizations. | Provides the polynomial half of duality for all `d,k`. Its general lemmas (`MultilinearMap.polarization`, `PiTensorProduct.span_range_map_eq_top`, `PiTensorProduct.reindex_arrowCongr_map`, `PiTensorProduct.reindex_conj_map`) use only Mathlib notions. |
 | [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private. |
@@ -93,7 +92,7 @@ flowchart TD
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
 | [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, Heisenberg `actOn` and `momentOp`; supplies Haar regularity and invariance, continuous-function integrability, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
-| [Moment](../LeanHaar/Moment.lean) | Defines the entrywise `momentChannel` as a Physlib `MatrixMap`; proves CP, normalization, convolution, independent sampling, trace duality and Haar Weingarten formulas. | Supports channel/Choi statements directly; one temporary equality bridge connects it to `momentOp`. Existing application and circuit consumers have not migrated. |
+| [Moment](../LeanHaar/Moment.lean) | Defines the entrywise `momentChannel` as a Physlib `MatrixMap`; proves CP, normalization, convolution, independent sampling, trace duality and Haar Weingarten formulas. | Supports channel/Choi statements directly; one temporary equality bridge connects it to `momentOp`. Evaluated moments and applications use this interface; circuits still await migration. |
 
 `actOn O U` uses `(U†)⊗k O U⊗k`, matching the observable convention in
 QML, classical shadows and circuits. The measure instances live with `haarProb`;
@@ -102,17 +101,17 @@ vectorized averaging laws live with their action in `Circuits/HaarMoment`.
 ## Evaluated moments and shared support
 
 `k` counts copies and `d` is the dimension being averaged. These modules evaluate
-the existing `momentOp`; they do not introduce different Haar measures.
+`momentChannel k (haarProb d)` on arbitrary matrices; they do not introduce different Haar measures.
 
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [Moments/k1Moment](../LeanHaar/Moments/k1Moment.lean) | Proves the first-moment trace-over-dimension formula, with `[NeZero d]`. | Supplies first-moment corollaries in `TraceMoments`, hence QML. |
 | [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments, the shadow-channel calculation in Observation 59, and two-copy sector formulas. |
 | [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Gives the explicit fourth-moment formula, including two-qubit gates with `d = 4`. |
-| [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; imports k1/k2 and tensor traces without changing the main moment files. |
+| [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; uses k1/k2, Physlib tensor traces and the swap trick. |
 
-`k2Moment` uses the swap identities of `TensorPower/Swap`. The downstream matrix
-corollaries in `Moments/TraceMoments` use the trace formulas of `TensorPower/Trace`.
+`k2Moment` and `Moments/TraceMoments` use the matrix swap identities of
+`TensorPower/Swap` and Physlib’s `Matrix.trace_piProd`.
 Application-specific proof helpers live in the application folders.
 
 ### Concrete uses of the helper results
@@ -127,7 +126,7 @@ $$
 $$
 
 Use `haar_integral_trace_conj P Q` for the mean. For the second moment, use
-`haar_integral_trace_comp_actOn_diagAction_two P (diagAction d 2 (Matrix.toLin' Q))` and the identities
+`haar_integral_trace_piProd_two P (Matrix.piProd fun _ : Fin 2 => Q)` and the identities
 `P²=P`, `Q²=Q`, `Tr P=Tr Q=1`. This is a downstream specialization of the shared
 theorems, not a second application already present in the repository. It needs no
 QML cost, gradient, state-estimator or circuit definition.
@@ -199,8 +198,8 @@ flowchart TD
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
 | [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities using Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
-| [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines the recorded snapshots and `haarShadow`; identifies trace weights with Physlib Born probabilities. | Specifies the actual experiment and connects its snapshots to the core conjugation orbit before evaluating a moment. |
-| [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Uses `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
+| [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines `haarShadow` from Physlib’s existing POVM effects. | Provides the reconstructed sample; the POVM API supplies the snapshot and Born probability directly. |
+| [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Contracts the matrix `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
 
 There is intentionally no arrow from Observation 58's finite tensor model to the Haar
 proof: no formal identification between these two models is asserted. The finite
@@ -227,7 +226,7 @@ has not been evaluated. Generic circuit tests remain active.
 | [LeanHaar.lean](../LeanHaar.lean) | Imports all library modules. | Provides a complete import and lets CI check module coverage. |
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
 | [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples and layer laws. | Checks the circuit user interface and its semantics. |
-| [test/LeanHaarTest/Moment](../test/LeanHaarTest/Moment.lean) | Tests matrix-channel chronology, independent sampling, degenerate cases, normalization and native CP comparisons; guards the new theorem axioms. | Checks the Physlib-facing channel interface before existing consumers migrate. |
+| [test/LeanHaarTest/Moment](../test/LeanHaarTest/Moment.lean) | Tests matrix-channel chronology, independent sampling, degenerate cases, normalization and native CP comparisons; guards the new theorem axioms. | Checks the Physlib-facing channel interface used by evaluated moments and applications. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
 
 The channel-mixture and depolarizing-channel contribution is deferred in the local Git
@@ -238,7 +237,7 @@ The POVM extension remains in use by classical shadows.
 
 The first/second matrix corollaries live in `Moments/TraceMoments` and the commutator
 calculation in `QML/CommutatorMoments`. Rank-one sum calculus is deferred with
-MagicMonotone. The general trace/integral bridge is in `Haar`;
+MagicMonotone. The matrix trace/integral bridge is in `Moment`;
 vectorization entry/inner-product laws are beside `endVec` in `TensorPower/Vectorization`.
 
 For further cleanup, use these boundaries:

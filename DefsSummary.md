@@ -1,7 +1,7 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-01: **35 library modules,
-43 explicit definitions/abbreviations (40 public, 3 private), and
+Verified against the working tree on 2026-12-01: **34 library modules,
+40 explicit definitions/abbreviations (34 public, 6 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -52,23 +52,15 @@ different ordering, so substitution requires the appropriate reindexing.
 
 ### TensorPower/Swap — 1 definition
 
-Source: [Swap.lean](LeanHaar/TensorPower/Swap.lean). `𝔽` and its two-factor laws are in the
-root namespace; `toMatrix_swap` is under `SchurWeyl`.
+Source: [Swap.lean](LeanHaar/TensorPower/Swap.lean). `𝔽` and its entry/involution/trace
+laws are in the root namespace; tensor-product and partial-trace identities are under `SchurWeyl`.
 
 | Name | Role |
 | --- | --- |
-| `𝔽` | Swap endomorphism of the two-factor tensor power, defined through `permOp`. Its laws support second moments and contractions. |
+| `𝔽` | Matrix of the coordinate swap on `Fin 2 → Fin d`, defined by Mathlib's permutation matrix. Its laws support the second moment and its trace contractions. |
 
-### TensorPower/Trace — 1 definition
-
-Source: [Trace.lean](LeanHaar/TensorPower/Trace.lean).
-
-| Name | Type or operation | Role |
-| --- | --- | --- |
-| `conjBy` | Matrix conjugation `U† M U`. | Shared matrix-facing conjugation notation. |
-
-The module proves the traces of tensor products and tensor powers, the swap contraction
-`Tr(𝔽 (A ⊗ B)) = Tr(A B)`, and their coordinate forms. It uses no Haar integral.
+Tensor products of matrices use Physlib's `Matrix.piProd`; its trace is the product
+of the factor traces. The swap trick is `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`.
 
 ### DCT — 3 private definitions/abbreviations
 
@@ -104,7 +96,7 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | `haarProb` | `Measure` on the unitary group, normalized to total mass one. | The sampling law for Haar integrals. |
 | `actOn` | Heisenberg conjugation `(U†)⊗k O U⊗k`. | The integrand's operator action. |
 | `momentMatrix` | Entrywise integral of the conjugated operator's matrix. | Implements integration in finite-dimensional coordinates. |
-| `momentOp` | Ordinary function from operators to their Haar averages. | Principal public moment operation, obtained from `momentMatrix` by the inverse coordinate equivalence. |
+| `momentOp` | Ordinary function from operators to their Haar averages. | Operator moment used by the current vectorized circuit interface, obtained from `momentMatrix` by the inverse coordinate equivalence. |
 
 Haar also supplies regularity, right/inverse invariance and integrability of
 continuous functions. The action reverses products: applying `U`, then `W` to
@@ -125,8 +117,9 @@ of the gate moments. Haar specialization has permutation-span membership, invers
 coefficients for `k ≤ d`, absorption, idempotence and trace self-duality.
 
 `momentChannel_eq_momentOp` identifies the Haar specialization with the existing
-operator moment in tensor-basis coordinates. Existing moment formulas and circuit
-consumers still use their original interfaces during this additive migration stage.
+operator moment in tensor-basis coordinates. The evaluated moments, QML and Haar
+shadows use the matrix channel. Circuits still use the operator/vectorized interface
+until their migration.
 No new basis, vectorization or channel structure is defined here.
 
 ### Core modules with no definitions
@@ -154,21 +147,21 @@ Both depend on the input matrix. The module derives matrix and trace corollaries
 from the first- and second-moment theorems. The first moment requires `[NeZero d]`;
 the second-moment corollaries require only `[Fact (2 ≤ d)]`.
 
-### Moments/k4Moment — 6 public definitions
+### Moments/k4Moment — 2 public and 3 private definitions
 
 Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4`.
 
 | Name | Role and scope |
 | --- | --- |
 | `numCyc` | Number of cycles of a permutation of four elements, including fixed points; uses its cycle type. |
-| `ctIdx` | Natural-number encoding of the five cycle types. |
-| `Pden` | Polynomial denominator factor in the fourth-order rational formula. |
-| `wgNum` | Numerator selected by a natural-number cycle tag; other tags use its default branch. |
+| `ctIdx` (private) | Natural-number encoding of the five cycle types. |
+| `Pden` (private) | Polynomial denominator factor in the fourth-order rational formula. |
+| `wgNum` (private) | Numerator selected by a natural-number cycle tag; other tags use its default branch. |
 | `wgVal` | Explicit fourth-order Weingarten rational formula. |
-| `coeff` | Expansion coefficient obtained by summing `wgVal` times permutation trace pairings. |
 
-All six are public, including the arithmetic helpers. Lean division is total,
-but the Haar fourth-moment identity is proved under `4 ≤ d`.
+`k4_moment` states the matrix permutation sum directly, with coefficients
+`∑σ wgVal d (π⁻¹σ) · Tr(Pσ⁻¹ X)`. Its proof uses the inverse-Gram formula.
+Lean division is total; the Haar identity is proved under `4 ≤ d`.
 
 | Module with no definitions | Main role |
 | --- | --- |
@@ -223,19 +216,19 @@ assert a probabilistic variance theorem.
 `sum_smul_invChannel_eq` and `sum_mul_observableEstimator_eq` provide algebraic
 reconstruction and observable-mean identities under bijectivity.
 
-### UnitarySnapshots — 2 definitions
+### UnitarySnapshots — 1 definition
 
 Source: [UnitarySnapshots.lean](LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `unitarySnapshot` | The Physlib effect `U† P_b U` of `POVM.unitaryBasis`, as an endomorphism. | Raw recorded snapshot. |
 | `haarShadow` | Hermitian matrix `(d + 1) S(U,b) − I`. | Reconstructed sample; need not be positive and is not an `MState`. |
 
 `POVM.unitaryBasis U` supplies the conditional measurement for each setting.
 Physlib's `POVM.measure` supplies Born probabilities and `haarProb` supplies the
-setting distribution. `measure_unitaryBasis` connects the trace coefficients to
-those probabilities on physical states. This module imports no computed moment formula.
+setting distribution. The snapshots are the existing POVM effects;
+`POVM.measure_eq_trace` gives their Born trace formula directly. This module
+defines only the reconstruction and imports no computed moment formula.
 
 ### ForPhyslib/POVM — 1 definition
 
@@ -256,8 +249,9 @@ Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation5
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
 over outcomes. The expected-snapshot formula `integral_bornWeighted_snapshots` and
 Born-weighted unbiasedness follow under `[Fact (2 ≤ d)]`, stated for physical states
-in Physlib types. This application does not define a Haar channel. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
-not formally instantiated by this continuous Haar model.
+in Physlib types. The calculation contracts the matrix-valued second moment with
+`ρ` using the scalar linear-functional interface. The finite tensor-of-endomorphisms
+model in SnapshotEnsemble is not formally instantiated by this continuous Haar model.
 
 ## Reusable circuits
 

@@ -29,7 +29,6 @@ import LeanHaar.TensorPower
 import LeanHaar.TensorPower.Matrix
 import LeanHaar.TensorPower.PiProd
 import LeanHaar.TensorPower.Swap
-import LeanHaar.TensorPower.Trace
 import LeanHaar.TensorPower.Vectorization
 import LeanHaar.Weingarten
 import LeanHaar.WeingartenInverse

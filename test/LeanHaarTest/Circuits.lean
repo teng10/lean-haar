@@ -1,4 +1,3 @@
-import LeanHaar.TensorPower.Trace
 import LeanHaar.Circuits.HaarMoment
 import LeanHaar.Circuits.LocalGate
 import LeanHaar.Circuits.Layer
@@ -33,9 +32,11 @@ private def flipGate : Matrix.unitaryGroup (Fin 2) ℂ :=
 
 -- These gates do not commute as actions: this checks a sign that changes with the convention.
 theorem heisenbergNoncommutingOrder :
-    (SchurWeyl.conjBy (phaseGate * flipGate) !![0, 1; 0, 0]) 1 0 = Complex.I ∧
-      (SchurWeyl.conjBy phaseGate (SchurWeyl.conjBy flipGate !![0, 1; 0, 0])) 1 0 = -Complex.I := by
-  norm_num [SchurWeyl.conjBy, phaseGate, flipGate, Matrix.mul_apply, Fin.sum_univ_two]
+    (star (phaseGate * flipGate).val * !![0, 1; 0, 0] * (phaseGate * flipGate).val :
+      Matrix (Fin 2) (Fin 2) ℂ) 1 0 = Complex.I ∧
+    (star phaseGate.val * (star flipGate.val * !![0, 1; 0, 0] * flipGate.val) * phaseGate.val :
+      Matrix (Fin 2) (Fin 2) ℂ) 1 0 = -Complex.I := by
+  norm_num [phaseGate, flipGate, Matrix.mul_apply, Fin.sum_univ_two]
 
 -- Physical gates act in listed order; their Heisenberg actions compose in reverse order.
 theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :

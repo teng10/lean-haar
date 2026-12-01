@@ -47,8 +47,7 @@ import LeanHaar.Applications.ClassicalShadows.Observation59
 ```
 
 The classical-shadow application has three calculation files. `SnapshotEnsemble` contains the
-finite algebra of Observation 58. `UnitarySnapshots` defines the Haar measurement
-protocol and `haarShadow`; `Observation59` applies LeanHaar's `k2_moment` to evaluate
+finite algebra of Observation 58. `UnitarySnapshots` defines `haarShadow` from Physlib’s existing POVM effects; `Observation59` applies LeanHaar's `k2_moment` to evaluate
 the channel, then proves the reconstructed shadow's Born-weighted Haar expectation
 is the input state. Import `Observation59` for this complete Haar result.
 The independent Pauli-shadow application is retired from the current scope and
@@ -71,13 +70,13 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Retained action and Haar results are in `LeanHaar.Circuits.HaarMoment`; the unused tensor-averaging route is retired. |
 | `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. The former `endVecEquiv` is now `endVec`; use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
-| `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; declaration names and namespaces are unchanged. |
-| `LeanHaar.SupportingDocs.TensorPowerTraces` | Use Mathlib’s `PiTensorProduct.map` for different factors and `diagAction` for repeated factors. Coordinate lemmas are in `LeanHaar.TensorPower.Matrix`, conjugation in `LeanHaar.Haar`, and trace formulas and `conjBy` in `LeanHaar.TensorPower.Trace`. |
+| `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and contraction laws. |
+| `LeanHaar.SupportingDocs.TensorPowerTraces` | Use Mathlib’s `PiTensorProduct.map` for different factors and `diagAction` for repeated factors. Coordinate lemmas are in `LeanHaar.TensorPower.Matrix`; matrix tensor products/traces use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd`, with swap contractions in `LeanHaar.TensorPower.Swap`. |
 | `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; vectorized averaging laws are in `LeanHaar.Circuits.HaarMoment`. |
 | `LeanHaar.SupportingDocs.TraceContractions`, `LeanHaar.Applications.ClassicalShadows.TraceContractions` | Observation 58 uses Mathlib tensor maps and trace functionals directly in `LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble`. |
 | `LeanHaar.SupportingDocs.DepolarizingChannel`, `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel` | Removed. Observation 59 is stated for physical states and no longer needs the inverse calculation. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
-| `LeanHaar.SupportingDocs.HaarMoments` | General trace/integral bridge in `LeanHaar.Haar`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; commutator trace integrals in `LeanHaar.Applications.QML.CommutatorMoments`. |
+| `LeanHaar.SupportingDocs.HaarMoments` | Matrix trace/integral bridge in `LeanHaar.Moment`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; commutator trace integrals in `LeanHaar.Applications.QML.CommutatorMoments`. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | Preserved with [deferred/MagicMonotone](deferred/MagicMonotone/README.md), outside the active library. |
 | `LeanHaar.SupportingDocs.POVM` | `LeanHaar.ForPhyslib.POVM`; retained declaration names are unchanged. |
 | `LeanHaar.Applications.ClassicalShadows.HaarShadow` | Import `LeanHaar.Applications.ClassicalShadows.Observation59` for `haarShadow` and `haarShadow_unbiased`; their names and formulas are unchanged. |
@@ -95,7 +94,7 @@ The circuit API has four constructions: `localGate`, continuous `vecActOn`,
 `circuitMoment` and `sitePerm`. Mathlib supplies register coordinates, products,
 integrals and operator transport. The [circuit guide](docs/Circuits.md) gives examples.
 The deferred MagicMonotone application specializes the shared layer theorem to four-qubit matchings.
-`actOn`, `conjBy` and `vecActOn` use the Heisenberg convention `U† O U`
+`momentChannel`, `actOn` and `vecActOn` use the Heisenberg convention `U† O U`
 (with tensor powers where appropriate). Hence `vecActOn` reverses multiplication;
 a physical schedule A then B has moment `M_A * M_B`, and `circuitMoment_append`
 uses that order. QML cost/gradient values and Haar moment formulas are unchanged.

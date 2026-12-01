@@ -2,82 +2,123 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import LeanHaar.TensorPower.Matrix
+import LeanHaar.ForPhyslib.PiProd
+import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic
 
 /-!
-# The swap operator on two tensor factors
+# The swap matrix on two tensor factors
 
-The operator `𝔽 d` exchanges the two factors of `(ℂ^d)^{⊗2}`. This file provides
-its permutation identities and involution law, its matrix entries, and the traces of
-swap and identity. The second moment, tensor trace formulas, quantum machine
-learning example, and classical shadows use this same operator.
-
-These elementary identities do not depend on Haar integration or moment formulas.
+`𝔽 d` exchanges the two coordinates of a configuration `Fin 2 → Fin d`.
+Its involution, trace, tensor-product contraction and partial-trace identities
+are shared by the second moment, QML and classical shadows. They use no Haar integral.
 -/
 
-open SchurWeyl
+noncomputable section
 
 variable {d : ℕ}
 
-/-- The swap operator `𝔽 d` on the tensor space `TensV d 2` representing the transposition `(0 1)`. -/
-noncomputable def 𝔽 (d : ℕ) : Module.End ℂ (TensV d 2) := permOp d (Equiv.swap (0 : Fin 2) (1 : Fin 2))
+/-- The matrix swapping the two copies of `ℂᵈ`, indexed by their configurations. -/
+def 𝔽 (d : ℕ) : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
+  Matrix.permMatrixHom ((Equiv.swap (0 : Fin 2) 1).arrowCongr (Equiv.refl (Fin d)))
 
-/-- S_2 is composed of elements {id, SWAP}-/
-lemma sum_perm_k2_eq_set_id_swap : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {Equiv.refl (Fin 2), Equiv.swap (0 : Fin 2) (1 : Fin 2)} := by
-  decide
+/-- `S₂` consists of the identity and the swap. -/
+lemma sum_perm_k2_eq_set_id_swap :
+    (Finset.univ : Finset (Equiv.Perm (Fin 2))) =
+      {Equiv.refl (Fin 2), Equiv.swap (0 : Fin 2) 1} := by decide
 
-/-- The reflective permutation operator is the identity linear map. -/
-lemma permOp_k2_id : permOp d (Equiv.refl (Fin 2)) = LinearMap.id :=
-  SchurWeyl.permOp_one d 2
+/-- The swap sends input configuration `J` to output configuration `J ∘ (0 1)`. -/
+theorem swap_apply (I J : Fin 2 → Fin d) :
+    𝔽 d I J = if I = J ∘ Equiv.swap (0 : Fin 2) 1 then 1 else 0 := by
+  have h : ((Equiv.swap (0 : Fin 2) 1).arrowCongr (Equiv.refl (Fin d)))⁻¹ I = J ↔
+      I = J ∘ Equiv.swap (0 : Fin 2) 1 := by
+    rw [Equiv.Perm.inv_def, Equiv.symm_apply_eq]
+    rfl
+  simp only [𝔽, Matrix.permMatrixHom_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
+    Option.mem_def, Option.some.injEq, h]
 
-/-- The SWAP permutation operator is the SWAP linear map (as defined above).-/
-lemma permOp_k2_swap : permOp d (Equiv.swap 0 1) = 𝔽 d := by
-  rfl
-
-/-- SWAP composed with SWAP is the identity.-/
-lemma swap_swap : 𝔽 d ∘ₗ 𝔽 d = LinearMap.id := by
+/-- Swapping the two copies twice is the identity matrix. -/
+theorem swap_swap : 𝔽 d * 𝔽 d = 1 := by
   unfold 𝔽
-  rw [← SchurWeyl.permOp_mul, Equiv.swap_mul_self, SchurWeyl.permOp_one]
+  rw [← map_mul]
+  have h : (Equiv.swap (0 : Fin 2) 1).arrowCongr (Equiv.refl (Fin d)) *
+      (Equiv.swap (0 : Fin 2) 1).arrowCongr (Equiv.refl (Fin d)) = 1 := by
+    ext I i
+    simp
+  rw [h, map_one]
 
-/-- Calculate trace values for id. -/
-lemma trace_k2_id : LinearMap.trace ℂ (TensV d 2)
-    (LinearMap.id : Module.End ℂ (TensV d 2)) = (d : ℂ)^2 :=
-  SchurWeyl.trace_id_tensV d 2
-
-/-- Calculate trace values for SWAP. -/
-lemma trace_k2_swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d) = d := by
-  rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d 2)]
-  change (∑ I : Fin 2 → Fin d,
-    LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2)
-      ((permAction d 2 (Equiv.swap 0 1)).toLinearMap) I I) = d
-  simp_rw [toMatrix_permAction]
-  have hsum : (∑ I : Fin 2 → Fin d, if I = I ∘ (Equiv.swap (0 : Fin 2) (1 : Fin 2)).symm then (1 : ℂ) else 0) = d := by
-    change (∑ I : Fin 2 → Fin d, if I = I ∘ Equiv.swap 0 1 then (1 : ℂ) else 0) = d
-    have h_eq : ∀ I : Fin 2 → Fin d, (I = I ∘ Equiv.swap 0 1) ↔ I 0 = I 1 := by
-      intro I
-      constructor
-      · intro h
-        have h0 : I 0 = (I ∘ Equiv.swap 0 1) 0 := by rw [← h]
-        simp only [Function.comp_apply, Equiv.swap_apply_left] at h0
-        exact h0
-      · intro h
-        funext x
-        fin_cases x <;> simp [Function.comp_apply, Equiv.swap_apply_left, Equiv.swap_apply_right, h]
-    simp_rw [h_eq]
-    have h_bij : (∑ I : Fin 2 → Fin d, if I 0 = I 1 then (1 : ℂ) else 0) = ∑ a : Fin d, ∑ b : Fin d, if a = b then (1 : ℂ) else 0 := by
-      have h_prod : (∑ I : Fin 2 → Fin d, if I 0 = I 1 then (1 : ℂ) else 0) = ∑ p : Fin d × Fin d, if p.1 = p.2 then (1 : ℂ) else 0 :=
-        (Fintype.sum_equiv (finTwoArrowEquiv (Fin d)).symm (fun p => if p.1 = p.2 then (1 : ℂ) else 0) (fun I => if I 0 = I 1 then (1 : ℂ) else 0) (fun p => rfl)).symm
-      rw [h_prod, Fintype.sum_prod_type]
-    rw [h_bij]
-    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, nsmul_eq_mul, mul_one]
-    rw [Finset.card_univ, Fintype.card_fin]
-  exact hsum
+/-- Only configurations with equal coordinates are fixed by the swap, so `Tr(𝔽) = d`. -/
+theorem trace_k2_swap : (𝔽 d).trace = d := by
+  simp only [Matrix.trace, Matrix.diag_apply, swap_apply]
+  have h_eq (I : Fin 2 → Fin d) :
+      (I = I ∘ Equiv.swap (0 : Fin 2) 1) ↔ I 0 = I 1 := by
+    constructor
+    · intro h
+      simpa only [Function.comp_apply, Equiv.swap_apply_left] using congrFun h 0
+    · intro h
+      funext i
+      fin_cases i <;> simp [Function.comp_apply, h]
+  simp_rw [h_eq]
+  rw [Fintype.sum_equiv (finTwoArrowEquiv (Fin d))
+    (fun I : Fin 2 → Fin d => if I 0 = I 1 then (1 : ℂ) else 0)
+    (fun p : Fin d × Fin d => if p.1 = p.2 then (1 : ℂ) else 0) (fun _ => rfl)]
+  rw [Fintype.sum_prod_type]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const,
+    nsmul_eq_mul, mul_one, Finset.card_univ, Fintype.card_fin]
 
 namespace SchurWeyl
 
-/-- Matrix entries of the swap operator `𝔽 d` on `TensV d 2`. -/
-theorem toMatrix_swap (I J : Fin 2 → Fin d) :
-    LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) I J = if I = J ∘ (Equiv.swap 0 1) then 1 else 0 := by
-  exact toMatrix_permAction (Equiv.swap 0 1) I J
+/-- The swap trick: `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`. -/
+theorem trace_swap_mul_piProd (A : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
+    (𝔽 d * Matrix.piProd A).trace = (A 0 * A 1).trace := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
+  have hinner (I : Fin 2 → Fin d) :
+      (∑ J : Fin 2 → Fin d, 𝔽 d I J * Matrix.piProd A J I) =
+        A 0 (I 1) (I 0) * A 1 (I 0) (I 1) := by
+    rw [Finset.sum_eq_single (I ∘ Equiv.swap 0 1)]
+    · have hI : I = (I ∘ Equiv.swap 0 1) ∘ Equiv.swap 0 1 := by funext i; simp
+      rw [swap_apply, ite_eq_left hI]
+      simp [Matrix.piProd, Fin.prod_univ_two]
+    · intro J _ hJ
+      rw [swap_apply, ite_eq_right, zero_mul]
+      intro h
+      apply hJ
+      funext i
+      have hi := congrFun h (Equiv.swap 0 1 i)
+      simpa using hi.symm
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  rw [Finset.sum_congr rfl fun I _ => hinner I]
+  rw [Fintype.sum_equiv (finTwoArrowEquiv (Fin d))
+    (fun I : Fin 2 → Fin d => A 0 (I 1) (I 0) * A 1 (I 0) (I 1))
+    (fun p : Fin d × Fin d => A 0 p.2 p.1 * A 1 p.1 p.2) (fun _ => rfl),
+    Fintype.sum_prod_type, Finset.sum_comm]
+
+/-- Entrywise partial-trace identity
+`Tr₁((ρ ⊗ I) (a I + b 𝔽)) = a Tr(ρ) I + b ρ`, for arbitrary complex matrices `ρ`. -/
+theorem contract_smul_id_add_smul_swap (a b : ℂ)
+    (ρ : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
+    ∑ p : Fin d × Fin d, ρ p.1 p.2 *
+        (a • (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) + b • 𝔽 d)
+          ![p.2, i] ![p.1, j] =
+      a * ρ.trace * (if i = j then 1 else 0) + b * ρ i j := by
+  have h_id : ∑ p : Fin d × Fin d, ρ p.1 p.2 *
+      (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) ![p.2, i] ![p.1, j] =
+      ρ.trace * (if i = j then 1 else 0) := by
+    by_cases h : i = j <;> simp [Matrix.trace, Matrix.one_apply, Fintype.sum_prod_type,
+      funext_iff, Fin.forall_fin_two, h, eq_comm]
+  have h_swap : ∑ p : Fin d × Fin d, ρ p.1 p.2 *
+      𝔽 d ![p.2, i] ![p.1, j] = ρ i j := by
+    simp [swap_apply, Fintype.sum_prod_type, funext_iff, Fin.forall_fin_two,
+      and_comm, ite_and]
+  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
+  calc _ = a *
+        (∑ p : Fin d × Fin d, ρ p.1 p.2 *
+          (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) ![p.2, i] ![p.1, j]) +
+        b * ∑ p : Fin d × Fin d, ρ p.1 p.2 * 𝔽 d ![p.2, i] ![p.1, j] := by
+          rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+          exact Finset.sum_congr rfl fun p _ => by ring
+    _ = _ := by rw [h_id, h_swap, mul_assoc]
 
 end SchurWeyl

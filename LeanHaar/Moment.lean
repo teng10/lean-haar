@@ -12,6 +12,7 @@ import Mathlib.MeasureTheory.Group.LIntegral
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Data.List.OfFn
 import Mathlib.LinearAlgebra.Matrix.Bilinear
+import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Matrix moments of unitary ensembles
@@ -32,6 +33,8 @@ the moment is unital and trace preserving. For independent gates in chronologica
 This module temporarily coexists with `momentOp` while consumers migrate.
 `momentChannel_eq_momentOp` proves agreement; the Haar span and coefficient theorems
 below follow directly from Schur-Weyl and the new channel's trace identities.
+The final section relates matrix channels to transfer matrices, Choi matrices, and the
+Hilbert–Schmidt adjoint using the same row–column vectorization.
 -/
 
 noncomputable section
@@ -67,7 +70,7 @@ private theorem integrable_momentChannel_entry (k : ℕ)
     (HasCompactSupport.of_compactSpace _)
 
 /-- The matrix `(U†)⊗k X U⊗k` depends continuously on `U`. -/
-private theorem continuous_conj_tensorPower (k : ℕ)
+theorem continuous_conj_tensorPower (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
@@ -118,6 +121,34 @@ theorem momentChannel_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d)
   simp only [← Matrix.star_eq_conjTranspose]
   exact
     (L.integral_comp_comm (integrable_conj_tensorPower k μ X)).symm
+
+/-- Every finite unitary-ensemble channel commutes with conjugate transpose,
+including on inputs that are not Hermitian. -/
+theorem momentChannel_conjTranspose (k : ℕ)
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    momentChannel k μ Xᴴ = (momentChannel k μ X)ᴴ := by
+  ext I J
+  rw [momentChannel_apply, Matrix.conjTranspose_apply, momentChannel_apply]
+  calc
+    _ = ∫ U, star (((Matrix.piProd fun _ : Fin k => star U.val) * X *
+        Matrix.piProd fun _ : Fin k => U.val) J I) ∂μ := by
+      apply integral_congr_ae
+      filter_upwards [] with U
+      change _ = (((Matrix.piProd fun _ : Fin k => star U.val) * X *
+        Matrix.piProd fun _ : Fin k => U.val)ᴴ) I J
+      simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_piProd, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+    _ = _ := integral_conj
+
+/-- A deterministic unitary ensemble gives its Heisenberg conjugation channel. -/
+theorem momentChannel_dirac (k : ℕ) (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    momentChannel k (Measure.dirac U) =
+      MatrixMap.conj ((Matrix.piProd fun _ : Fin k => U.val)ᴴ) := by
+  ext X I J
+  rw [momentChannel_apply, integral_dirac, MatrixMap.conj_apply]
+  simp only [Matrix.conjTranspose_piProd, Matrix.conjTranspose_conjTranspose,
+    Matrix.star_eq_conjTranspose]
 
 /-- Equal ensemble measures give equal moments, independently of their finiteness witnesses. -/
 theorem momentChannel_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ)}
@@ -445,14 +476,15 @@ private theorem haarProb_mconv (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     simp
   · exact (hf.comp measurable_mul).aemeasurable
 
-/-- Composing any probability ensemble after the Haar channel leaves the Haar channel. -/
+/-- On observables, applying any probability-ensemble channel to a Haar-averaged
+input leaves that input unchanged. -/
 theorem momentChannel_mul_haar (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
     momentChannel k μ * momentChannel k (haarProb d) = momentChannel k (haarProb d) := by
   rw [← momentChannel_mconv]
   exact momentChannel_congr k (haarProb_mconv μ)
 
-/-- Composing the Haar channel after any probability ensemble leaves the Haar channel. -/
+/-- On observables, Haar averaging absorbs any probability-ensemble channel on its input. -/
 theorem momentChannel_haar_mul (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
     momentChannel k (haarProb d) * momentChannel k μ = momentChannel k (haarProb d) := by
@@ -530,16 +562,6 @@ theorem momentChannel_haar_mem_span (k : ℕ)
   rw [Submodule.map_span, ← Set.range_comp] at h
   simpa only [LinearEquiv.coe_toLinearMap, LinearMap.toMatrix_toLin,
     Function.comp_def, toMatrix_permOp] using h
-
-/-- The Gram entries are the matrix trace pairings `G[σ,π] = Tr(P_{σ⁻¹} P_π)`. -/
-theorem weingartenGram_eq_trace_permMatrix {k : ℕ} (σ π : Equiv.Perm (Fin k)) :
-    weingartenGram d k σ π =
-      ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-        Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) *
-        Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d)))).trace := by
-  rw [weingartenGram, LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k),
-    LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
-    toMatrix_permOp, toMatrix_permOp]
 
 /-- The new matrix channel agrees with the original Haar moment after taking coordinates.
 This compatibility theorem is temporary during the consumer migration. -/
@@ -629,5 +651,41 @@ theorem momentChannel_haar_eq_sum {k : ℕ} (hk : k ≤ d)
   obtain ⟨c, hc, hsystem⟩ := weingarten_momentChannel_haar k X
   rw [(weingarten_solution_iff hk).mp hsystem] at hc
   exact hc
+
+section MatrixViews
+open scoped InnerProductSpace Matrix.Norms.L2Operator
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The transfer matrix acts on row–column vectorization: `vec(Φ X) = T(Φ) vec(X)`. -/
+theorem transfer_endVec (Φ : MatrixMap ι ι ℂ) (X : Matrix ι ι ℂ) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ) (endVec X) = endVec (Φ X) := by
+  ext p
+  change (LinearMap.toMatrix (Matrix.stdBasis ℂ ι ι) (Matrix.stdBasis ℂ ι ι) Φ *ᵥ
+      ((Matrix.stdBasis ℂ ι ι).equivFun X)) p = (Matrix.stdBasis ℂ ι ι).equivFun (Φ X) p
+  exact congrFun (LinearMap.toMatrix_mulVec_repr _ _ Φ X) p
+
+/-- With Physlib's output–input Choi indices, `J(X ↦ K X K†) = |vec K⟩⟨vec K|`. -/
+theorem choi_conj_endVec (K : Matrix ι ι ℂ) (p r : ι × ι) :
+    (MatrixMap.conj K).choi_matrix p r = endVec K p * star (endVec K r) := by
+  rcases p with ⟨i,a⟩
+  rcases r with ⟨j,b⟩
+  simp [MatrixMap.choi_matrix, MatrixMap.conj_apply, Matrix.mul_apply,
+    Matrix.single_apply, Matrix.conjTranspose_apply, endVec_apply, ite_and]
+
+
+/-- The Hilbert–Schmidt adjoint is `B ↦ (Φ.dual B†)†`. The trace dual uses
+the bilinear pairing `Tr(A B)`, whereas the inner product is `Tr(A† B)`. -/
+theorem adjoint_transfer_endVec (Φ : MatrixMap ι ι ℂ) (B : Matrix ι ι ℂ) :
+    (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ)).adjoint (endVec B) =
+      endVec ((Φ.dual Bᴴ)ᴴ) := by
+  apply ext_inner_right ℂ
+  intro x
+  obtain ⟨X, rfl⟩ := endVec.surjective x
+  rw [ContinuousLinearMap.adjoint_inner_left, transfer_endVec,
+    inner_endVec_endVec, inner_endVec_endVec, Matrix.conjTranspose_conjTranspose]
+  rw [Matrix.trace_mul_comm, MatrixMap.Dual.trace_eq, Matrix.trace_mul_comm]
+
+end MatrixViews
 
 end SchurWeyl

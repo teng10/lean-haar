@@ -33,8 +33,8 @@ SchurWeyl.trace_permOp_inv_comp_sum
 SchurWeyl.sum_smul_permOp_mem_span
 SchurWeyl.weingarten_moment_operator_spec
 SchurWeyl.weingarten_moment_decomposition_of_props
-SchurWeyl.endVec_permOp_apply
-SchurWeyl.linearIndependent_endVec_permOp
+SchurWeyl.endVec_permMatrix_apply
+SchurWeyl.linearIndependent_endVec_permMatrix
 SchurWeyl.linearIndependent_permOp
 SchurWeyl.weingartenGram
 SchurWeyl.weingartenGram_eq_gram

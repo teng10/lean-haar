@@ -67,12 +67,12 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is preserved in [deferred/MagicMonotone](deferred/MagicMonotone/README.md). |
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `localGate` constructs the local gate directly using Mathlib tensor/reindexing operations. |
-| `LeanHaar.SupportingDocs.VectorizedHaar` | Retained action and Haar results are in `LeanHaar.Circuits.HaarMoment`; the unused tensor-averaging route is retired. |
-| `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. The former `endVecEquiv` is now `endVec`; use `map_sum`/`map_smul` for linearity. |
+| `LeanHaar.SupportingDocs.VectorizedHaar` | Use `LeanHaar.Moment` for matrix channels and `LeanHaar.Circuits.HaarMoment` for placed-Haar laws. |
+| `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. `endVec` takes a matrix; convert an abstract operator with `LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)` first. Use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and contraction laws. |
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | Use Mathlib’s `PiTensorProduct.map` for different factors and `diagAction` for repeated factors. Coordinate lemmas are in `LeanHaar.TensorPower.Matrix`; matrix tensor products/traces use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd`, with swap contractions in `LeanHaar.TensorPower.Swap`. |
-| `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; vectorized averaging laws are in `LeanHaar.Circuits.HaarMoment`. |
+| `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; placed-Haar channel laws are in `LeanHaar.Circuits.HaarMoment`. |
 | `LeanHaar.SupportingDocs.TraceContractions`, `LeanHaar.Applications.ClassicalShadows.TraceContractions` | Observation 58 uses Mathlib tensor maps and trace functionals directly in `LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble`. |
 | `LeanHaar.SupportingDocs.DepolarizingChannel`, `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel` | Removed. Observation 59 is stated for physical states and no longer needs the inverse calculation. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
@@ -90,19 +90,14 @@ The unused `HilbertSpace` wrapper, `Example` smoke test, original wrapper-based
 Schur example, and two duplicate Pauli-twirling implementations were retired.
 Their history remains in Git. No forwarding modules preserve the old imports.
 
-The circuit API has four constructions: `localGate`, continuous `vecActOn`,
-`circuitMoment` and `sitePerm`. Mathlib supplies register coordinates, products,
-integrals and operator transport. The [circuit guide](docs/Circuits.md) gives examples.
-The deferred MagicMonotone application specializes the shared layer theorem to four-qubit matchings.
-`momentChannel`, `actOn` and `vecActOn` use the Heisenberg convention `U† O U`
-(with tensor powers where appropriate). Hence `vecActOn` reverses multiplication;
-a physical schedule A then B has moment `M_A * M_B`, and `circuitMoment_append`
-uses that order. QML cost/gradient values and Haar moment formulas are unchanged.
-`placeUnitary` and its `placeUnitary_*` lemmas are now `localGate` and `localGate_*`.
-The entrywise integral theorem is `circuitMoment_endVec_apply` (formerly
-`circuitChannel_entry`); sampled-action integrability is `integrable_vecActOn_circuit`
-(formerly `integrable_circuitAction`). The coordinate factorization lemma
-`circuitMoment_single_apply_of_equiv` is private proof support for the covering-layer formula.
+The circuit API has three constructions: `localGate`, `circuitChannel` and
+`sitePerm`. Circuits use the core `momentChannel` and Physlib's `MatrixMap` directly.
+The Heisenberg convention is `U† X U`: a physical schedule A then B has channel
+`M_A * M_B`, and `circuitChannel_append` preserves this order.
+`momentChannel_circuit` identifies independent gate sampling with that product;
+`circuitChannel_apply` and `circuitChannel_apply_entry` give its integral on arbitrary
+matrix inputs. The channel is completely positive, unital and trace preserving.
+See [the circuit guide](docs/Circuits.md) for sampling, layers and Choi/transfer views.
 
 ## Project notes
 

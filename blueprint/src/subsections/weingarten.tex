@@ -24,8 +24,8 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{theorem}
 
 \begin{definition}[Matrix Vectorization]\label{def:endVec}
-  \lean{SchurWeyl.endVec}\uses{def:toMatrix, def:TensV}\leanok
-  {\chat The linear equivalence $\text{endVec}$ sends an operator $O \in \text{End}(V^{\otimes k})$ to the vector of its matrix entries in the computational basis, viewed as an element of the Euclidean space in row--column order.
+  \lean{SchurWeyl.endVec}\leanok
+  {\chat The linear equivalence $\text{endVec}$ sends a complex matrix $X$ to its entries in Euclidean space, in row--column order: $\text{endVec}(X)_{(i,j)}=X_{ij}$. For an abstract operator $O$, we apply it to the computational-basis matrix of $O$; below, $\text{endVec}(O)$ denotes this composition.
   It preserves scalar multiplication and finite sums:
   $\text{endVec}(aO)=a\,\text{endVec}(O)$ and
   $\text{endVec}(\sum_i O_i)=\sum_i\text{endVec}(O_i)$. In Lean, these are instances of \texttt{map\_smul} and \texttt{map\_sum}.} % end revision color
@@ -84,13 +84,13 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 
 {\chat
 \begin{theorem}[Entries of a Vectorized Permutation Operator]\label{thm:endVec_permOp_apply}
-  \lean{SchurWeyl.endVec_permOp_apply}\uses{def:endVec, def:permOp, lem:toMatrix_permAction}\leanok
+  \lean{SchurWeyl.endVec_permMatrix_apply}\uses{def:endVec, def:permOp, lem:toMatrix_permAction}\leanok
   The entry of $\text{endVec}(V_d(\sigma))$ at the coordinate $(I, J)$ is $1$ if $I = J\circ\sigma^{-1}$ and $0$ otherwise.
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Linear Independence of Vectorized Permutations]\label{thm:linearIndependent_endVec_permOp}
-  \lean{SchurWeyl.linearIndependent_endVec_permOp}\uses{def:endVec, def:permOp, thm:endVec_permOp_apply}\leanok
+  \lean{SchurWeyl.linearIndependent_endVec_permMatrix}\uses{def:endVec, def:permOp, thm:endVec_permOp_apply}\leanok
   For $k \le d$, the vectorized permutation operators $\text{endVec}(V_d(\sigma))$ are linearly independent.
 \end{theorem}
 

@@ -2,7 +2,6 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Algebra.BigOperators.Fin
 import LeanHaar.WeingartenInverse
@@ -11,14 +10,14 @@ import LeanHaar.WeingartenInverse
 # Site-wise copy permutations
 
 `sitePerm q g` permutes the copies of each register site independently, with local
-permutation `g j` at site `j`. Its vectorized entries and Hilbert–Schmidt overlaps
+permutation `g j` at site `j`. Its matrix entries and Hilbert–Schmidt trace pairings
 factor over sites. These facts hold for arbitrary local dimension, register size
 and copy number, without a stable-range assumption.
 -/
 
 noncomputable section
 
-open scoped InnerProductSpace Matrix
+open scoped Matrix
 open SchurWeyl
 
 namespace SchurWeyl.Circuits
@@ -27,78 +26,81 @@ variable {q n k : ℕ}
 
 /-- The operator on `k` copies of an `n`-site register that permutes the copies of site `j`
 by `g j`. -/
-def sitePerm (q : ℕ) (g : Fin n → Equiv.Perm (Fin k)) : Module.End ℂ (TensV (q ^ n) k) :=
+def sitePerm (q : ℕ) (g : Fin n → Equiv.Perm (Fin k)) :
+    Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ :=
   let e : (Fin k → Fin (q ^ n)) ≃ (Fin n → Fin k → Fin q) :=
     (Equiv.piCongrRight fun _ => finFunctionFinEquiv.symm).trans (Equiv.piComm _)
-  Matrix.toLin (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k)
-    ((Matrix.permMatrixHom (R := ℂ)
-      (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q))))).submatrix e e)
+  (Matrix.permMatrixHom (R := ℂ)
+    (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q))))).submatrix e e
 
-/-- Entries of the vectorized site permutation, in the register's own coordinates. -/
-theorem endVec_sitePerm_apply (g : Fin n → Equiv.Perm (Fin k))
-    (p : (Fin k → Fin (q ^ n)) × (Fin k → Fin (q ^ n))) :
-    endVec (sitePerm q g) p =
+/-- Entries of a site permutation in the register's own coordinates. -/
+theorem sitePerm_apply (g : Fin n → Equiv.Perm (Fin k))
+    (I J : Fin k → Fin (q ^ n)) :
+    sitePerm q g I J =
       if ∀ j c,
-        (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)) (p.1 c) j =
-        (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)) (p.2 ((g j).symm c)) j
+        (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)) (I c) j =
+        (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)) (J ((g j).symm c)) j
       then 1 else 0 := by
   classical
-  simp only [endVec_apply, sitePerm, LinearMap.toMatrix_toLin,
-    Matrix.submatrix_apply, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
-    PEquiv.toMatrix_toPEquiv_eq, Matrix.one_apply, Equiv.Perm.inv_def,
-    Equiv.symm_apply_eq]
+  simp only [sitePerm, Matrix.submatrix_apply, Matrix.permMatrixHom_apply,
+    Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_eq, Matrix.one_apply,
+    Equiv.Perm.inv_def, Equiv.symm_apply_eq]
   congr 1
   simp only [funext_iff]
   rfl
 
-/-- Applying one copy permutation at every site is the global copy permutation. -/
+/-- Applying one copy permutation at every site is the global copy permutation matrix. -/
 theorem sitePerm_const (σ : Equiv.Perm (Fin k)) :
-    sitePerm q (fun _ : Fin n => σ) = permOp (q ^ n) σ := by
-  apply endVec.injective
-  ext p
-  rw [endVec_sitePerm_apply, endVec_apply]
-  simp only [permOp, toMatrix_permAction]
+    sitePerm q (fun _ : Fin n => σ) =
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin (q ^ n)))) := by
+  ext I J
+  rw [sitePerm_apply]
+  have hperm : (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin (q ^ n)))) :
+      Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) I J =
+      if I = J ∘ σ.symm then 1 else 0 := by
+    simp only [Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
+      PEquiv.toMatrix_toPEquiv_eq, Matrix.submatrix_apply, Matrix.one_apply, Equiv.Perm.inv_def,
+      Equiv.symm_apply_eq]
+    rfl
+  rw [hperm]
   refine if_congr ⟨fun h => funext fun c =>
     (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)).injective
       (funext fun j => h j c),
     fun h j c => by rw [h]; rfl⟩ rfl rfl
 
-/-- The identity permutation at every site acts as the identity. -/
+/-- The identity permutation at every site acts as the identity matrix. -/
 theorem sitePerm_one : sitePerm q (fun _ : Fin n => (1 : Equiv.Perm (Fin k))) = 1 := by
-  simpa only [permOp_one, Module.End.one_eq_id] using
-    (sitePerm_const (q := q) (n := n) (1 : Equiv.Perm (Fin k)))
+  rw [sitePerm_const]
+  change Matrix.permMatrixHom (1 : Equiv.Perm (Fin k → Fin (q ^ n))) = 1
+  exact map_one _
 
 /-- Composing site-wise copy permutations multiplies their local permutations. -/
 theorem sitePerm_mul (g h : Fin n → Equiv.Perm (Fin k)) :
     sitePerm q g * sitePerm q h = sitePerm q (fun j => g j * h j) := by
-  refine (LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k)).injective ?_
-  simp only [LinearMap.toMatrix_mul, sitePerm, LinearMap.toMatrix_toLin]
+  simp only [sitePerm]
   rw [Matrix.submatrix_mul_equiv, ← map_mul]
   congr 2
 
-/-- Taking the adjoint in matrix coordinates inverts every local copy permutation. -/
-theorem toMatrix_sitePerm_conjTranspose {q n k : ℕ}
-    (g : Fin n → Equiv.Perm (Fin k)) :
-    (LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q g))ᴴ =
-      LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q (fun j => (g j)⁻¹)) := by
-  simp only [sitePerm, LinearMap.toMatrix_toLin, Matrix.conjTranspose_submatrix,
-    Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix, inv_inv]
+/-- Taking the adjoint inverts every local copy permutation. -/
+theorem sitePerm_conjTranspose (g : Fin n → Equiv.Perm (Fin k)) :
+    (sitePerm q g)ᴴ = sitePerm q (fun j => (g j)⁻¹) := by
+  simp only [sitePerm, Matrix.conjTranspose_submatrix, Matrix.permMatrixHom_apply,
+    Matrix.conjTranspose_permMatrix, inv_inv]
   rfl
 
 /-- The trace factors over physical sites after regrouping the copy coordinates. -/
 private theorem trace_sitePerm (g : Fin n → Equiv.Perm (Fin k)) :
-    (LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q g)).trace =
-      ∏ j, (LinearMap.toMatrix (tensorBasis q k) (tensorBasis q k) (permOp q (g j))).trace := by
+    (sitePerm q g).trace =
+      ∏ j, (Matrix.permMatrixHom ((g j).arrowCongr (Equiv.refl (Fin q))) :
+        Matrix (Fin k → Fin q) (Fin k → Fin q) ℂ).trace := by
   classical
   let e : (Fin k → Fin (q ^ n)) ≃ (Fin n → Fin k → Fin q) :=
     (Equiv.piCongrRight fun _ => finFunctionFinEquiv.symm).trans (Equiv.piComm _)
   have hentry (I : Fin k → Fin (q ^ n)) :
-      LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q g) I I =
+      sitePerm q g I I =
         if ∀ j c, e I j c =
           e I j ((g j).symm c) then 1 else 0 := by
-    have h := endVec_sitePerm_apply (q := q) g (I, I)
-    simp only [endVec_apply] at h
-    exact h
+    exact sitePerm_apply g I I
   calc
     _ = ∑ I : Fin k → Fin (q ^ n),
         if ∀ j c, e I j c =
@@ -119,19 +121,21 @@ private theorem trace_sitePerm (g : Fin n → Equiv.Perm (Fin k)) :
         (Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset (Fin k → Fin q)))
           (fun j I => if I = I ∘ (g j).symm then (1 : ℂ) else 0))
     _ = _ := by
-      exact Finset.prod_congr rfl fun j _ => Finset.sum_congr rfl fun I _ =>
-        (endVec_permOp_apply (g j) (I, I)).symm.trans (endVec_apply (permOp q (g j)) (I, I))
+      refine Finset.prod_congr rfl fun j _ => Finset.sum_congr rfl fun I _ => ?_
+      simp only [Matrix.diag_apply, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
+        PEquiv.toMatrix_toPEquiv_eq, Matrix.submatrix_apply, Matrix.one_apply, Equiv.Perm.inv_def,
+        Equiv.symm_apply_eq]
+      rfl
 
-/-- **Gram factorization.** The Hilbert–Schmidt overlap of two site permutations is a
-product over sites of single-site Weingarten Gram entries, at the local dimension `q`. -/
-theorem inner_endVec_sitePerm (a b : Fin n → Equiv.Perm (Fin k)) :
-    (inner ℂ (endVec (sitePerm q a)) (endVec (sitePerm q b)) : ℂ) =
+/-- **Gram factorization.** The Hilbert–Schmidt trace pairing of two site permutations
+is a product of single-site Weingarten Gram entries, at the local dimension `q`. -/
+theorem trace_sitePerm_conjTranspose_mul (a b : Fin n → Equiv.Perm (Fin k)) :
+    ((sitePerm q a)ᴴ * sitePerm q b).trace =
       ∏ j : Fin n, weingartenGram q k (a j) (b j) := by
-  rw [inner_endVec_endVec, toMatrix_sitePerm_conjTranspose,
-    ← LinearMap.toMatrix_mul, sitePerm_mul, trace_sitePerm]
+  rw [sitePerm_conjTranspose, sitePerm_mul, trace_sitePerm]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [weingartenGram, ← permOp_mul]
-  exact (LinearMap.trace_eq_matrix_trace ℂ (tensorBasis q k) _).symm
+  rw [weingartenGram_eq_trace_permMatrix, ← map_mul]
+  rfl
 
 end SchurWeyl.Circuits
 

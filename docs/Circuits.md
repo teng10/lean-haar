@@ -1,49 +1,49 @@
 # Circuit interface
 
-The circuit library has four constructions. It uses the core Haar measure,
-tensor action, vectorization and Weingarten coefficients.
+The circuit library has three constructions. Its averages use the core
+`momentChannel`, whose type is Physlib's `MatrixMap`: a complex-linear map from
+matrices to matrices.
 
 | Construction | Meaning |
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
-| `vecActOn U` | Heisenberg conjugation `(U†)⊗k X U⊗k`, expressed as a continuous linear operator on vectorized operators. |
-| `circuitMoment q k sites` | Average the circuit with independent local Haar gates at the specified occurrences. |
-| `sitePerm q σ` | Apply copy permutation `σ j` at site `j`; these operators appear in the layer expansion. |
+| `circuitChannel q k sites` | The `k`-copy Heisenberg channel of independent local Haar gates at the specified occurrences. |
+| `sitePerm q σ` | Matrix permuting the copies at physical site `j` by `σ j`; these matrices occur in the layer expansion. |
 
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
 `LeanHaar.Circuits.Layer` for disjoint-layer laws and Weingarten evaluation.
 
 `localGate` places a physical gate before taking tensor powers: it tensors the
 local gate by identity and reorders coordinates to match the chosen sites.
-`diagAction` then repeats the resulting whole-register operator across copies.
+`Matrix.piProd` then repeats that whole-register matrix across copies.
 The construction uses Mathlib's `Unitary.map` for the unitary-group laws.
 
-`sitePerm` is local on the copy coordinates: at physical site `j`, it permutes the
-`k` copies by `σ j`. After grouping copies by site, these are the local operators
-`permOp q (σ j)`. A uniform choice is the whole-register permutation, as proved by
-`sitePerm_const`; different choices give the operators in the layer expansion.
+`sitePerm` acts on copy coordinates: at physical site `j`, it permutes the
+`k` copies by `σ j`. A uniform choice gives the whole-register copy-permutation
+matrix (`sitePerm_const`); varying the choice gives the layer expansion matrices.
 
 ## Schedules and sampling
 
-A schedule is simply `sites : Fin length → (Fin s ↪ Fin n)`: `length` gate
-occurrences, each acting on `s` ordered sites of an `n`-site register. Every site
-has local dimension `q`. Occurrences can overlap, repeat, or leave sites untouched.
+A schedule is `sites : Fin length → (Fin s ↪ Fin n)`: `length` gate occurrences,
+each acting on `s` ordered sites of an `n`-site register of local dimension `q`.
+Occurrences may overlap, repeat, or leave sites untouched. Each occurrence has an
+independent sample from `haarProb (q ^ s)`, even when placements repeat.
 
-The sampled unitary is the ordinary product
+The physical unitary is
 
 ```lean
 (List.ofFn (fun i => localGate q (sites i) (samples i))).reverse.prod
 ```
 
-The reversal fixes chronology: gates listed as A then B act as `B * A`.
-Each `samples i` is drawn independently from `haarProb (q ^ s)`, even when two
-occurrences use the same placement. The empty product is the identity.
+Thus gates listed as A then B act as `B * A`. If `V = U⊗k`, their observable
+channel sends `X` to `V† X V`. Channel composition is in schedule order:
+`M_A * M_B`, acting as `M_A (M_B X)`. The empty circuit is the identity channel.
 
-`circuitMoment` multiplies local Haar integrals in schedule order: A then B
-gives `M_A * M_B`, acting on observables as `M_A (M_B X)`.
-`integral_vecActOn_circuit` proves that this product equals the average of the
-sampled circuit under the product measure. It does not assume commutation.
-Appending schedules gives:
+`momentChannel_circuit` proves that the product of local averages equals the
+moment of the independent-sample ensemble. `circuitChannel_apply` gives its
+matrix integral on **every** input, including inputs that do not factor over
+gates. `circuitChannel_apply_entry` gives the individual entries. None of these
+results assumes disjointness or a bound on the copy number.
 
 ```lean
 import LeanHaar.Circuits.Layer
@@ -53,73 +53,80 @@ open MeasureTheory SchurWeyl SchurWeyl.Circuits
 example {s n l₁ l₂ : ℕ} (q k : ℕ)
     (first : Fin l₁ → (Fin s ↪ Fin n))
     (second : Fin l₂ → (Fin s ↪ Fin n)) :
-    circuitMoment q k (Fin.append first second) =
-      circuitMoment q k first * circuitMoment q k second :=
-  circuitMoment_append q k first second
+    circuitChannel q k (Fin.append first second) =
+      circuitChannel q k first * circuitChannel q k second :=
+  circuitChannel_append q k first second
 ```
 
-## Connection to the core
+## Channel properties and matrix views
 
-`vecActOn` is a continuous map into continuous linear operators. Its product law
-is `vecActOn (U * V) = vecActOn V * vecActOn U`, proved by `vecActOn_mul`.
-On a core operator it is exactly the same Heisenberg action:
+Every circuit channel is completely positive, unital and trace preserving.
+The global Haar reference is `momentChannel k (haarProb (q ^ n))`.
+`circuitChannel_mul_haar` and `haar_mul_circuitChannel` prove both absorption
+identities. Approximation statements can use Physlib directly, for example
 
 ```lean
-example {d k : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
-    (X : Module.End ℂ (TensV d k)) :
-    vecActOn U (endVec X) = endVec (actOn X U) :=
-  vecActOn_endVec U X
-
-example {d k : ℕ} (X : Module.End ℂ (TensV d k)) :
-    (∫ U, vecActOn U ∂haarProb d) (endVec X) = endVec (momentOp X) :=
-  integral_vecActOn_endVec X
+MatrixMap.IsCompletelyPositive (C - ((1 - ε : ℝ) : ℂ) • H)
 ```
 
-For a circuit, apply `circuitMoment_endVec q k sites X`. It gives the sampled
-integral for **every** `X`, including inputs that do not factor over the gates.
-Read matrix entries with `circuitMoment_endVec_apply`. If an ordinary operator-valued
-map is needed, use `endVec.symm.conj` on the moment's underlying linear map.
+Here `C` and `H` are circuit and Haar channels on the same matrix space.
+The interface makes this statement expressible; it does not prove such a bound.
 
-The global reference is the ordinary integral `∫ U, vecActOn U ∂haarProb d`.
-It is distinct from the average of local circuit gates. The two absorption theorems
-`circuitMoment_mul_integral_vecActOn` and `integral_vecActOn_mul_circuitMoment`
-relate them without a separate global-average definition.
+For a channel `Φ`, Physlib supplies two different matrix views:
+
+- `MatrixMap.toMatrix Φ` is its transfer matrix: `T(Φ) vec(X) = vec(Φ X)`.
+- `Φ.choi_matrix` has entries `J(Φ)_(i,a),(j,b) = Φ(E_ab)_(i,j)`.
+  The indices are output–input pairs; no dimension normalization is included.
+
+Our matrix vectorization is `endVec X (i,j) = X i j`. The theorems in `LeanHaar.Moment`
+`transfer_endVec` and `choi_conj_endVec` prove the transfer identity and
+`J(X ↦ K X K†) = vec(K) vec(K)†`. Transfer and Choi matrices arrange the same
+channel coefficients differently; they are not the same matrix.
+
+Physlib's `Φ.dual` uses the bilinear pairing `Tr(A B)`. The Hilbert–Schmidt
+inner product is `Tr(A† B)`, so its adjoint sends `B` to `(Φ.dual B†)†`
+(`adjoint_transfer_endVec`). For circuits, `dual_circuitChannel` identifies
+the trace dual with the reversed schedule, using Haar inversion invariance.
 
 ## Covering layers
 
-For disjoint placements, gates commute. Their moment is self-adjoint and
-idempotent, even if they cover only part of the register or `k` exceeds the local
-dimension. These properties do not hold for arbitrary overlapping schedules.
+Disjoint placements commute. Their channel is trace-self-dual and idempotent,
+even when only part of the register is covered or `k` exceeds the local dimension.
+These conclusions are not asserted for arbitrary overlapping schedules.
 
-A covering layer is specified by one equivalence
+A covering layer uses one equivalence
 
 ```lean
 e : Fin m × Fin s ≃ Fin n
 ```
 
-Here `e (g, a)` is local site `a` of gate `g`. Gate ownership is `(e.symm i).1`.
-`circuitMoment_eq_weingarten_sum q hk e`, with `hk : k ≤ q ^ s`, expands the
-layer moment using the inverse local Weingarten Gram matrix and `sitePerm` kets.
-The full covering proof uses the configuration entry formula for `localGate`.
-No separate partition structure or lookup function is required.
+Here `e (g,a)` is local site `a` of gate `g`, and `(e.symm i).1` owns site `i`.
+For `hk : k ≤ q ^ s`, `circuitChannel_eq_weingarten_sum q hk e X` states
 
-Register coordinates use Mathlib's `finFunctionFinEquiv`; site zero is the least
-significant digit. The order within each embedding matters. In particular, a
-wrapping two-site gate on `(3,0)` reads site 3 first.
+$$
+C(X)=\sum_{\sigma,\pi}
+\left(\prod_g G^{-1}_{\sigma_g,\pi_g}\right)
+\operatorname{Tr}(P_\pi^\dagger X)\,P_\sigma,
+$$
 
-## Deferred MagicMonotone application
+where `G = weingartenGram (q ^ s) k` and
+`P_σ = sitePerm q (fun i => σ (e.symm i).1)`.
+This holds for arbitrary `X`. Only this expansion needs the dimension bound
+and a full covering; the general circuit and disjoint-layer laws do not.
 
-The four-qubit matching calculations and their application tests are preserved in
+Register coordinates use Mathlib's `finFunctionFinEquiv`: site zero is the least
+significant digit. The order inside an embedding matters; a wrapping gate on
+`(3,0)` reads site 3 first.
+
+## Deferred application and checks
+
+The four-qubit matching calculations and their application tests remain in
 [deferred/MagicMonotone](../deferred/MagicMonotone/README.md), outside the active
-build. The [library tests](../test/LeanHaarTest/Circuits.lean) continue to check
-ordering, partial supports, repeated samples, coordinate entries and layer laws.
+build. The [library tests](../test/LeanHaarTest/Circuits.lean) check chronology,
+placement, independent samples, arbitrary matrix inputs, partial layers and the
+covering formula. They do not assert a circuit-design error bound.
 
-## Proof structure
-
-The four constructions above are the mathematical interface. Their implementation
-uses existing structures to avoid a second layer of bookkeeping definitions:
-`localGate` inherits the unitary laws through `Unitary.map`, while the site-permutation
-overlap proof reduces to a trace, composes the permutations, and factors the trace
-over sites. The coordinate regrouping stays local to the construction and trace proof.
-This follows the [cleanup guide](../ApplicationCleanupGuide.md#reconsider-the-proof-before-preserving-its-definitions):
-choose the mathematical argument first, then decide which definitions it needs.
+`HaarMoment` adds no definitions: it proves placed-Haar laws for a continuous
+unitary homomorphism. `Moment` owns the channel and matrix-view identities above. This follows
+the [cleanup guide](../ApplicationCleanupGuide.md#reconsider-the-proof-before-preserving-its-definitions):
+choose the mathematical argument first, then retain only the constructions it needs.

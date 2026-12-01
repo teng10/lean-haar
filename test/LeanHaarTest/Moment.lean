@@ -70,8 +70,8 @@ theorem zeroLaw :
   have hentry := congrFun₂ h (fun _ => 0) (fun _ => 0)
   simp [momentChannel_apply] at hentry
 
-/-- A zero-copy normalized moment is the identity even at base dimension zero. -/
-theorem zeroCopies (μ : Measure (Matrix.unitaryGroup (Fin 0) ℂ))
+/-- A zero-copy normalized moment is the identity at every base dimension, including zero. -/
+theorem zeroCopies {d : ℕ} (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsProbabilityMeasure μ] : momentChannel 0 μ = 1 := by
   ext X I J
   simp [momentChannel_apply, Matrix.piProd, Matrix.mul_apply]

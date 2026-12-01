@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-01: **34 library modules,
-40 explicit definitions/abbreviations (34 public, 6 private), and
+39 explicit definitions/abbreviations (33 public, 6 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -44,9 +44,10 @@ Source: [Vectorization.lean](LeanHaar/TensorPower/Vectorization.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `endVec` | Linear equivalence from tensor-power endomorphisms to their matrix entries in Euclidean space. | Supplies vectorization, its inverse, and the trace/inner-product bridge. |
+| `endVec` | Linear equivalence `Matrix m n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (m × n)` for finite row and column types. | Supplies vectorization, its inverse, and the trace/inner-product bridge. |
 
-The coordinates are indexed by row–column pairs. Mathlib's `Matrix.vec` uses a
+The coordinates satisfy `endVec X (i,j) = X i j`, with inner product `Tr(X† Y)`.
+Abstract operators are converted to matrices explicitly before vectorization. Mathlib's `Matrix.vec` uses a
 different ordering, so substitution requires the appropriate reindexing.
 `endVec.symm`, `map_sum` and `map_smul` provide the inverse and linearity interface.
 
@@ -96,7 +97,7 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 | `haarProb` | `Measure` on the unitary group, normalized to total mass one. | The sampling law for Haar integrals. |
 | `actOn` | Heisenberg conjugation `(U†)⊗k O U⊗k`. | The integrand's operator action. |
 | `momentMatrix` | Entrywise integral of the conjugated operator's matrix. | Implements integration in finite-dimensional coordinates. |
-| `momentOp` | Ordinary function from operators to their Haar averages. | Operator moment used by the current vectorized circuit interface, obtained from `momentMatrix` by the inverse coordinate equivalence. |
+| `momentOp` | Ordinary function from operators to their Haar averages. | Abstract Haar average obtained from `momentMatrix` by the inverse coordinate equivalence; related to `momentChannel` by its coordinate bridge. |
 
 Haar also supplies regularity, right/inverse invariance and integrability of
 continuous functions. The action reverses products: applying `U`, then `W` to
@@ -117,16 +118,16 @@ of the gate moments. Haar specialization has permutation-span membership, invers
 coefficients for `k ≤ d`, absorption, idempotence and trace self-duality.
 
 `momentChannel_eq_momentOp` identifies the Haar specialization with the existing
-operator moment in tensor-basis coordinates. The evaluated moments, QML and Haar
-shadows use the matrix channel. Circuits still use the operator/vectorized interface
-until their migration.
-No new basis, vectorization or channel structure is defined here.
+operator moment in tensor-basis coordinates. Evaluated moments, QML, Haar shadows
+and circuits all use the matrix channel.
+The transfer/Choi/adjoint view lemmas use the existing matrix `endVec`; no new
+basis, vectorization or channel structure is defined here.
 
 ### Core modules with no definitions
 
 | Module | Main role |
 | --- | --- |
-| [TensorPower/PiProd](LeanHaar/TensorPower/PiProd.lean) | Bridge used by `Moment`, identifying diagonal actions with Physlib matrix tensor products and permutation operators with Mathlib permutation matrices; transfers commutation. |
+| [TensorPower/PiProd](LeanHaar/TensorPower/PiProd.lean) | Bridge used by `Moment`, identifying diagonal actions with Physlib matrix tensor products and transferring commutation with copy-permutation matrices. |
 | [ForPhyslib/PiProd](LeanHaar/ForPhyslib/PiProd.lean) | Generic multiplication, identity and conjugate-transpose laws for Physlib’s `Matrix.piProd`. |
 | [Commutation](LeanHaar/Commutation.lean) | Permutation operators commute with diagonal tensor actions. |
 | [SchurWeyl](LeanHaar/SchurWeyl.lean) | Centralizer equality between diagonal actions and the span of permutations. |
@@ -255,23 +256,24 @@ model in SnapshotEnsemble is not formally instantiated by this continuous Haar m
 
 ## Reusable circuits
 
-The five modules expose four constructions. All are on arbitrary register sizes,
+The five modules expose three constructions. All are on arbitrary register sizes,
 local dimensions and copy counts; circuit schedules have uniform gate arity.
 
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
-| [HaarMoment](LeanHaar/Circuits/HaarMoment.lean) | `vecActOn` | Continuous map representing Heisenberg conjugation on vectorized operators; it reverses multiplication, and `vecActOn_endVec` connects it to core `actOn`. |
-| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitMoment` | Product of local Heisenberg Haar averages in schedule order, proved equal to the independent-sample integral of the physical circuit. |
-| [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Site-wise copy permutations used in the layer formula and overlap factorization. |
+| [HaarMoment](LeanHaar/Circuits/HaarMoment.lean) | — | Absorption, idempotence and trace self-duality for a continuous unitary placement. |
+| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitChannel` | Physlib `MatrixMap`: product of local Heisenberg Haar channels in schedule order, proved equal to the independently sampled physical circuit channel. |
+| [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Matrix of site-wise copy permutations used in the layer formula and trace factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 
 Coordinate regrouping stays local to `localGate` and `sitePerm`. Placement uses
 Mathlib's `Unitary.map` to inherit the unitary-group laws. Site-permutation overlaps
 follow from composition, adjoints and the trace formula. Coordinates use Mathlib's
 `finFunctionFinEquiv`; site zero is the least significant digit. Local/global Haar
-averages are ordinary integrals. `endVec.symm.conj` transports a continuous
-superoperator, coerced to a linear map, back to ordinary operators.
+averages use `momentChannel`. Circuits are completely positive, unital and trace
+preserving. `MatrixMap.toMatrix` and `MatrixMap.choi_matrix` give their transfer
+and Choi matrices directly; the channel itself needs no vectorization.
 
 A covering layer is specified by `Fin m × Fin s ≃ Fin n`. Its Weingarten expansion
 requires `k ≤ q ^ s`. General circuits need no covering or stable-range assumption:

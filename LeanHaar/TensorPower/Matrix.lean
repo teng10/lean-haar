@@ -3,6 +3,7 @@ Copyright (c) 2025. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic
@@ -59,6 +60,19 @@ theorem toMatrix_permAction (σ : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
     LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) ((permAction d k σ).toLinearMap) I J =
     if I = J ∘ σ.symm then 1 else 0 := by
   simp [LinearMap.toMatrix_apply, permAction_tensorBasis, Finsupp.single_apply, eq_comm]
+
+/-- `permOp d σ` sends the tensor-basis vector indexed by `J` to that indexed by
+`J ∘ σ⁻¹`. Its matrix has entry `1` exactly when the output index `I` equals `J ∘ σ⁻¹`. -/
+theorem toMatrix_permOp (σ : Equiv.Perm (Fin k)) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ) =
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) := by
+  ext I J
+  have h : (σ.arrowCongr (Equiv.refl (Fin d)))⁻¹ I = J ↔ I = J ∘ σ.symm := by
+    rw [Equiv.Perm.inv_def, Equiv.symm_apply_eq]
+    rfl
+  rw [permOp, toMatrix_permAction]
+  simp only [Matrix.permMatrixHom_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
+    Option.mem_def, Option.some.injEq, h]
 
 /-- Matrix of `g^{⊗k}`. -/
 theorem toMatrix_diagAction (g : Module.End ℂ (Fin d → ℂ)) (I J : Fin k → Fin d) :

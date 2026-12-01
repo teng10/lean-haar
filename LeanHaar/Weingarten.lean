@@ -7,6 +7,7 @@ import Mathlib.Tactic
 
 import LeanHaar.TensorPower
 import LeanHaar.Commutation
+import LeanHaar.TensorPower.Matrix
 import LeanHaar.TensorPower.Vectorization
 
 /-!
@@ -116,9 +117,10 @@ theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
 /-! ### The trace bridge -/
 
 /-- The trace bridge: the Euclidean inner product of the vectorizations of `V_d(σ)` and `O`
-equals the Hilbert–Schmidt inner product `Tr(V_d^†(σ) O)`. -/
+in tensor-basis coordinates equals the Hilbert–Schmidt inner product `Tr(V_d^†(σ) O)`. -/
 theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)) :
-    ⟪endVec (permOp d σ), endVec O⟫_ℂ = ⟪σ, O⟫_HS := by
+    ⟪endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ)),
+      endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O)⟫_ℂ = ⟪σ, O⟫_HS := by
   rw [inner_endVec_endVec, ← permOp_inv_eq_conjTranspose, ← LinearMap.toMatrix_comp]
   exact (LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k) _).symm
 
@@ -133,7 +135,9 @@ always has at least one solution `c`. -/
 theorem weingarten_linear_system_solvable (O : Module.End ℂ (TensV d k)) :
     ∃ c : Equiv.Perm (Fin k) → ℂ, ∀ σ, ⟪σ, O⟫_HS = ∑ π, c π * ⟪σ, permOp d π⟫_HS := by
   obtain ⟨c, hc⟩ := gram_system_solvable
-    (fun σ : Equiv.Perm (Fin k) => endVec (permOp d σ)) (endVec O)
+    (fun σ : Equiv.Perm (Fin k) =>
+      endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ)))
+    (endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O))
   refine ⟨c, fun σ => ?_⟩
   have h := hc σ
   rw [inner_endVec_perm_eq_trace] at h

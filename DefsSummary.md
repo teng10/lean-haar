@@ -108,7 +108,7 @@ Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `momentChannel` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, entrywise. | A Physlib-native channel on arbitrary matrices, with linearity in its type. |
+| `momentChannel` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A Physlib-native channel on arbitrary matrices, with linearity in its type. |
 
 Complete positivity needs only a finite measure. Probability normalization gives
 unitality, trace preservation and permutation fixation. Convolution reverses channel

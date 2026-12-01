@@ -18,7 +18,8 @@ import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 For a finite measure `μ` on `U(d)`, `momentChannel k μ` sends a matrix `X` on
 `k` copies of `ℂᵈ` to `∫ U, (U†)⊗k X U⊗k ∂μ`. Rows and columns are configurations
-`Fin k → Fin d`. This is a complex-linear `MatrixMap`; its integral is defined entrywise.
+`Fin k → Fin d`. This is a complex-linear `MatrixMap`, defined as an integral of matrices;
+`momentChannel_apply` gives its entries.
 The measure need not be normalized. Taking `μ = haarProb d` gives the Haar moment.
 
 Writing `A_U = U⊗k`, Physlib's output-input Choi convention gives
@@ -65,32 +66,52 @@ private theorem integrable_momentChannel_entry (k : ℕ)
   (continuous_momentChannel_entry k X I J).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
-/-- The `k`-copy Heisenberg moment of a finite measure on `U(d)`:
-`X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, integrated entrywise. Its input and output are matrices
-indexed by configurations `Fin k → Fin d`; no tensor-factorization of `X` is required. -/
+/-- The matrix `(U†)⊗k X U⊗k` depends continuously on `U`. -/
+private theorem continuous_conj_tensorPower (k : ℕ)
+    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
+      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) :=
+  continuous_pi fun I => continuous_pi fun J => continuous_momentChannel_entry k X I J
+
+open scoped Matrix.Norms.L2Operator in
+/-- The matrix `(U†)⊗k X U⊗k` is integrable against a finite unitary ensemble. -/
+private theorem integrable_conj_tensorPower (k : ℕ)
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
+      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) μ :=
+  (continuous_conj_tensorPower k X).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+
+open scoped Matrix.Norms.L2Operator in
+/-- The `k`-copy Heisenberg moment of a finite measure `μ` on `U(d)`:
+`X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`. Rows and columns are configurations `Fin k → Fin d`.
+The integral is Mathlib's integral of matrices, with the L2 operator norm switched on
+for this definition only; `momentChannel_apply` gives it entry by entry. -/
 def momentChannel (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ where
-  toFun X := Matrix.of fun I J =>
-    ∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-      Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ
+  toFun X := ∫ U, (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+    Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) ∂μ
   map_add' X Y := by
-    ext I J
-    simp only [Matrix.of_apply, Matrix.add_apply, Matrix.mul_add, Matrix.add_mul]
-    exact integral_add (integrable_momentChannel_entry k μ X I J)
-      (integrable_momentChannel_entry k μ Y I J)
+    simp only [Matrix.mul_add, Matrix.add_mul]
+    exact integral_add (integrable_conj_tensorPower k μ X) (integrable_conj_tensorPower k μ Y)
   map_smul' c X := by
-    ext I J
-    simp only [Matrix.of_apply, Matrix.smul_apply, Matrix.mul_smul, Matrix.smul_mul,
-      RingHom.id_apply, smul_eq_mul]
-    exact integral_const_mul c _
+    simp only [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
+    exact integral_smul c _
 
+open scoped Matrix.Norms.L2Operator in
 /-- The `(I, J)` entry of the moment is the integral of that entry of `(U†)⊗k X U⊗k`. -/
 theorem momentChannel_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (I J : Fin k → Fin d) :
     momentChannel k μ X I J =
       ∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := rfl
+        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := by
+  let L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →L[ℂ] ℂ :=
+    LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ I J)
+  exact (L.integral_comp_comm (integrable_conj_tensorPower k μ X)).symm
 
 /-- Equal ensemble measures give equal moments, independently of their finiteness witnesses. -/
 theorem momentChannel_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ)}
@@ -99,40 +120,7 @@ theorem momentChannel_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin
   subst h
   rfl
 
-/-- A scalar linear functional commutes with entrywise matrix integration. The proof
-uses only finite sums of scalar integrals, not a topology on the space of matrix maps. -/
-private theorem linearMap_integral_matrix {α n : Type*} [MeasurableSpace α]
-    [Fintype n] [DecidableEq n] {μ : Measure α} (L : Matrix n n ℂ →ₗ[ℂ] ℂ)
-    (F : α → Matrix n n ℂ) (hF : ∀ i j, Integrable (fun a => F a i j) μ) :
-    Integrable (fun a => L (F a)) μ ∧
-      L (Matrix.of fun i j => ∫ a, F a i j ∂μ) = ∫ a, L (F a) ∂μ := by
-  have hsingle (i j : n) (c : ℂ) :
-      L (Matrix.single i j c) = c * L (Matrix.single i j 1) := by
-    simpa using (L.comp (Matrix.singleLinearMap ℂ i j)).map_smul c (1 : ℂ)
-  have hL (A : Matrix n n ℂ) :
-      L A = ∑ i, ∑ j, A i j * L (Matrix.single i j 1) := by
-    conv_lhs => rw [Matrix.matrix_eq_sum_single A]
-    simp only [map_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    exact hsingle i j (A i j)
-  have hLF : (fun a => L (F a)) =
-      fun a => ∑ i, ∑ j, F a i j * L (Matrix.single i j 1) := funext fun a => hL (F a)
-  constructor
-  · rw [hLF]
-    exact integrable_finsetSum _ fun i _ =>
-      integrable_finsetSum _ fun j _ => (hF i j).mul_const _
-  · rw [hLF, hL]
-    simp only [Matrix.of_apply]
-    rw [integral_finsetSum _ fun i _ =>
-      integrable_finsetSum _ fun j _ => (hF i j).mul_const _]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [integral_finsetSum _ fun j _ => (hF i j).mul_const _]
-    simp only [integral_mul_const]
-
+open scoped Matrix.Norms.L2Operator in
 /-- Every scalar linear functional of `U ↦ (U†)⊗k X U⊗k` is integrable for a finite
 unitary ensemble. This includes entries, traces, and quadratic forms with fixed vectors. -/
 theorem integrable_linearMap_momentChannel (k : ℕ)
@@ -142,8 +130,9 @@ theorem integrable_linearMap_momentChannel (k : ℕ)
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ))) μ :=
-  (linearMap_integral_matrix L _ (integrable_momentChannel_entry k μ X)).1
+  (LinearMap.toContinuousLinearMap L).integrable_comp (integrable_conj_tensorPower k μ X)
 
+open scoped Matrix.Norms.L2Operator in
 /-- Scalar linear functionals pass through the ensemble average:
 `L(momentChannel k μ X) = ∫ U, L((U†)⊗k X U⊗k) ∂μ`. -/
 theorem linearMap_momentChannel (k : ℕ)
@@ -153,7 +142,8 @@ theorem linearMap_momentChannel (k : ℕ)
     L (momentChannel k μ X) =
       ∫ U, L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) ∂μ :=
-  (linearMap_integral_matrix L _ (integrable_momentChannel_entry k μ X)).2
+  ((LinearMap.toContinuousLinearMap L).integral_comp_comm
+    (integrable_conj_tensorPower k μ X)).symm
 
 /-- Contracting a moment with `Y` gives the corresponding scalar trace integral:
 `Tr(Y Φμ(X)) = ∫ U, Tr(Y (U†)⊗k X U⊗k) ∂μ`. -/

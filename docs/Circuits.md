@@ -107,17 +107,12 @@ Register coordinates use Mathlib's `finFunctionFinEquiv`; site zero is the least
 significant digit. The order within each embedding matters. In particular, a
 wrapping two-site gate on `(3,0)` reads site 3 first.
 
-## MagicMonotone
+## Deferred MagicMonotone application
 
-MagicMonotone uses the two four-qubit matchings supplied by `finProdFinEquiv` and
-its composition with `finRotate 4`. Its named `layerUnitaryA/B` are explicit
-products of two placed gates. The shared layer formula and `k4Moment` identify
-their averages with the paper's algebraic sums. Physical A-then-B execution gives
-the Heisenberg composition `layerA ∘L layerB`, as proved in
-[HaarLayers](../LeanHaar/Applications/MagicMonotone/HaarLayers.lean).
-
-The [library tests](../test/LeanHaarTest/Circuits.lean) check ordering, partial
-supports, repeated samples, coordinate entries and the Magic connection.
+The four-qubit matching calculations and their application tests are preserved in
+[deferred/MagicMonotone](../deferred/MagicMonotone/README.md), outside the active
+build. The [library tests](../test/LeanHaarTest/Circuits.lean) continue to check
+ordering, partial supports, repeated samples, coordinate entries and layer laws.
 
 ## Proof structure
 

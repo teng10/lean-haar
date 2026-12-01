@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-12-01: **37 library modules**, plus the library
+Current working-tree structure, 2026-12-01: **32 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -9,8 +9,9 @@ Arrows point **from a provider to a consumer**. The diagrams show selected mathe
 dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
-The library includes **five circuit modules**; trace contractions live with ClassicalShadows,
-and Haar invariance lives beside Haar.
+The library includes **five circuit modules**. ClassicalShadows uses Mathlib trace
+functionals directly; Haar invariance lives beside Haar. MagicMonotone is
+[deferred](../deferred/MagicMonotone/README.md), outside the active build.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 
 ## The overall picture
@@ -26,8 +27,6 @@ flowchart TD
   M -->|"k = 1, 2"| TM["Matrix/trace corollaries: TraceMoments"]
   TM --> Q["QML calculations"]
   M --> CS["Haar classical shadows"]
-  M --> MM["Four-qubit magic calculation"]
-  C --> MM
 ```
 
 The shared tensor, trace and integration tools support these paths. Mathlib supplies
@@ -72,7 +71,7 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Proves the entries of Mathlib’s `PiTensorProduct.map` for different factor maps. | Gives integration and vectorization a common coordinate system. `Haar` states conjugation of tensor products using that same map. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
 | [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment`, tensor trace calculations and two-copy sectors together. It imports no Haar or Weingarten module. |
 | [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
@@ -97,7 +96,7 @@ the existing `momentOp`; they do not introduce different Haar measures.
 | --- | --- | --- |
 | [Moments/k1Moment](../LeanHaar/Moments/k1Moment.lean) | Proves the first-moment trace-over-dimension formula, with `[NeZero d]`. | Supplies first-moment corollaries in `TraceMoments`, hence QML. |
 | [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments, the shadow-channel calculation in Observation 59, and two-copy sector formulas. |
-| [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Supplies the weights of the magic calculation, including two-qubit gates with `d = 4`. |
+| [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Gives the explicit fourth-moment formula, including two-qubit gates with `d = 4`. |
 | [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; imports k1/k2 and tensor traces without changing the main moment files. |
 
 `k2Moment` uses the swap identities of `TensorPower/Swap`. The downstream matrix
@@ -108,7 +107,7 @@ Application-specific proof helpers live in the application folders.
 
 **Haar trace moments.** QML is currently the only application importing `Moments/TraceMoments`.
 A separate use is the overlap of random projectors: take rank-one orthogonal projectors
-`P,Q` and set `x(U) = Tr(U P U† Q)`. For `d ≥ 2`, the existing formulas give
+`P,Q` and set `x(U) = Tr(U† P U Q)`. For `d ≥ 2`, the existing formulas give
 
 $$
 \mathbb E[x] = \frac{1}{d},\qquad
@@ -116,34 +115,14 @@ $$
 $$
 
 Use `haar_integral_trace_conj P Q` for the mean. For the second moment, use
-`haar_integral_trace_comp_actOn_tensorPow_two P (tensorPow d 2 Q)` and the identities
+`haar_integral_trace_comp_actOn_diagAction_two P (diagAction d 2 (Matrix.toLin' Q))` and the identities
 `P²=P`, `Q²=Q`, `Tr P=Tr Q=1`. This is a downstream specialization of the shared
 theorems, not a second application already present in the repository. It needs no
 QML cost, gradient, state-estimator or circuit definition.
 
-**Rank-one composition.** `MagicMonotone/RankOneCalculus` supports Equation24.
-Its mathematics is the general composition of finite-rank expansions. If
-
-$$
-A=\sum_{s,p} C_{sp}|a_s\rangle\langle b_p|,\qquad
-B=\sum_{g,t} D_{gt}|u_g\rangle\langle v_t|,
-$$
-
-then `sumRankOne_comp_sumRankOne_kernel a b C u v D` gives
-
-$$
-AB=\sum_{s,t}(CGD)_{st}|a_s\rangle\langle v_t|,
-\qquad G_{pg}=\langle b_p,u_g\rangle.
-$$
-
-The overlap matrix `G` is essential for nonorthogonal families. No basis, independence,
-Haar measure or qubit assumption is required. This same operation applies to finite-rank
-kernels or products of projections expressed in ket-bra form. The file supplies two
-composition theorems using Mathlib's `rankOne`, not a new operator structure.
-
 ## Reusable circuit machinery
 
-Four public constructions support circuit calculations, including MagicMonotone.
+Four public constructions support general circuit calculations.
 A schedule is a finite family of ordered site embeddings. Mathematical
 laws are kept with their objects and the covering-layer result.
 
@@ -154,7 +133,6 @@ flowchart TD
   H --> C
   P["SitePermutation: sitePerm"] --> D["Layer: covering-layer formula"]
   C --> D
-  D --> M["Application: MagicMonotone"]
 ```
 
 | Module | What it does | Why it is needed |
@@ -167,8 +145,9 @@ flowchart TD
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula
 requires a partition and the stable-range bound. The physical product applying A
-then B is `B * A`; the Heisenberg average is its adjoint. The sampling and order
-identities are proved for arbitrary input operators.
+then B is `B * A`, acting on observables as `X ↦ (B * A)† X (B * A)`.
+For independent gates, the average composes as `M_A * M_B`. The sampling and
+order identities are proved for arbitrary input operators.
 
 ## Applications and their connection to Haar
 
@@ -216,31 +195,13 @@ proof: no formal identification between these two models is asserted. The finite
 identities alone do not require positive normalized probabilities. The physical Haar
 branch uses Physlib's `POVM.measure` and density states.
 
-### Magic monotone calculation
+### Deferred MagicMonotone application
 
-```mermaid
-flowchart TD
-  K["k4Moment"] --> B["Magic/BrickworkLayers<br/>explicit four-qubit layer sums"]
-  P["Circuits/SitePermutation"] --> B
-  B --> E["Magic/Equation24<br/>compose and contract the sums"]
-  R["Magic/RankOneCalculus"] --> E
-  E --> H["Magic/HaarLayers<br/>identify sums with circuit averages"]
-  C["Circuits/Layer"] --> H
-  K --> S["Magic/SingleGateMoment<br/>single-gate paper formula"]
-```
-
-| Module in `Applications/MagicMonotone` | What it does | Why it is needed / connection |
-| --- | --- | --- |
-| [SingleGateMoment](../LeanHaar/Applications/MagicMonotone/SingleGateMoment.lean) | States the explicit fourth-moment ket-bra formula and connects it directly to core `k4_moment` for `4 ≤ d`. | Gives the single-gate paper notation its core meaning through `vecMomentOp_endVec`. |
-| [BrickworkLayers](../LeanHaar/Applications/MagicMonotone/BrickworkLayers.lean) | Specializes site permutations to four qubits; defines the explicit A/B sums and evaluates overlaps. | Supplies the paper's concrete operators and coefficients using shared site-permutation and fourth-moment results. |
-| [RankOneCalculus](../LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) | Composes finite sums of rank-one operators and collects kernel coefficients. | Local proof support for Equation24 using Mathlib's rankOne; no new definitions or application-result imports. |
-| [Equation24](../LeanHaar/Applications/MagicMonotone/Equation24.lean) | Composes the explicit layer sums and collects the interlayer kernel. | Applies general rank-one calculus to establish the paper's algebraic equations. |
-| [HaarLayers](../LeanHaar/Applications/MagicMonotone/HaarLayers.lean) | Specializes shared circuit results to prove that these sums average four independent two-qubit Haar gates. | Gives the algebraic equations their physical Haar meaning, for arbitrary input operators, with the Heisenberg order preserved. |
-
-`Circuits/Layer` owns the geometry-independent covering-layer evaluation. `MagicMonotone/BrickworkLayers`
-owns the explicit four-qubit formulas. Their connection is a theorem in `HaarLayers`,
-not a second implementation of random-circuit averaging. The final scalar magic
-monotone has not yet been evaluated.
+The [five source files and application tests](../deferred/MagicMonotone/README.md)
+are preserved outside the active library. They contain the four-qubit layer sums,
+rank-one contractions, and their connection to independent Haar gates. They need
+revalidation against the core before restoration; the final scalar magic monotone
+has not been evaluated. Generic circuit tests remain active.
 
 ## Physlib extensions, examples and checks
 
@@ -252,7 +213,7 @@ monotone has not yet been evaluated.
 | [Examples/EulerAngleIntegral](../LeanHaar/Examples/EulerAngleIntegral.lean) | Evaluates an unnormalized sine-weighted coordinate integral. | Retains the explicit integration example. Its measure is not proved equal to `haarProb`. |
 | [LeanHaar.lean](../LeanHaar.lean) | Imports all library modules. | Provides a complete import and lets CI check module coverage. |
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
-| [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples, layer laws and the four-qubit connection. | Checks the circuit user interface and its semantics. |
+| [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples and layer laws. | Checks the circuit user interface and its semantics. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
 
 The channel-mixture and depolarizing-channel contribution is deferred in the local Git
@@ -261,9 +222,9 @@ The POVM extension remains in use by classical shadows.
 
 ## File boundaries
 
-The first/second matrix corollaries live in `Moments/TraceMoments`, the commutator
-calculation in `QML/CommutatorMoments`, and rank-one sum calculus in
-`MagicMonotone/RankOneCalculus`. The general trace/integral bridge is in `Haar`;
+The first/second matrix corollaries live in `Moments/TraceMoments` and the commutator
+calculation in `QML/CommutatorMoments`. Rank-one sum calculus is deferred with
+MagicMonotone. The general trace/integral bridge is in `Haar`;
 vectorization entry/inner-product laws are beside `endVec` in `TensorPower/Vectorization`.
 
 For further cleanup, use these boundaries:

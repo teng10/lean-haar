@@ -52,50 +52,65 @@ theorem haar_integral_trace_commutator_sq [Fact (2 ≤ d)]
     (∫ UA, (⁅H, conjBy UA O⁆ * ⁅H, conjBy UA O⁆).trace ∂(haarProb d))
       = 2 * cSwap d O * ((H.trace) ^ 2 - d * (H * H).trace) := by
   have hconj : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
-      tensorPow d 2 (conjBy UA O) = actOn (tensorPow d 2 O) UA := by
+      diagAction d 2 (Matrix.toLin' (conjBy UA O)) =
+        actOn (diagAction d 2 (Matrix.toLin' O)) UA := by
     intro UA
-    simp only [tensorPow, actOn_tensorOp]
-    rfl
+    simp only [actOn, diagAction_comp,
+      ← Matrix.toLin'_mul, conjBy, Matrix.mul_assoc]
   have hpt : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
       (⁅H, conjBy UA O⁆ * ⁅H, conjBy UA O⁆).trace
         = 2 * LinearMap.trace ℂ (TensV d 2)
-            ((𝔽 d ∘ₗ tensorOp ![H, H]) ∘ₗ actOn (tensorPow d 2 O) UA)
+            ((𝔽 d ∘ₗ diagAction d 2 (Matrix.toLin' H)) ∘ₗ
+              actOn (diagAction d 2 (Matrix.toLin' O)) UA)
           - 2 * LinearMap.trace ℂ (TensV d 2)
-            ((𝔽 d ∘ₗ tensorOp ![H * H, 1]) ∘ₗ actOn (tensorPow d 2 O) UA) := by
+            ((𝔽 d ∘ₗ PiTensorProduct.map ![Matrix.toLin' (H * H), LinearMap.id]) ∘ₗ
+              actOn (diagAction d 2 (Matrix.toLin' O)) UA) := by
     intro UA
     have h₁ : LinearMap.trace ℂ (TensV d 2)
-        ((𝔽 d ∘ₗ tensorOp ![H, H]) ∘ₗ tensorPow d 2 (conjBy UA O))
+        ((𝔽 d ∘ₗ diagAction d 2 (Matrix.toLin' H)) ∘ₗ
+          diagAction d 2 (Matrix.toLin' (conjBy UA O)))
           = (H * conjBy UA O * (H * conjBy UA O)).trace := by
-      rw [tensorPow, LinearMap.comp_assoc, tensorOp_comp, trace_swap_comp_tensorOp]
-      simp
+      rw [LinearMap.comp_assoc, diagAction_comp, trace_swap_comp_diagAction]
+      simp only [← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
     have h₂ : LinearMap.trace ℂ (TensV d 2)
-        ((𝔽 d ∘ₗ tensorOp ![H * H, 1]) ∘ₗ tensorPow d 2 (conjBy UA O))
+        ((𝔽 d ∘ₗ PiTensorProduct.map ![Matrix.toLin' (H * H), LinearMap.id]) ∘ₗ
+          diagAction d 2 (Matrix.toLin' (conjBy UA O)))
           = (H * H * (conjBy UA O * conjBy UA O)).trace := by
-      rw [tensorPow, LinearMap.comp_assoc, tensorOp_comp, trace_swap_comp_tensorOp]
-      simp [Matrix.mul_assoc]
+      rw [LinearMap.comp_assoc, diagAction_apply, ← PiTensorProduct.map_comp,
+        trace_swap_comp_piTensorProduct_map]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
+        LinearMap.id_comp, ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq, Matrix.mul_assoc]
     rw [trace_commutator_sq, ← hconj UA, h₁, h₂]
   simp_rw [hpt]
   rw [integral_sub
-      ((integrable_trace_comp_actOn (𝔽 d ∘ₗ tensorOp ![H, H])
-        (tensorPow d 2 O)).const_mul 2)
-      ((integrable_trace_comp_actOn (𝔽 d ∘ₗ tensorOp ![H * H, 1])
-        (tensorPow d 2 O)).const_mul 2),
+      ((integrable_trace_comp_actOn (𝔽 d ∘ₗ diagAction d 2 (Matrix.toLin' H))
+        (diagAction d 2 (Matrix.toLin' O))).const_mul 2)
+      ((integrable_trace_comp_actOn (𝔽 d ∘ₗ PiTensorProduct.map ![Matrix.toLin' (H * H), LinearMap.id])
+        (diagAction d 2 (Matrix.toLin' O))).const_mul 2),
     integral_const_mul, integral_const_mul,
-    haar_integral_trace_comp_actOn_tensorPow_two O (𝔽 d ∘ₗ tensorOp ![H, H]),
-    haar_integral_trace_comp_actOn_tensorPow_two O (𝔽 d ∘ₗ tensorOp ![H * H, 1])]
-  have hY₁trace : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorOp ![H, H]) = (H * H).trace := by
-    rw [trace_swap_comp_tensorOp]; simp
-  have hY₁swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ 𝔽 d ∘ₗ tensorOp ![H, H])
+    haar_integral_trace_comp_actOn_diagAction_two O (𝔽 d ∘ₗ diagAction d 2 (Matrix.toLin' H)),
+    haar_integral_trace_comp_actOn_diagAction_two O
+      (𝔽 d ∘ₗ PiTensorProduct.map ![Matrix.toLin' (H * H), LinearMap.id])]
+  have hY₁trace : LinearMap.trace ℂ (TensV d 2)
+      (𝔽 d ∘ₗ diagAction d 2 (Matrix.toLin' H)) = (H * H).trace := by
+    rw [trace_swap_comp_diagAction, ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
+  have hY₁swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ 𝔽 d ∘ₗ diagAction d 2 (Matrix.toLin' H))
       = (H.trace) ^ 2 := by
-    rw [← LinearMap.comp_assoc, swap_swap, LinearMap.id_comp, trace_tensorOp_two]
-    simp [sq]
-  have hY₂trace : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorOp ![H * H, 1])
+    rw [← LinearMap.comp_assoc, swap_swap, LinearMap.id_comp, trace_diagAction,
+      Matrix.trace_toLin'_eq]
+  have hY₂trace : LinearMap.trace ℂ (TensV d 2)
+      (𝔽 d ∘ₗ PiTensorProduct.map ![Matrix.toLin' (H * H), LinearMap.id])
       = (H * H).trace := by
-    rw [trace_swap_comp_tensorOp]; simp
-  have hY₂swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ 𝔽 d ∘ₗ tensorOp ![H * H, 1])
+    rw [trace_swap_comp_piTensorProduct_map]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, LinearMap.comp_id,
+      Matrix.trace_toLin'_eq]
+  have hY₂swap : LinearMap.trace ℂ (TensV d 2)
+      (𝔽 d ∘ₗ 𝔽 d ∘ₗ PiTensorProduct.map ![Matrix.toLin' (H * H), LinearMap.id])
       = d * (H * H).trace := by
-    rw [← LinearMap.comp_assoc, swap_swap, LinearMap.id_comp, trace_tensorOp_two]
-    simp [Matrix.trace_one, mul_comm]
+    rw [← LinearMap.comp_assoc, swap_swap, LinearMap.id_comp, trace_piTensorProduct_map]
+    simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.trace_toLin'_eq]
+    simp [LinearMap.trace_id, mul_comm]
   rw [hY₁trace, hY₁swap, hY₂trace, hY₂swap]
   ring
 

@@ -49,14 +49,17 @@ theorem haar_expectation_cost_sq [Fact (2 ≤ d)] (ρ O : Matrix (Fin d) (Fin d)
     (∫ U, cost ρ O U ^ 2 ∂(haarProb d)) = cId d ρ * (O.trace) ^ 2 + cSwap d ρ * (O * O).trace := by
   have hpt : ∀ U : Matrix.unitaryGroup (Fin d) ℂ,
       cost ρ O U ^ 2
-        = LinearMap.trace ℂ (TensV d 2) (tensorPow d 2 ρ ∘ₗ actOn (tensorPow d 2 O) U) := by
+        = LinearMap.trace ℂ (TensV d 2)
+            (diagAction d 2 (Matrix.toLin' ρ) ∘ₗ actOn (diagAction d 2 (Matrix.toLin' O)) U) := by
     intro U
-    simp only [tensorPow, actOn_tensorOp, tensorOp_comp, trace_tensorOp_two]
+    simp only [actOn, diagAction_comp,
+      ← Matrix.toLin'_mul, trace_diagAction, Matrix.trace_toLin'_eq]
     rw [Matrix.trace_mul_comm]
-    simp [cost, conjBy, sq]
+    simp [cost, conjBy, sq, Matrix.mul_assoc]
   simp only [hpt]
-  rw [haar_integral_trace_comp_actOn_tensorPow_two O (tensorPow d 2 ρ)]
-  simp only [tensorPow, trace_tensorOp_two, trace_swap_comp_tensorOp]
+  rw [haar_integral_trace_comp_actOn_diagAction_two O (diagAction d 2 (Matrix.toLin' ρ))]
+  simp only [trace_diagAction, trace_swap_comp_diagAction,
+    ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
   simp only [cId, cSwap, div_eq_mul_inv]
   ring
 

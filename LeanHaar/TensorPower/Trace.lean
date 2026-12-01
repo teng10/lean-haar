@@ -15,12 +15,9 @@ linear algebra on the tensor power `(ℂ^d)^{⊗k}`: the two trace formulas
 * `Tr(A₀ ⊗ ⋯ ⊗ A_{k-1}) = Tr A₀ ⋯ Tr A_{k-1}`, hence `Tr(g^{⊗k}) = (Tr g)^k`,
 * the swap identity `Tr(𝔽 (A ⊗ B)) = Tr(A B)`, hence `Tr(𝔽 g^{⊗2}) = Tr(g ∘ g)`,
 
-and related coordinate contractions. They are proved here once, for matrices,
-and transferred to endomorphisms through the matrix `LinearMap.toMatrix' g` of `g` in the
-computational basis. The operators `SchurWeyl.tensorOp` and `SchurWeyl.tensorPow` come from
-`LeanHaar.TensorPower.Matrix` and the swap operator from `LeanHaar.TensorPower.Swap`. This
-file uses no Haar integral and no moment formula; the action of conjugation on tensor
-products, `SchurWeyl.actOn_tensorOp`, is in `LeanHaar.Haar`.
+and related coordinate contractions. Tensor products use Mathlib’s
+`PiTensorProduct.map`; repeated factors use `diagAction`. The swap operator comes from
+`LeanHaar.TensorPower.Swap`. This file uses no Haar integral or moment formula.
 
 ## Main definitions
 
@@ -28,8 +25,8 @@ products, `SchurWeyl.actOn_tensorOp`, is in `LeanHaar.Haar`.
 
 ## Main results
 
-* `SchurWeyl.trace_tensorOp`, `SchurWeyl.trace_tensorOp_two`,
-  `SchurWeyl.trace_swap_comp_tensorOp`: the traces of tensor products of matrices.
+* `SchurWeyl.trace_piTensorProduct_map`,
+  `SchurWeyl.trace_swap_comp_piTensorProduct_map`: traces of tensor products of endomorphisms.
 * `SchurWeyl.trace_diagAction`, `SchurWeyl.trace_swap_comp_diagAction`: the same traces for the
   tensor powers `g^{⊗k}` of an endomorphism.
 * `SchurWeyl.trace_comp_eq_sum`: the trace of a composition on `ℂ^d`, in matrix entries.
@@ -52,35 +49,44 @@ def conjBy (U : Matrix.unitaryGroup (Fin d) ℂ) (M : Matrix (Fin d) (Fin d) ℂ
     Matrix (Fin d) (Fin d) ℂ :=
   star (U : Matrix (Fin d) (Fin d) ℂ) * M * (U : Matrix (Fin d) (Fin d) ℂ)
 
-/-! ### Traces of tensor products of matrices -/
+/-! ### Traces of tensor products of endomorphisms -/
 
-/-- `Tr(A₀ ⊗ ⋯ ⊗ A_{k-1}) = Tr A₀ ⋯ Tr A_{k-1}`. -/
-theorem trace_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) :
-    LinearMap.trace ℂ (TensV d k) (tensorOp f) = ∏ m : Fin k, (f m).trace := by
+/-- For `fₘ : End(ℂᵈ)`, the trace of `⊗ₘ fₘ : End(TensV d k)` is
+`∏ₘ Tr(fₘ)`. The tensor product is Mathlib’s `PiTensorProduct.map f`. -/
+theorem trace_piTensorProduct_map (f : Fin k → Module.End ℂ (Fin d → ℂ)) :
+    LinearMap.trace ℂ (TensV d k) (PiTensorProduct.map f) =
+      ∏ m : Fin k, LinearMap.trace ℂ (Fin d → ℂ) (f m) := by
   rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
-  have h : Matrix.trace (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (tensorOp f))
-      = ∑ I : Fin k → Fin d, ∏ m : Fin k, f m (I m) (I m) := by
-    simp [Matrix.trace, Matrix.diag, ← toMatrix_tensorOp]
-  rw [h]
-  simp only [Matrix.trace, Matrix.diag_apply, Finset.prod_univ_sum, Fintype.piFinset_univ]
+  simp only [Matrix.trace, Matrix.diag_apply, toMatrix_piTensorProduct_map]
+  simp only [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin d)),
+    LinearMap.toMatrix_eq_toMatrix', Matrix.trace, Matrix.diag_apply,
+    Finset.prod_univ_sum, Fintype.piFinset_univ]
 
-/-! ### The swap operator -/
-
-/-- **Swap trick**: `Tr(𝔽 (A ⊗ B)) = Tr(A B)`. -/
-theorem trace_swap_comp_tensorOp (f : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
-    LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorOp f) = (f 0 * f 1).trace := by
+/-- **Swap trick** for `f₀, f₁ : End(ℂᵈ)`:
+`Tr(𝔽 (f₀ ⊗ f₁)) = Tr(f₀ ∘ f₁)`, with the trace on the left taken on `TensV d 2`. -/
+theorem trace_swap_comp_piTensorProduct_map (f : Fin 2 → Module.End ℂ (Fin d → ℂ)) :
+    LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ PiTensorProduct.map f) =
+      LinearMap.trace ℂ (Fin d → ℂ) (f 0 ∘ₗ f 1) := by
   rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d 2)]
-  have hcomp : LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d ∘ₗ tensorOp f)
-      = LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) * LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (tensorOp f) := LinearMap.toMatrix_comp _ _ _ _ _
+  rw [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin d)),
+    LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_comp]
+  have hcomp : LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2)
+      (𝔽 d ∘ₗ PiTensorProduct.map f) =
+      LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) *
+        LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (PiTensorProduct.map f) :=
+    LinearMap.toMatrix_comp _ _ _ _ _
   rw [hcomp]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
   have hinner : ∀ I : Fin 2 → Fin d,
-      (∑ J : Fin 2 → Fin d, LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) I J * LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (tensorOp f) J I)
-        = f 0 (I 1) (I 0) * f 1 (I 0) (I 1) := by
+      (∑ J : Fin 2 → Fin d,
+        LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) I J *
+          LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (PiTensorProduct.map f) J I)
+        = LinearMap.toMatrix' (f 0) (I 1) (I 0) *
+          LinearMap.toMatrix' (f 1) (I 0) (I 1) := by
     intro I
     rw [Finset.sum_eq_single (I ∘ Equiv.swap 0 1)]
     · have hI : I = (I ∘ Equiv.swap 0 1) ∘ Equiv.swap 0 1 := by funext x; simp
-      rw [toMatrix_swap, toMatrix_tensorOp, ite_eq_left hI]
+      rw [toMatrix_swap, toMatrix_piTensorProduct_map, ite_eq_left hI]
       simp [Fin.prod_univ_two]
     · intro J _ hJ
       rw [toMatrix_swap, ite_eq_right, zero_mul]
@@ -92,21 +98,13 @@ theorem trace_swap_comp_tensorOp (f : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [Finset.sum_congr rfl fun I _ => hinner I]
   have h := Fintype.sum_equiv (finTwoArrowEquiv (Fin d))
-    (fun I : Fin 2 → Fin d => f 0 (I 1) (I 0) * f 1 (I 0) (I 1))
-    (fun p : Fin d × Fin d => f 0 p.2 p.1 * f 1 p.1 p.2) (fun I => rfl)
+    (fun I : Fin 2 → Fin d =>
+      LinearMap.toMatrix' (f 0) (I 1) (I 0) * LinearMap.toMatrix' (f 1) (I 0) (I 1))
+    (fun p : Fin d × Fin d =>
+      LinearMap.toMatrix' (f 0) p.2 p.1 * LinearMap.toMatrix' (f 1) p.1 p.2) (fun I => rfl)
   rw [h, Fintype.sum_prod_type, Finset.sum_comm]
 
-/-- `Tr(A ⊗ B) = Tr A · Tr B`. -/
-theorem trace_tensorOp_two (f : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
-    LinearMap.trace ℂ (TensV d 2) (tensorOp f) = (f 0).trace * (f 1).trace := by
-  rw [trace_tensorOp, Fin.prod_univ_two]
-
 /-! ### Tensor powers of an endomorphism of `ℂ^d` -/
-
-/-- The tensor power `g^{⊗k}` of an endomorphism is the tensor power of its matrix. -/
-theorem diagAction_eq_tensorPow_toMatrix' (g : Module.End ℂ (Fin d → ℂ)) :
-    diagAction d k g = tensorPow d k (LinearMap.toMatrix' g) := by
-  rw [← diagAction_eq_tensorPow, Matrix.toLin'_toMatrix']
 
 /-- The trace is the sum of the diagonal matrix entries. -/
 theorem trace_eq_sum_diag (g : Module.End ℂ (Fin d → ℂ)) :
@@ -122,16 +120,15 @@ theorem trace_toMatrix' (g : Module.End ℂ (Fin d → ℂ)) :
 theorem trace_diagAction (g : Module.End ℂ (Fin d → ℂ)) :
     LinearMap.trace ℂ (TensV d k) (diagAction d k g)
       = LinearMap.trace ℂ (Fin d → ℂ) g ^ k := by
-  rw [diagAction_eq_tensorPow_toMatrix', tensorPow, trace_tensorOp, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin, trace_toMatrix']
+  rw [diagAction_apply, trace_piTensorProduct_map, Finset.prod_const,
+    Finset.card_univ, Fintype.card_fin]
 
 /-- Contracting a twofold tensor power with the swap operator squares the operator:
 `Tr(𝔽 g^{⊗2}) = Tr(g ∘ g)`. -/
 theorem trace_swap_comp_diagAction (g : Module.End ℂ (Fin d → ℂ)) :
     LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ diagAction d 2 g)
       = LinearMap.trace ℂ (Fin d → ℂ) (g ∘ₗ g) := by
-  rw [diagAction_eq_tensorPow_toMatrix', tensorPow, trace_swap_comp_tensorOp,
-    ← LinearMap.toMatrix'_comp, trace_toMatrix']
+  rw [diagAction_apply, trace_swap_comp_piTensorProduct_map]
 
 /-! ### Traces of compositions, in matrix entries -/
 

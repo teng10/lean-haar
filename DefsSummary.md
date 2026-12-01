@@ -1,8 +1,8 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-01: **37 library modules,
-67 explicit definitions/abbreviations (64 public, 3 private), and
-13 explicit instances**. Counts exclude the umbrella, external applications,
+Verified against the working tree on 2026-12-01: **32 library modules,
+44 explicit definitions/abbreviations (41 public, 3 private), and
+13 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
 This is an inventory of the current interfaces and their mathematical roles.
@@ -25,18 +25,17 @@ Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWey
 | `diagAction` | Monoid homomorphism sending an endomorphism to its tensor power. | Applies the same map to all copies; generally not additive in that map. |
 | `diagImage` | Set of tensor powers of arbitrary endomorphisms. | The diagonal side of Schur–Weyl duality. |
 
-### TensorPower/Matrix — 3 definitions
+### TensorPower/Matrix — 1 definition
 
 Source: [Matrix.lean](LeanHaar/TensorPower/Matrix.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
 | `tensorBasis` | Standard tensor-product basis. | Fixes coordinates for the core tensor space. |
-| `tensorOp` | Tensor product of a family of matrix operators. | Handles different operators on different copies. |
-| `tensorPow` | Constant-family specialization of `tensorOp`. | Matrix-facing tensor power, related to `diagAction` by `diagAction_eq_tensorPow`. |
 
 Coordinates use Mathlib’s `LinearMap.toMatrix` in `tensorBasis`; `Matrix.toLin`
-converts a matrix back to an endomorphism.
+converts a matrix back to an endomorphism. Tensor products of different maps use
+Mathlib’s `PiTensorProduct.map`; repeated maps use `diagAction`.
 
 ### TensorPower/Vectorization — 1 definition
 
@@ -238,57 +237,6 @@ Born-weighted unbiasedness follow under `[Fact (2 ≤ d)]`, stated for physical 
 in Physlib types. No Haar channel is defined. The finite tensor-of-endomorphisms model in SnapshotEnsemble is
 not formally instantiated by this continuous Haar model.
 
-## Magic monotone application
-
-### SingleGateMoment — 1 definition
-
-Source: [SingleGateMoment.lean](LeanHaar/Applications/MagicMonotone/SingleGateMoment.lean).
-
-| Name | Role |
-| --- | --- |
-| `vecMomentOp` | Continuous linear map given by the fourth-order rank-one Weingarten sum. Identified with the Haar fourth moment under `4 ≤ d`. |
-
-### BrickworkLayers — 16 definitions/abbreviations
-
-Source: [BrickworkLayers.lean](LeanHaar/Applications/MagicMonotone/BrickworkLayers.lean).
-
-| Names | Role |
-| --- | --- |
-| `Copies`, `Qubits` | Abbreviations for `Fin 4`. They name replicas and sites but are not distinct types. |
-| `RegOp`, `Vecs` | Abbreviations for replicated-register endomorphisms and their vectorized Euclidean space. |
-| `PermPair` | Abbreviation for a pair of copy permutations. |
-| `gateOn` | Copy permutation supported on chosen qubits; not a sampled physical gate. |
-| `V12`, `V34`, `V23`, `V41` | Copy permutations on the four named edges, including the periodic edge. |
-| `hsOverlap` | Inner product of vectorized operators. General trace laws come from `TensorPower/Vectorization`; site factorization comes from `Circuits/SitePermutation`. |
-| `layerAKet`, `layerBKet` | Vectorized permutation families for the two matchings. |
-| `layerA`, `layerB` | Explicit continuous rank-one sums for the two layers. Their independent-gate Haar interpretation is proved in HaarLayers. |
-| `wgPair` | Product of the two gate weights, indexed by pairs of permutations. |
-
-### Equation24 — 2 definitions
-
-Source: [Equation24.lean](LeanHaar/Applications/MagicMonotone/Equation24.lean).
-
-| Name | Role |
-| --- | --- |
-| `twoLayerMoment` | Composition `layerA ∘L layerB`: B acts first on observables, matching physical A-then-B evolution in the Heisenberg picture. |
-| `twoLayerKernel` | Weighted contraction of interlayer overlaps. The ket families are not asserted to be orthonormal bases. |
-
-### HaarLayers — 2 definitions
-
-Source: [HaarLayers.lean](LeanHaar/Applications/MagicMonotone/HaarLayers.lean).
-
-| Names | Role |
-| --- | --- |
-| `layerUnitaryA`, `layerUnitaryB` | Sampled physical four-qubit layers, each an explicit product of two `localGate` gates on its ordered matching. |
-
-Sampling uses independent Haar two-qubit gates (`haarProb 4`), not a global
-four-qubit Haar gate (`haarProb 16`). The physical A-then-B product is `B * A`;
-its Heisenberg average is `layerA ∘L layerB`.
-
-[RankOneCalculus](LeanHaar/Applications/MagicMonotone/RankOneCalculus.lean) has no
-definitions. Its finite rank-one composition and kernel identities, under
-`InnerProductSpace`, support Equation24.
-
 ## Reusable circuits
 
 The five modules expose four constructions. All are on arbitrary register sizes,
@@ -334,3 +282,9 @@ instances. It does not count inferred instances or proof-local `letI` bindings.
 | Haar | `instIsProbabilityMeasureHaarProb` — 1 | Normalization of `haarProb`. |
 | Haar | `instIsHaarMeasureHaarProb`, `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 3 | Haar structure, right invariance and inversion invariance. Mathlib infers left invariance and inner regularity. |
 | Examples/UnitaryCommutant | Unnamed `Representation.IsIrreducible stdRep` instance — 1 | Supports the example's Schur-lemma argument. |
+
+## Deferred application
+
+The [MagicMonotone sources and application tests](deferred/MagicMonotone/README.md)
+are preserved outside the active library while the core interfaces are reviewed.
+They are excluded from the counts and active build/audit above.

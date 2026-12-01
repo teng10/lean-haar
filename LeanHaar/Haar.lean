@@ -35,8 +35,6 @@ and constructs the genuine Haar moment operator
   (left-invariant, regular) Haar measure, with `IsProbabilityMeasure` and
   `IsMulLeftInvariant` instances.
 * `SchurWeyl.actOn` — the conjugation action `O ↦ U^{†⊗k} O U^{⊗k}`.
-* `SchurWeyl.actOn_piTensorProduct_map` — conjugating a tensor product conjugates each
-  factor.
 * `SchurWeyl.momentOp` — the Haar moment operator, defined componentwise as the
   Haar average of `actOn O U`.
 * `SchurWeyl.momentOp_trace` — property **(P2)**: the moment operator has the same
@@ -135,16 +133,6 @@ def actOn (O : Module.End ℂ (TensV d k)) (U : Matrix.unitaryGroup (Fin d) ℂ)
     Module.End ℂ (TensV d k) :=
   diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ O ∘ₗ
     diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))
-
-/-- For `fₘ : End(ℂᵈ)`, conjugating `⊗ₘ fₘ : End(TensV d k)` by
-`U^{†⊗k} (·) U^{⊗k}` conjugates each factor by `U† (·) U`. -/
-theorem actOn_piTensorProduct_map (f : Fin k → Module.End ℂ (Fin d → ℂ))
-    (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    actOn (PiTensorProduct.map f) U =
-      PiTensorProduct.map (fun m =>
-        Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ f m ∘ₗ
-          Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) := by
-  simp only [actOn, diagAction_apply, ← PiTensorProduct.map_comp]
 
 /-- For a unitary `U`, `(U†)^{⊗k} ∘ U^{⊗k} = id`. -/
 theorem diagAction_unitary_left (U : Matrix.unitaryGroup (Fin d) ℂ) :

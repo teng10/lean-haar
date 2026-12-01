@@ -92,11 +92,13 @@ The integral is Mathlib's integral of matrices, with the L2 operator norm switch
 for this definition only; `momentChannel_apply` gives it entry by entry. -/
 def momentChannel (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ where
-  toFun X := ∫ U, (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-    Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) ∂μ
+  toFun X := ∫ U,
+    let V := Matrix.piProd (fun _ : Fin k => U.val)
+    Vᴴ * X * V ∂μ
   map_add' X Y := by
     simp only [Matrix.mul_add, Matrix.add_mul]
-    exact integral_add (integrable_conj_tensorPower k μ X) (integrable_conj_tensorPower k μ Y)
+    simpa only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose] using
+      integral_add (integrable_conj_tensorPower k μ X) (integrable_conj_tensorPower k μ Y)
   map_smul' c X := by
     simp only [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
     exact integral_smul c _
@@ -111,7 +113,11 @@ theorem momentChannel_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d)
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := by
   let L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →L[ℂ] ℂ :=
     LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ I J)
-  exact (L.integral_comp_comm (integrable_conj_tensorPower k μ X)).symm
+  simp only [momentChannel, LinearMap.coe_mk, AddHom.coe_mk,
+    Matrix.conjTranspose_piProd]
+  simp only [← Matrix.star_eq_conjTranspose]
+  exact
+    (L.integral_comp_comm (integrable_conj_tensorPower k μ X)).symm
 
 /-- Equal ensemble measures give equal moments, independently of their finiteness witnesses. -/
 theorem momentChannel_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ)}
@@ -141,9 +147,13 @@ theorem linearMap_momentChannel (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     L (momentChannel k μ X) =
       ∫ U, L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) ∂μ :=
-  ((LinearMap.toContinuousLinearMap L).integral_comp_comm
-    (integrable_conj_tensorPower k μ X)).symm
+        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) ∂μ := by
+  simp only [momentChannel, LinearMap.coe_mk, AddHom.coe_mk,
+    Matrix.conjTranspose_piProd]
+  simp only [← Matrix.star_eq_conjTranspose]
+  exact
+    ((LinearMap.toContinuousLinearMap L).integral_comp_comm
+      (integrable_conj_tensorPower k μ X)).symm
 
 /-- Contracting a moment with `Y` gives the corresponding scalar trace integral:
 `Tr(Y Φμ(X)) = ∫ U, Tr(Y (U†)⊗k X U⊗k) ∂μ`. -/

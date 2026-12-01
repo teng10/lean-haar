@@ -45,6 +45,10 @@ matrix integral on **every** input, including inputs that do not factor over
 gates. `circuitChannel_apply_entry` gives the individual entries. None of these
 results assumes disjointness or a bound on the copy number.
 
+When restating the matrix-valued integral in `circuitChannel_apply`, use
+`open scoped Matrix.Norms.L2Operator` to match the theorem. The channel itself,
+scalar entry formula, and CP/Choi operations need no matrix-norm scope.
+
 ```lean
 import LeanHaar.Circuits.Layer
 
@@ -71,6 +75,10 @@ MatrixMap.IsCompletelyPositive (C - ((1 - ε : ℝ) : ℂ) • H)
 
 Here `C` and `H` are circuit and Haar channels on the same matrix space.
 The interface makes this statement expressible; it does not prove such a bound.
+This is a Heisenberg comparison. For the same physical ensemble, the Schrödinger
+channel is `C.dual`, which `dual_circuitChannel` identifies with `circuitChannel`
+on the reversed schedule. Trace duality preserves complete positivity and fixes `H`,
+so the two comparisons are equivalent.
 
 For a channel `Φ`, Physlib supplies two different matrix views:
 

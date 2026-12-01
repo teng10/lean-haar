@@ -196,6 +196,14 @@ theorem gramEntryByCounting :
   exact_mod_cast (by decide : Fintype.card {J : Fin 2 → Fin 5 //
     J ∘ (Equiv.refl (Fin 2)).symm = J ∘ (Equiv.swap (0 : Fin 2) 1).symm} = 5)
 
+-- Distinct matchings leave six free binary coordinates, hence 64 fixed basis configurations.
+theorem crossMatchingTrace :
+    ((sitePerm 2 ![(1 : Equiv.Perm (Fin 2)), 1, Equiv.swap 0 1, Equiv.swap 0 1])ᴴ *
+      sitePerm 2 ![Equiv.swap 0 1, 1, 1, Equiv.swap 0 1]).trace = (64 : ℂ) := by
+  rw [trace_sitePerm_conjTranspose_mul, Fin.prod_univ_four]
+  norm_num [weingartenGram_eq_card]
+  norm_cast
+
 -- Three independent two-qubit gates depolarize every input on the six-qubit register.
 theorem oneCopyMatching
     (X : Matrix (Fin 1 → Fin 64) (Fin 1 → Fin 64) ℂ) :
@@ -248,14 +256,32 @@ theorem zeroCopyCircuit {s n length : ℕ} (q : ℕ)
   simp [momentChannel_apply, Matrix.piProd, Matrix.mul_apply]
   exact congrArg₂ X (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
--- Circuit/Haar CP-order questions are native Physlib channel statements, with a Choi criterion.
+/-- The Heisenberg CP lower bound is equivalent to Choi positivity in the Schrödinger picture. -/
 theorem circuitCPComparison {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) (ε : ℝ) :
-    MatrixMap.IsCompletelyPositive
-      (circuitChannel q k sites - ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))) ↔
-    (circuitChannel q k sites - ((1 - ε : ℝ) : ℂ) •
-      momentChannel k (haarProb (q ^ n))).choi_matrix.PosSemidef :=
-  MatrixMap.choi_PSD_iff_CP_map _
+    (circuitChannel q k sites -
+      ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))).IsCompletelyPositive ↔
+      (circuitChannel q k (fun i => sites i.rev) -
+        ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))).choi_matrix.PosSemidef := by
+  rw [← MatrixMap.choi_PSD_iff_CP_map]
+  have hd :
+      (circuitChannel q k sites - ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))).dual =
+        circuitChannel q k (fun i => sites i.rev) -
+          ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n)) := by
+    apply MatrixMap.dual_unique
+    intro A B
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Matrix.sub_mul,
+      Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_sub, Matrix.trace_smul]
+    rw [MatrixMap.Dual.trace_eq (circuitChannel q k sites) A B,
+      MatrixMap.Dual.trace_eq (momentChannel k (haarProb (q ^ n))) A B,
+      dual_circuitChannel, dual_momentChannel_haar]
+  constructor
+  · intro h
+    simpa only [hd] using h.dual
+  · intro h
+    have h' := h.dual
+    rw [← hd, MatrixMap.dual_dual] at h'
+    exact h'
 
 end LeanHaarTest
 

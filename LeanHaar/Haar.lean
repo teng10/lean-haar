@@ -174,14 +174,14 @@ The matrix entry of the conjugation action is a continuous function of `U`.
 theorem continuous_actOn_entry (O : Module.End ℂ (TensV d k))
     (I J : Fin k → Fin d) :
     Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      toEndMatrix d k (actOn O U) I J) := by
+      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J) := by
   have h : Continuous (fun U : Matrix (Fin d) (Fin d) ℂ =>
-      (toEndMatrix d k (diagAction d k (Matrix.toLin' (star U))) *
-        (toEndMatrix d k O * toEndMatrix d k (diagAction d k (Matrix.toLin' U)))) I J) := by
-    simp only [Matrix.mul_apply, toEndMatrix_diagAction,
+      (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (star U))) *
+        (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' U)))) I J) := by
+    simp only [Matrix.mul_apply, toMatrix_diagAction,
       LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply]
     fun_prop
-  simpa only [actOn, toEndMatrix_comp, Function.comp_def] using
+  simpa only [actOn, (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), Function.comp_def] using
     h.comp (continuous_subtype_val : Continuous
       (fun U : Matrix.unitaryGroup (Fin d) ℂ => (U : Matrix (Fin d) (Fin d) ℂ)))
 
@@ -189,42 +189,42 @@ theorem continuous_actOn_entry (O : Module.End ℂ (TensV d k))
 theorem integrable_actOn_entry (O : Module.End ℂ (TensV d k))
     (I J : Fin k → Fin d) :
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      toEndMatrix d k (actOn O U) I J) (haarProb d) :=
+      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J) (haarProb d) :=
   (continuous_actOn_entry O I J).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 /-- The matrix of the Haar moment operator: the entrywise Haar average of `actOn O U`. -/
 def momentMatrix (O : Module.End ℂ (TensV d k)) :
     Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
-  fun I J => ∫ U, toEndMatrix d k (actOn O U) I J ∂(haarProb d)
+  fun I J => ∫ U, LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J ∂(haarProb d)
 
 /-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`.
 Its matrix in the computational basis is the entrywise Haar average of `actOn O U`. -/
 def momentOp (O : Module.End ℂ (TensV d k)) : Module.End ℂ (TensV d k) :=
-  (toEndMatrix d k).symm (momentMatrix O)
+  Matrix.toLin (tensorBasis d k) (tensorBasis d k) (momentMatrix O)
 
 /-- The matrix of `momentOp O` is `momentMatrix O`. -/
-theorem toEndMatrix_momentOp (O : Module.End ℂ (TensV d k)) :
-    toEndMatrix d k (momentOp O) = momentMatrix O := by
+theorem toMatrix_momentOp (O : Module.End ℂ (TensV d k)) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (momentOp O) = momentMatrix O := by
   simp [momentOp]
 
 /-! ### Trace integrals and the moment operator -/
 
 /-- The trace of a composition on `(ℂ^d)^{⊗k}`, expanded in the tensor basis. -/
-theorem trace_comp_eq_sum_toEndMatrix (Y X : Module.End ℂ (TensV d k)) :
+theorem trace_comp_eq_sum_toMatrix (Y X : Module.End ℂ (TensV d k)) :
     LinearMap.trace ℂ (TensV d k) (Y ∘ₗ X)
       = ∑ I : Fin k → Fin d, ∑ J : Fin k → Fin d,
-          toEndMatrix d k Y I J * toEndMatrix d k X J I := by
+          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) Y I J * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X J I := by
   rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
   have hcomp : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (Y ∘ₗ X)
-      = toEndMatrix d k Y * toEndMatrix d k X := toEndMatrix_comp _ _
+      = LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) Y * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X := LinearMap.toMatrix_comp _ _ _ _ _
   rw [hcomp]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
 
 /-- Each function `U ↦ Tr[Y · actOn P U]` is Haar integrable. -/
 theorem integrable_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
     Integrable (fun U => LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U)) (haarProb d) := by
-  simp_rw [trace_comp_eq_sum_toEndMatrix]
+  simp_rw [trace_comp_eq_sum_toMatrix]
   exact integrable_finsetSum _ fun I _ =>
     integrable_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _
 
@@ -233,13 +233,13 @@ same as contracting with the Haar moment operator. -/
 theorem haar_integral_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
     (∫ U, LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U) ∂(haarProb d))
       = LinearMap.trace ℂ (TensV d k) (Y ∘ₗ momentOp P) := by
-  simp_rw [trace_comp_eq_sum_toEndMatrix]
+  simp_rw [trace_comp_eq_sum_toMatrix]
   refine (integral_finsetSum _ fun I _ => integrable_finsetSum _ fun J _ =>
     (integrable_actOn_entry P J I).const_mul _).trans (Finset.sum_congr rfl fun I _ => ?_)
   refine (integral_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _).trans
     (Finset.sum_congr rfl fun J _ => ?_)
   refine (integral_const_mul _ _).trans ?_
-  rw [toEndMatrix_momentOp]
+  rw [toMatrix_momentOp]
   rfl
 
 /-! ### Property (P2): the trace identity -/
@@ -294,22 +294,22 @@ This follows by right translation of the Haar variable. -/
 theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
     actOn (momentOp O) W = momentOp O := by
-  apply (toEndMatrix d k).injective
+  apply (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).injective
   ext I J
   have h_integral :
-      (∫ U, toEndMatrix d k (actOn O (U * W)) I J ∂haarProb d) =
-        toEndMatrix d k (momentOp O) I J := by
-    simpa only [toEndMatrix_momentOp, momentMatrix] using
+      (∫ U, LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O (U * W)) I J ∂haarProb d) =
+        LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (momentOp O) I J := by
+    simpa only [toMatrix_momentOp, momentMatrix] using
       (integral_mul_right_eq_self (μ := haarProb d)
-        (fun U => toEndMatrix d k (actOn O U) I J) W)
+        (fun U => LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J) W)
   rw [← h_integral]
   simp_rw [← conj_actOn O W]
   have h_conj (X : Module.End ℂ (TensV d k)) :
-      toEndMatrix d k (actOn X W) =
-        toEndMatrix d k (diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ)))) *
-          toEndMatrix d k X *
-          toEndMatrix d k (diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ))) := by
-    rw [actOn, toEndMatrix_comp, toEndMatrix_comp, Matrix.mul_assoc]
+      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn X W) =
+        LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ)))) *
+          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X *
+          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ))) := by
+    rw [actOn, (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), Matrix.mul_assoc]
   simp_rw [h_conj, Matrix.mul_apply, Finset.sum_mul]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
     ((integrable_actOn_entry O j i).const_mul _).mul_const _]
@@ -317,7 +317,7 @@ theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
   intro i _
   rw [integral_finsetSum _ fun j _ =>
     ((integrable_actOn_entry O j i).const_mul _).mul_const _]
-  simp only [integral_mul_const, integral_const_mul, toEndMatrix_momentOp, momentMatrix]
+  simp only [integral_mul_const, integral_const_mul, toMatrix_momentOp, momentMatrix]
 
 
 /-- The Haar moment operator commutes with `W^{⊗k}` for every unitary `W`. -/
@@ -456,8 +456,8 @@ theorem svd_exists (M : Matrix (Fin d) (Fin d) ℂ) :
 The diagonal action of a diagonal matrix is diagonal in the tensor basis, with entry
 `∏ m, z (I m)` on the diagonal.
 -/
-theorem toEndMatrix_diagAction_diagonal (z : Fin d → ℂ) (I J : Fin k → Fin d) :
-    toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) I J =
+theorem toMatrix_diagAction_diagonal (z : Fin d → ℂ) (I J : Fin k → Fin d) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) I J =
       if I = J then ∏ m, z (I m) else 0 := by
   convert SchurWeyl.diagAction_diagonal ( fun i => z i ) I J using 1;
   congr! 2;
@@ -512,19 +512,19 @@ theorem prod_eq_of_torus (I J : Fin k → Fin d)
 
 /-
 **Entrywise commutation.** If `X` commutes with every unitary diagonal action, then in the
-tensor basis the entry `toEndMatrix X I J` is annihilated unless the index-monomials
-`∏ z (I m)` and `∏ z (J m)` agree, i.e. `toEndMatrix X I J · ∏ z (J m) = ∏ z (I m) · toEndMatrix X I J`.
+tensor basis, a matrix entry of `X` can be nonzero only if the index-monomials
+`∏ z (I m)` and `∏ z (J m)` agree.
 -/
 theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensV d k))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
     (z : Fin d → ℂ) (I J : Fin k → Fin d) :
-    toEndMatrix d k X I J * (∏ m, z (J m)) = (∏ m, z (I m)) * toEndMatrix d k X I J := by
-  by_cases hI : toEndMatrix d k X I J = 0;
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X I J * (∏ m, z (J m)) = (∏ m, z (I m)) * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X I J := by
+  by_cases hI : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X I J = 0;
   · simp +decide [ hI ];
   · have h_prod_eq : ∀ w : Fin d → ℂ, (∀ i, ‖w i‖ = 1) → ∏ m, w (I m) = ∏ m, w (J m) := by
-      intro w hw; specialize h ( ⟨ Matrix.diagonal w, diagonal_mem_unitaryGroup w hw ⟩ : Matrix.unitaryGroup ( Fin d ) ℂ ) ; replace h := congr_arg ( fun f => toEndMatrix d k f I J ) h ; simp_all +decide [ SchurWeyl.toEndMatrix_comp, Matrix.mul_apply, SchurWeyl.toEndMatrix_diagAction_diagonal ] ;
+      intro w hw; specialize h ( ⟨ Matrix.diagonal w, diagonal_mem_unitaryGroup w hw ⟩ : Matrix.unitaryGroup ( Fin d ) ℂ ) ; replace h := congr_arg ( fun f => LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) f I J ) h ; simp_all +decide [ (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal ] ;
       exact mul_left_cancel₀ hI <| by linear_combination h.symm;
     contrapose! h_prod_eq;
     exact not_forall_not.mp fun h => h_prod_eq <| by have := prod_eq_of_torus ( d := d ) ( k := k ) I J ( fun w hw => by aesop ) z; simp_all +decide [ mul_comm ] ;
@@ -540,14 +540,14 @@ theorem comm_diagAction_diagonal (X : Module.End ℂ (TensV d k))
     (z : Fin d → ℂ) :
     X ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal z)) =
       diagAction d k (Matrix.toLin' (Matrix.diagonal z)) ∘ₗ X := by
-  have hmat : toEndMatrix d k X * toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z)))
-      = toEndMatrix d k (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * toEndMatrix d k X := by
+  have hmat : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (Matrix.diagonal z)))
+      = LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X := by
     ext I J
-    simp only [Matrix.mul_apply, SchurWeyl.toEndMatrix_diagAction_diagonal, mul_ite, mul_zero,
+    simp only [Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal, mul_ite, mul_zero,
       ite_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     exact comm_diagAction_diagonal_entry X h z I J
-  refine (toEndMatrix d k).injective ?_
-  rw [toEndMatrix_comp, toEndMatrix_comp]
+  refine (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).injective ?_
+  rw [(LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k))]
   exact hmat
 
 /-

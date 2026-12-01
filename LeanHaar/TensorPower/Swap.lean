@@ -47,11 +47,10 @@ lemma trace_k2_id : LinearMap.trace ℂ (TensV d 2)
 /-- Calculate trace values for SWAP. -/
 lemma trace_k2_swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d) = d := by
   rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d 2)]
-  have hF : LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) = toEndMatrix d 2 ((permAction d 2 (Equiv.swap 0 1)).toLinearMap) := rfl
-  rw [hF]
-  have htrace : Matrix.trace (toEndMatrix d 2 ((permAction d 2 (Equiv.swap 0 1)).toLinearMap)) = ∑ I : Fin 2 → Fin d, toEndMatrix d 2 ((permAction d 2 (Equiv.swap 0 1)).toLinearMap) I I := rfl
-  rw [htrace]
-  simp_rw [toEndMatrix_permAction]
+  change (∑ I : Fin 2 → Fin d,
+    LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2)
+      ((permAction d 2 (Equiv.swap 0 1)).toLinearMap) I I) = d
+  simp_rw [toMatrix_permAction]
   have hsum : (∑ I : Fin 2 → Fin d, if I = I ∘ (Equiv.swap (0 : Fin 2) (1 : Fin 2)).symm then (1 : ℂ) else 0) = d := by
     change (∑ I : Fin 2 → Fin d, if I = I ∘ Equiv.swap 0 1 then (1 : ℂ) else 0) = d
     have h_eq : ∀ I : Fin 2 → Fin d, (I = I ∘ Equiv.swap 0 1) ↔ I 0 = I 1 := by
@@ -77,11 +76,8 @@ lemma trace_k2_swap : LinearMap.trace ℂ (TensV d 2) (𝔽 d) = d := by
 namespace SchurWeyl
 
 /-- Matrix entries of the swap operator `𝔽 d` on `TensV d 2`. -/
-theorem toEndMatrix_swap (I J : Fin 2 → Fin d) :
-    toEndMatrix d 2 (𝔽 d) I J = if I = J ∘ (Equiv.swap 0 1) then 1 else 0 := by
-  have h : toEndMatrix d 2 (𝔽 d) I J
-      = toEndMatrix d 2 ((permAction d 2 (Equiv.swap (0 : Fin 2) 1)).toLinearMap) I J := rfl
-  rw [h, toEndMatrix_permAction]
-  rfl
+theorem toMatrix_swap (I J : Fin 2 → Fin d) :
+    LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) I J = if I = J ∘ (Equiv.swap 0 1) then 1 else 0 := by
+  exact toMatrix_permAction (Equiv.swap 0 1) I J
 
 end SchurWeyl

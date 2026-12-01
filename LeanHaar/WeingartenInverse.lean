@@ -63,7 +63,7 @@ variable {d k : ℕ}
 `e_J` to `e_{J ∘ σ⁻¹}`, so its `(I, J)` entry is `1` if `I = J ∘ σ⁻¹` and `0` otherwise. -/
 theorem endVec_permOp_apply (σ : Equiv.Perm (Fin k)) (p : (Fin k → Fin d) × (Fin k → Fin d)) :
     endVec (permOp d σ) p = if p.1 = p.2 ∘ σ.symm then 1 else 0 :=
-  toEndMatrix_permAction σ p.1 p.2
+  toMatrix_permAction σ p.1 p.2
 
 /-- For `k ≤ d` the vectorized permutation operators `endVec (V_d(σ))` are linearly
 independent in the Euclidean space of matrix entries.

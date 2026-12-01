@@ -10,10 +10,10 @@ SchurWeyl.permAction_diagAction_comm
 SchurWeyl.permImage_subset_centralizer_diagImage
 SchurWeyl.diagImage_subset_centralizer_permImage
 SchurWeyl.tensorBasis
-SchurWeyl.toEndMatrix
+LinearMap.toMatrix
 SchurWeyl.permAction_tensorBasis
-SchurWeyl.toEndMatrix_permAction
-SchurWeyl.toEndMatrix_diagAction
+SchurWeyl.toMatrix_permAction
+SchurWeyl.toMatrix_diagAction
 SchurWeyl.diagAction_diagonal
 MultilinearMap.polarization
 PiTensorProduct.span_range_map_eq_top
@@ -61,7 +61,7 @@ SchurWeyl.continuous_actOn_entry
 SchurWeyl.integrable_actOn_entry
 SchurWeyl.momentMatrix
 SchurWeyl.momentOp
-SchurWeyl.toEndMatrix_momentOp
+SchurWeyl.toMatrix_momentOp
 SchurWeyl.trace_permOp_inv_actOn
 SchurWeyl.momentOp_trace
 SchurWeyl.conj_actOn
@@ -73,10 +73,10 @@ SchurWeyl.conjTranspose_mul_self_of_spectral
 SchurWeyl.exists_unitary_of_orthonormalBasis
 SchurWeyl.cols_mul_diag_sqrt
 SchurWeyl.svd_exists
-SchurWeyl.toEndMatrix_diagAction_diagonal
+SchurWeyl.toMatrix_diagAction_diagonal
 SchurWeyl.diagonal_mem_unitaryGroup
 SchurWeyl.prod_eq_of_torus
-SchurWeyl.toEndMatrix_comp
+LinearMap.toMatrix_comp
 SchurWeyl.comm_diagAction_diagonal_entry
 SchurWeyl.comm_diagAction_diagonal
 SchurWeyl.mem_centralizer_of_comm_unitary

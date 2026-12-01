@@ -228,7 +228,7 @@ theorem circuitMoment_endVec_apply {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) (X : Module.End ℂ (TensV (q ^ n) k))
     (i j : Fin k → Fin (q ^ n)) :
     circuitMoment q k sites (endVec X) (i, j) =
-      ∫ samples, toEndMatrix (q ^ n) k (actOn X
+      ∫ samples, LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (actOn X
         (List.ofFn (fun a => localGate q (sites a) (samples a))).reverse.prod) i j
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   have hi := integrable_vecActOn_circuit q k sites

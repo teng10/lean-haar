@@ -60,8 +60,7 @@ theorem trace_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) :
   rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
   have h : Matrix.trace (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (tensorOp f))
       = ∑ I : Fin k → Fin d, ∏ m : Fin k, f m (I m) (I m) := by
-    simp [Matrix.trace, Matrix.diag, ← toEndMatrix_tensorOp]
-    rfl
+    simp [Matrix.trace, Matrix.diag, ← toMatrix_tensorOp]
   rw [h]
   simp only [Matrix.trace, Matrix.diag_apply, Finset.prod_univ_sum, Fintype.piFinset_univ]
 
@@ -72,19 +71,19 @@ theorem trace_swap_comp_tensorOp (f : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
     LinearMap.trace ℂ (TensV d 2) (𝔽 d ∘ₗ tensorOp f) = (f 0 * f 1).trace := by
   rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d 2)]
   have hcomp : LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d ∘ₗ tensorOp f)
-      = toEndMatrix d 2 (𝔽 d) * toEndMatrix d 2 (tensorOp f) := toEndMatrix_comp _ _
+      = LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) * LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (tensorOp f) := LinearMap.toMatrix_comp _ _ _ _ _
   rw [hcomp]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
   have hinner : ∀ I : Fin 2 → Fin d,
-      (∑ J : Fin 2 → Fin d, toEndMatrix d 2 (𝔽 d) I J * toEndMatrix d 2 (tensorOp f) J I)
+      (∑ J : Fin 2 → Fin d, LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) I J * LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (tensorOp f) J I)
         = f 0 (I 1) (I 0) * f 1 (I 0) (I 1) := by
     intro I
     rw [Finset.sum_eq_single (I ∘ Equiv.swap 0 1)]
     · have hI : I = (I ∘ Equiv.swap 0 1) ∘ Equiv.swap 0 1 := by funext x; simp
-      rw [toEndMatrix_swap, toEndMatrix_tensorOp, ite_eq_left hI]
+      rw [toMatrix_swap, toMatrix_tensorOp, ite_eq_left hI]
       simp [Fin.prod_univ_two]
     · intro J _ hJ
-      rw [toEndMatrix_swap, ite_eq_right, zero_mul]
+      rw [toMatrix_swap, ite_eq_right, zero_mul]
       intro h
       apply hJ
       funext x
@@ -148,10 +147,10 @@ first tensor factor; this is the pointwise form of the partial-trace step of Obs
 theorem trace_comp_mul_toMatrix' (ρ S : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
     LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ S) * LinearMap.toMatrix' S i j =
       ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-        toEndMatrix d 2 (diagAction d 2 S) ![p.2, i] ![p.1, j] := by
+        LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (diagAction d 2 S) ![p.2, i] ![p.1, j] := by
   rw [trace_comp_eq_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [toEndMatrix_diagAction]
+  rw [toMatrix_diagAction]
   simp [Fin.prod_univ_two, mul_assoc]
 
 /-- Entrywise form of `Tr₁((ρ ⊗ I) · (a I + b 𝔽)) = a Tr(ρ) I + b ρ`.
@@ -159,26 +158,26 @@ The identity and swap coefficients are independent; no Haar moment formula is us
 theorem contract_smul_id_add_smul_swap (a b : ℂ)
     (ρ : Module.End ℂ (Fin d → ℂ)) (i j : Fin d) :
     ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-        toEndMatrix d 2 (a • (LinearMap.id : Module.End ℂ (TensV d 2)) + b • 𝔽 d)
+        LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (a • (LinearMap.id : Module.End ℂ (TensV d 2)) + b • 𝔽 d)
           ![p.2, i] ![p.1, j] =
       a * LinearMap.trace ℂ (Fin d → ℂ) ρ * (if i = j then 1 else 0) +
         b * LinearMap.toMatrix' ρ i j := by
   have h_id : ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-      toEndMatrix d 2 (LinearMap.id : Module.End ℂ (TensV d 2)) ![p.2, i] ![p.1, j] =
+      LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (LinearMap.id : Module.End ℂ (TensV d 2)) ![p.2, i] ![p.1, j] =
       LinearMap.trace ℂ (Fin d → ℂ) ρ * (if i = j then 1 else 0) := by
     rw [trace_eq_sum_diag]
-    by_cases h : i = j <;> simp [toEndMatrix, Matrix.one_apply, Fintype.sum_prod_type,
+    by_cases h : i = j <;> simp [Matrix.one_apply, Fintype.sum_prod_type,
       funext_iff, Fin.forall_fin_two, h, eq_comm]
   have h_swap : ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-      toEndMatrix d 2 (𝔽 d) ![p.2, i] ![p.1, j] = LinearMap.toMatrix' ρ i j := by
-    simp [toEndMatrix_swap, Fintype.sum_prod_type, funext_iff, Fin.forall_fin_two,
+      LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) ![p.2, i] ![p.1, j] = LinearMap.toMatrix' ρ i j := by
+    simp [toMatrix_swap, Fintype.sum_prod_type, funext_iff, Fin.forall_fin_two,
       and_comm, ite_and]
   simp only [_root_.map_smul, _root_.map_add, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
   calc _ = a *
         (∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-          toEndMatrix d 2 (LinearMap.id : Module.End ℂ (TensV d 2)) ![p.2, i] ![p.1, j]) +
+          LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (LinearMap.id : Module.End ℂ (TensV d 2)) ![p.2, i] ![p.1, j]) +
         b * ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-          toEndMatrix d 2 (𝔽 d) ![p.2, i] ![p.1, j] := by
+          LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (𝔽 d) ![p.2, i] ![p.1, j] := by
           rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun p _ => by ring
     _ = _ := by rw [h_id, h_swap, mul_assoc]

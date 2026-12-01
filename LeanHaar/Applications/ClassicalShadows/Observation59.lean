@@ -91,7 +91,7 @@ private theorem sum_integral_bornWeighted_snapshot (ρ : Module.End ℂ (Fin d �
     ∑ b : Fin d, ∫ U, LinearMap.trace ℂ (Fin d → ℂ) (ρ ∘ₗ unitarySnapshot U b) *
         LinearMap.toMatrix' (unitarySnapshot U b) i j ∂(haarProb d)
       = ∑ p : Fin d × Fin d, LinearMap.toMatrix' ρ p.1 p.2 *
-          toEndMatrix d 2 (∑ b : Fin d, momentOp (diagAction d 2 (unitarySnapshot 1 b)))
+          LinearMap.toMatrix (tensorBasis d 2) (tensorBasis d 2) (∑ b : Fin d, momentOp (diagAction d 2 (unitarySnapshot 1 b)))
             ![p.2, i] ![p.1, j] := by
   simp_rw [_root_.map_sum, Matrix.sum_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -99,7 +99,7 @@ private theorem sum_integral_bornWeighted_snapshot (ρ : Module.End ℂ (Fin d �
   simp_rw [trace_comp_mul_toMatrix']
   rw [MeasureTheory.integral_finsetSum]
   · refine Finset.sum_congr rfl fun p _ => ?_
-    rw [MeasureTheory.integral_const_mul, toEndMatrix_momentOp]
+    rw [MeasureTheory.integral_const_mul, toMatrix_momentOp]
     simp only [momentMatrix, ← diagAction_unitarySnapshot]
   · intro p _
     simpa only [← diagAction_unitarySnapshot] using

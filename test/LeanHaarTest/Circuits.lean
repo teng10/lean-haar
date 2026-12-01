@@ -152,8 +152,8 @@ theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ) (sites : Fin length
 -- The same ensemble formula is available directly for ordinary matrix entries.
 theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ) (sites : Fin length → (Fin s ↪ Fin n))
     (X : Module.End ℂ (TensV (q ^ n) k)) (i j : Fin k → Fin (q ^ n)) :
-    toEndMatrix (q ^ n) k ((endVec.symm.conj ((circuitMoment q k sites)).toLinearMap) X) i j =
-      ∫ samples, toEndMatrix (q ^ n) k (actOn X ((List.ofFn (fun i => localGate q (sites i) (samples i))).reverse.prod)) i j
+    LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) ((endVec.symm.conj ((circuitMoment q k sites)).toLinearMap) X) i j =
+      ∫ samples, LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (actOn X ((List.ofFn (fun i => localGate q (sites i) (samples i))).reverse.prod)) i j
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   rw [LinearEquiv.conj_apply_apply]
   rw [LinearEquiv.symm_symm, ContinuousLinearMap.coe_coe,

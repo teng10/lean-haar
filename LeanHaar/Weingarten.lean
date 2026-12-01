@@ -100,9 +100,9 @@ local notation "⟪" σ ", " O "⟫_HS" => LinearMap.trace ℂ _ (permOp _ σ⁻
 /-- `V_d^†(σ)` is the conjugate transpose of `V_d(σ)` in the computational basis, i.e. it
 is the genuine Hermitian adjoint of the permutation operator. -/
 theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
-    toEndMatrix d k (permOp d σ⁻¹) = (toEndMatrix d k (permOp d σ))ᴴ := by
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ⁻¹) = (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ))ᴴ := by
   ext I J
-  simp only [permOp, Matrix.conjTranspose_apply, toEndMatrix_permAction]
+  simp only [permOp, Matrix.conjTranspose_apply, toMatrix_permAction]
   have e1 : ((σ⁻¹ : Equiv.Perm (Fin k)).symm) = σ := by simp [Equiv.Perm.inv_def]
   rw [e1]
   have hiff : (J = I ∘ σ.symm) ↔ (I = J ∘ σ) := by
@@ -119,7 +119,7 @@ theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
 equals the Hilbert–Schmidt inner product `Tr(V_d^†(σ) O)`. -/
 theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)) :
     ⟪endVec (permOp d σ), endVec O⟫_ℂ = ⟪σ, O⟫_HS := by
-  rw [inner_endVec_endVec, ← permOp_inv_eq_conjTranspose, ← toEndMatrix_comp]
+  rw [inner_endVec_endVec, ← permOp_inv_eq_conjTranspose, ← LinearMap.toMatrix_comp]
   exact (LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k) _).symm
 
 /-! ### The Weingarten moment system -/

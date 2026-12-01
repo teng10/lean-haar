@@ -1,7 +1,7 @@
 # Definition summary
 
-Verified against the working tree on 2026-11-30: **37 library modules,
-69 explicit definitions/abbreviations (65 public, 4 private), and
+Verified against the working tree on 2026-12-01: **37 library modules,
+67 explicit definitions/abbreviations (64 public, 3 private), and
 13 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -25,16 +25,18 @@ Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWey
 | `diagAction` | Monoid homomorphism sending an endomorphism to its tensor power. | Applies the same map to all copies; generally not additive in that map. |
 | `diagImage` | Set of tensor powers of arbitrary endomorphisms. | The diagonal side of Schur–Weyl duality. |
 
-### TensorPower/Matrix — 4 definitions
+### TensorPower/Matrix — 3 definitions
 
 Source: [Matrix.lean](LeanHaar/TensorPower/Matrix.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
 | `tensorBasis` | Standard tensor-product basis. | Fixes coordinates for the core tensor space. |
-| `toEndMatrix` | Linear equivalence from endomorphisms to matrices in that basis. | Shared coordinate conversion for centralizer proofs, integration and vectorization. |
 | `tensorOp` | Tensor product of a family of matrix operators. | Handles different operators on different copies. |
 | `tensorPow` | Constant-family specialization of `tensorOp`. | Matrix-facing tensor power, related to `diagAction` by `diagAction_eq_tensorPow`. |
+
+Coordinates use Mathlib’s `LinearMap.toMatrix` in `tensorBasis`; `Matrix.toLin`
+converts a matrix back to an endomorphism.
 
 ### TensorPower/Vectorization — 1 definition
 
@@ -51,7 +53,7 @@ different ordering, so substitution requires the appropriate reindexing.
 ### TensorPower/Swap — 1 definition
 
 Source: [Swap.lean](LeanHaar/TensorPower/Swap.lean). `𝔽` and its two-factor laws are in the
-root namespace; `toEndMatrix_swap` is under `SchurWeyl`.
+root namespace; `toMatrix_swap` is under `SchurWeyl`.
 
 | Name | Role |
 | --- | --- |
@@ -226,13 +228,9 @@ The module extends Physlib using only its APIs. Effect-matrix, continuity and
 Born trace lemmas support the shadow application. These are local contribution
 candidates, not upstream Physlib declarations.
 
-### Observation59 — 1 private definition
+### Observation59 — no definitions
 
 Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation59.lean).
-
-| Name | Role |
-| --- | --- |
-| `entryCLM` | Real continuous linear map evaluating an entry of a complex Hermitian matrix. Used for entrywise integration. |
 
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
 over outcomes. The expected-snapshot formula `integral_bornWeighted_snapshots` and

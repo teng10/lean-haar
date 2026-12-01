@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-11-30: **37 library modules**, plus the library
+Current working-tree structure, 2026-12-01: **37 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -72,7 +72,7 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis and `toEndMatrix`; gives basic conversion laws, action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Also defines tensor products of matrices (`tensorOp`, `tensorPow`) with their entries and composition law. | Gives integration and vectorization a common coordinate system. `Haar` states the action on tensor products with these operators. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
 | [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment`, tensor trace calculations and two-copy sectors together. It imports no Haar or Weingarten module. |
 | [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
@@ -277,8 +277,8 @@ For further cleanup, use these boundaries:
 - A new shared abstraction should simplify an actual consumer. Existing names for
   meaningful paper formulas can remain as small specializations.
 
-The three support files and five circuit files are organizational choices, not a
-claim that each must stay separate forever. Remaining splits separate identifiable
+These file boundaries are organizational choices, not a claim that each module
+must stay separate forever. Remaining splits separate identifiable
 mathematical subjects; merging them would mostly change file size and import scope.
 
 For concrete calls to the circuit API, see [the circuit guide](Circuits.md).

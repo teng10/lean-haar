@@ -105,9 +105,9 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
 \end{definition}
 } % end revision color
 
-\begin{definition}[Endomorphism Matrix Representation]\label{def:toEndMatrix}
-  \lean{SchurWeyl.toEndMatrix}\uses{def:tensorBasis, def:TensV}\leanok
-  The linear equivalence between the endomorphism algebra $\text{End}(V^{\otimes k})$ and the algebra of $d^k \times d^k$ complex matrices:
+\begin{definition}[Endomorphism Matrix Representation]\label{def:toMatrix}
+  \lean{LinearMap.toMatrix}\uses{def:tensorBasis, def:TensV}\leanok
+  Mathlib's coordinate equivalence in the tensor basis identifies the endomorphism algebra $\text{End}(V^{\otimes k})$ with the algebra of $d^k \times d^k$ complex matrices:
   \begin{equation}
     \text{End}(V^{\otimes k}) \simeq \text{Mat}_{d^k \times d^k}(\mathbb{C})
   \end{equation}
@@ -121,16 +121,16 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
   \end{equation}
 \end{lemma}
 
-\begin{lemma}[Matrix of Permutation Action]\label{lem:toEndMatrix_permAction}
-  \lean{SchurWeyl.toEndMatrix_permAction}\uses{def:toEndMatrix, lem:permAction_tensorBasis, def:permAction}\leanok
+\begin{lemma}[Matrix of Permutation Action]\label{lem:toMatrix_permAction}
+  \lean{SchurWeyl.toMatrix_permAction}\uses{def:toMatrix, lem:permAction_tensorBasis, def:permAction}\leanok
   The matrix entries of the permutation action $W_\sigma$ are:
   \begin{equation}
     (W_\sigma)_{I, J} = \delta_{I, J \circ \sigma^{-1}}
   \end{equation}
 \end{lemma}
 
-\begin{lemma}[Matrix Representation of Diagonal Action]\label{lem:toEndMatrix_diagAction}
-  \lean{SchurWeyl.toEndMatrix_diagAction}\uses{def:toEndMatrix, def:diagAction, def:tensorBasis}\leanok
+\begin{lemma}[Matrix Representation of Diagonal Action]\label{lem:toMatrix_diagAction}
+  \lean{SchurWeyl.toMatrix_diagAction}\uses{def:toMatrix, def:diagAction, def:tensorBasis}\leanok
   For any operator $g \in \text{End}(V)$, the matrix elements of its diagonal action $g^{\otimes k}$ in the tensor basis are given by:
   \begin{equation}
     (g^{\otimes k})_{I, J} = \prod_{m=1}^k g_{I(m), J(m)}
@@ -138,7 +138,7 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
 \end{lemma}
 
 \begin{lemma}[DiagAction of Diagonal Operator]\label{lem:diagAction_diagonal}
-  \lean{SchurWeyl.diagAction_diagonal}\uses{def:toEndMatrix, def:diagAction,lem:toEndMatrix_diagAction}\leanok
+  \lean{SchurWeyl.diagAction_diagonal}\uses{def:toMatrix, def:diagAction,lem:toMatrix_diagAction}\leanok
   If $g \in \text{End}(V)$ is a diagonal operator with entries $f$, then $g^{\otimes k}$ is a diagonal operator with entries $\prod_{m=1}^k f(I(m))$.
 \end{lemma}
 

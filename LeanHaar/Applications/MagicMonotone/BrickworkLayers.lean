@@ -24,7 +24,8 @@ to `MagicMonotone.Vecs`; `layerA` and `layerB` are continuous linear maps on thi
 operator space. Concretely:
 
 * an operator is described by its matrix in the computational basis through the repository's
-  `SchurWeyl.toEndMatrix 16 4`, and the computational basis index `Fin 4 → Fin 16` is read
+  `LinearMap.toMatrix` in `SchurWeyl.tensorBasis 16 4`; its basis index
+  `Fin 4 → Fin 16` is read
   qubit by qubit through Mathlib function coordinates;
 * the copy-permutation operators use a Mathlib permutation matrix, reindexed to
   permute each qubit's copy coordinates (Eq. (13) of the source);
@@ -128,7 +129,7 @@ def hsOverlap (X Y : RegOp) : ℂ := inner ℂ (endVec X) (endVec Y)
 
 /-- The overlap in trace form, by `SchurWeyl.inner_endVec_endVec`. -/
 lemma hsOverlap_eq_trace (X Y : RegOp) :
-    hsOverlap X Y = ((toEndMatrix 16 4 X)ᴴ * toEndMatrix 16 4 Y).trace :=
+    hsOverlap X Y = ((LinearMap.toMatrix (tensorBasis 16 4) (tensorBasis 16 4) X)ᴴ * LinearMap.toMatrix (tensorBasis 16 4) (tensorBasis 16 4) Y).trace :=
   inner_endVec_endVec X Y
 
 /-- **The overlap of two qubitwise permutation operators factorizes over the qubits**, each

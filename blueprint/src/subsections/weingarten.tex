@@ -19,12 +19,12 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{definition}
 
 \begin{theorem}[Hermitian Adjoint Agreement]\label{thm:permOp_inv_eq_conjTranspose}
-  \lean{SchurWeyl.permOp_inv_eq_conjTranspose}\uses{def:toEndMatrix, def:permOp, lem:toEndMatrix_permAction}\leanok
+  \lean{SchurWeyl.permOp_inv_eq_conjTranspose}\uses{def:toMatrix, def:permOp, lem:toMatrix_permAction}\leanok
   {\chat In the computational basis of $V^{\otimes k}$, the matrix of $V_d(\sigma^{-1})$ is the conjugate transpose of the matrix of $V_d(\sigma)$. We therefore write $V_d(\sigma)^\dagger$ mathematically and use \texttt{permOp d $\sigma^{-1}$} in Lean.}
 \end{theorem}
 
 \begin{definition}[Matrix Vectorization]\label{def:endVec}
-  \lean{SchurWeyl.endVec}\uses{def:toEndMatrix, def:TensV}\leanok
+  \lean{SchurWeyl.endVec}\uses{def:toMatrix, def:TensV}\leanok
   {\chat The linear equivalence $\text{endVec}$ sends an operator $O \in \text{End}(V^{\otimes k})$ to the vector of its matrix entries in the computational basis, viewed as an element of the Euclidean space in row--column order.
   It preserves scalar multiplication and finite sums:
   $\text{endVec}(aO)=a\,\text{endVec}(O)$ and
@@ -84,7 +84,7 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 
 {\chat
 \begin{theorem}[Entries of a Vectorized Permutation Operator]\label{thm:endVec_permOp_apply}
-  \lean{SchurWeyl.endVec_permOp_apply}\uses{def:endVec, def:permOp, lem:toEndMatrix_permAction}\leanok
+  \lean{SchurWeyl.endVec_permOp_apply}\uses{def:endVec, def:permOp, lem:toMatrix_permAction}\leanok
   The entry of $\text{endVec}(V_d(\sigma))$ at the coordinate $(I, J)$ is $1$ if $I = J\circ\sigma^{-1}$ and $0$ otherwise.
 \end{theorem}
 } % end revision color
@@ -240,27 +240,27 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 } % end revision color
 
 \begin{theorem}[Continuity of Conjugation Action Entries]\label{thm:continuous_actOn_entry}
-  \lean{SchurWeyl.continuous_actOn_entry}\uses{def:actOn, def:toEndMatrix, def:diagAction, lem:toEndMatrix_diagAction}\leanok
+  \lean{SchurWeyl.continuous_actOn_entry}\uses{def:actOn, def:toMatrix, def:diagAction, lem:toMatrix_diagAction}\leanok
   For any operator $O \in \text{End}(V^{\otimes k})$, the matrix entries of the conjugation action $\text{actOn}(O, U)$ are continuous functions of $U \in U(d)$.
 \end{theorem}
 
 \begin{theorem}[Integrability of Conjugation Action Entries]\label{thm:integrable_actOn_entry}
-  \lean{SchurWeyl.integrable_actOn_entry}\uses{thm:continuous_actOn_entry, thm:instCompactSpaceUnitaryGroup, def:haarProb, def:toEndMatrix, def:actOn}\leanok
+  \lean{SchurWeyl.integrable_actOn_entry}\uses{thm:continuous_actOn_entry, thm:instCompactSpaceUnitaryGroup, def:haarProb, def:toMatrix, def:actOn}\leanok
   Each matrix entry of the conjugation action is integrable with respect to the Haar probability measure.
 \end{theorem}
 
 \begin{definition}[Haar Moment Matrix]\label{def:momentMatrix}
-  \lean{SchurWeyl.momentMatrix}\uses{def:actOn, def:toEndMatrix, def:haarProb}\leanok
+  \lean{SchurWeyl.momentMatrix}\uses{def:actOn, def:toMatrix, def:haarProb}\leanok
   The matrix formed by integrating the entries of the conjugation action over the unitary group.
 \end{definition}
 
 \begin{definition}[Haar Moment Operator]\label{def:momentOp}
-  \lean{SchurWeyl.momentOp}\uses{def:momentMatrix, def:toEndMatrix}\leanok
+  \lean{SchurWeyl.momentOp}\uses{def:momentMatrix, def:toMatrix}\leanok
   The Haar moment operator $\mathbb{E}_{U \sim \mu_H}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}]$, defined as the operator whose matrix in the computational basis is the Haar average of the conjugation action.
 \end{definition}
 
-\begin{theorem}[Matrix of Haar Moment Operator]\label{thm:toEndMatrix_momentOp}
-  \lean{SchurWeyl.toEndMatrix_momentOp}\uses{def:momentOp, def:momentMatrix, def:toEndMatrix}\leanok
+\begin{theorem}[Matrix of Haar Moment Operator]\label{thm:toMatrix_momentOp}
+  \lean{SchurWeyl.toMatrix_momentOp}\uses{def:momentOp, def:momentMatrix, def:toMatrix}\leanok
   The matrix representation of the Haar moment operator matches the Haar moment matrix.
 \end{theorem}
 
@@ -270,7 +270,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 \end{theorem}
 
 \begin{theorem}[Trace Invariance of Moment Operator]\label{thm:momentOp_trace}
-  \lean{SchurWeyl.momentOp_trace}\uses{def:momentOp, def:permOp, def:toEndMatrix, def:actOn, thm:trace_permOp_inv_actOn, thm:toEndMatrix_momentOp, thm:integrable_actOn_entry, def:haarProb}\leanok
+  \lean{SchurWeyl.momentOp_trace}\uses{def:momentOp, def:permOp, def:toMatrix, def:actOn, thm:trace_permOp_inv_actOn, thm:toMatrix_momentOp, thm:integrable_actOn_entry, def:haarProb}\leanok
   The moment operator preserves the traces:
   \begin{equation}
     \text{Tr}(V_d^\dagger(\sigma) \mathbb{E}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}]) = \text{Tr}(V_d^\dagger(\sigma) O)
@@ -286,7 +286,7 @@ $\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
 } % end revision color
 
 \begin{theorem}[Unitary Invariance of Haar Moment Operator]\label{thm:momentOp_conj_unitary}
-  \lean{SchurWeyl.momentOp_conj_unitary}\uses{def:actOn, thm:diagAction_comp, def:diagAction, def:momentOp, def:momentMatrix, thm:toEndMatrix_momentOp, def:toEndMatrix, def:tensorBasis, def:haarProb, thm:integrable_actOn_entry, thm:conj_actOn}\leanok
+  \lean{SchurWeyl.momentOp_conj_unitary}\uses{def:actOn, thm:diagAction_comp, def:diagAction, def:momentOp, def:momentMatrix, thm:toMatrix_momentOp, def:toMatrix, def:tensorBasis, def:haarProb, thm:integrable_actOn_entry, thm:conj_actOn}\leanok
   The Haar moment operator is invariant under conjugation by any unitary matrix.
 \end{theorem}
 
@@ -339,8 +339,8 @@ We extend this commutation property to all matrices using a diagonal-torus argum
 \end{theorem}
 } % end revision color
 
-\begin{theorem}[Matrix of Diagonal Diagonal Action]\label{thm:toEndMatrix_diagAction_diagonal}
-  \lean{SchurWeyl.toEndMatrix_diagAction_diagonal}\uses{def:toEndMatrix, def:diagAction, lem:diagAction_diagonal}\leanok
+\begin{theorem}[Matrix of Diagonal Diagonal Action]\label{thm:toMatrix_diagAction_diagonal}
+  \lean{SchurWeyl.toMatrix_diagAction_diagonal}\uses{def:toMatrix, def:diagAction, lem:diagAction_diagonal}\leanok
   The matrix representation of the diagonal action of a diagonal matrix is diagonal in the tensor basis.
 \end{theorem}
 
@@ -354,21 +354,21 @@ We extend this commutation property to all matrices using a diagonal-torus argum
   An identity of index-monomials holding on the unit torus holds on all inputs.
 \end{theorem}
 
-\begin{theorem}[Matrix of Composition]\label{thm:toEndMatrix_comp}
-  \lean{SchurWeyl.toEndMatrix_comp}\uses{def:toEndMatrix, def:tensorBasis}\leanok
-  The matrix representation map is multiplicative: $\text{toEndMatrix}(f \circ g) = \text{toEndMatrix}(f) \text{toEndMatrix}(g)$.
+\begin{theorem}[Matrix of Composition]\label{thm:toMatrix_comp}
+  \lean{LinearMap.toMatrix_comp}\uses{def:toMatrix, def:tensorBasis}\leanok
+  The matrix representation map is multiplicative: $\text{toMatrix}(f \circ g) = \text{toMatrix}(f) \text{toMatrix}(g)$.
 \end{theorem}
 
 {\chat
 \begin{theorem}[Entrywise Commutation with Diagonal Action]\label{thm:comm_diagAction_diagonal_entry}
-  \lean{SchurWeyl.comm_diagAction_diagonal_entry}\uses{def:diagAction, thm:toEndMatrix_comp, thm:toEndMatrix_diagAction_diagonal, thm:diagonal_mem_unitaryGroup, thm:prod_eq_of_torus}\leanok
+  \lean{SchurWeyl.comm_diagAction_diagonal_entry}\uses{def:diagAction, thm:toMatrix_comp, thm:toMatrix_diagAction_diagonal, thm:diagonal_mem_unitaryGroup, thm:prod_eq_of_torus}\leanok
   If $X$ commutes with $U^{\otimes k}$ for every unitary $U$, then for every $z:[d]\to\mathbb{C}$ its matrix entries satisfy $X_{I,J}\prod_m z_{J(m)}=(\prod_m z_{I(m)})X_{I,J}$. This is entrywise commutation with the tensor power of $\operatorname{diag}(z)$.
 \end{theorem}
 } % end revision color
 
 {\chat
 \begin{theorem}[Commutation with Tensor Powers of Diagonal Matrices]\label{thm:comm_diagAction_diagonal}
-  \lean{SchurWeyl.comm_diagAction_diagonal}\uses{def:diagAction, def:toEndMatrix, thm:comm_diagAction_diagonal_entry, thm:toEndMatrix_comp, thm:toEndMatrix_diagAction_diagonal}\leanok
+  \lean{SchurWeyl.comm_diagAction_diagonal}\uses{def:diagAction, def:toMatrix, thm:comm_diagAction_diagonal_entry, thm:toMatrix_comp, thm:toMatrix_diagAction_diagonal}\leanok
   An operator commuting with all unitary diagonal actions commutes with the diagonal action of any diagonal matrix.
 \end{theorem}
 } % end revision color

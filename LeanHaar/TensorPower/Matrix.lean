@@ -13,11 +13,11 @@ import LeanHaar.TensorPower
 # Matrix coordinates for tensor-power operators
 
 The standard tensor basis `tensorBasis` is indexed by functions `Fin k → Fin d`.
-The linear equivalence `toEndMatrix` identifies endomorphisms of the tensor power
-with matrices in this basis, with rows indexing output coefficients and columns
-indexing input basis vectors.
+Mathlib’s `LinearMap.toMatrix` identifies endomorphisms of the tensor power
+with matrices in this basis; `Matrix.toLin` gives the inverse. Rows index output
+coefficients and columns index input basis vectors.
 
-The basic conversion laws preserve identity, multiplication and composition.
+Mathlib supplies the identity, multiplication and composition laws.
 The computation rules describe permutation operators, tensor powers of arbitrary
 endomorphisms, and tensor powers of diagonal endomorphisms. This coordinate API is
 shared by the centralizer proofs, Haar integration, and Weingarten vectorization.
@@ -52,56 +52,31 @@ theorem trace_id_tensV (d k : ℕ) :
   rw [LinearMap.trace_id, Module.finrank_eq_card_basis (tensorBasis d k)]
   simp
 
-/-- Matrix coordinates in `tensorBasis`. Entry `(I, J)` is the coefficient of the
-basis vector at `I` in the image of the basis vector at `J`. The inverse converts
-a matrix back to an endomorphism with these coordinates. -/
-def toEndMatrix (d k : ℕ) :
-    Module.End ℂ (TensV d k) ≃ₗ[ℂ]
-    Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
-  LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)
-
-/-- The matrix of the identity operator is the identity matrix. -/
-lemma toEndMatrix_one {d k : ℕ} : toEndMatrix d k 1 = 1 :=
-  LinearMap.toMatrix_one (tensorBasis d k)
-
-/-- The matrix of a composition of operators is the product of their matrices. -/
-lemma toEndMatrix_mul {d k : ℕ} (X Y : Module.End ℂ (TensV d k)) :
-    toEndMatrix d k (X * Y) = toEndMatrix d k X * toEndMatrix d k Y :=
-  LinearMap.toMatrix_mul (tensorBasis d k) X Y
-
-/-
-Matrix of a composition: `toEndMatrix (f ∘ₗ g) = toEndMatrix f * toEndMatrix g`.
--/
-theorem toEndMatrix_comp (f g : Module.End ℂ (TensV d k)) :
-    toEndMatrix d k (f ∘ₗ g) = toEndMatrix d k f * toEndMatrix d k g :=
-  LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k) f g
-
 /-- `W_σ(e_I) = e_{I ∘ σ⁻¹}`. -/
 theorem permAction_tensorBasis (σ : Equiv.Perm (Fin k)) (I : Fin k → Fin d) :
     (permAction d k σ) (tensorBasis d k I) = tensorBasis d k (I ∘ σ.symm) := by
   unfold permAction; simp +decide [tensorBasis]
 
 /-- Matrix of `W_σ`. -/
-theorem toEndMatrix_permAction (σ : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
-    toEndMatrix d k ((permAction d k σ).toLinearMap) I J =
+theorem toMatrix_permAction (σ : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) ((permAction d k σ).toLinearMap) I J =
     if I = J ∘ σ.symm then 1 else 0 := by
-  simp [toEndMatrix, LinearMap.toMatrix_apply, permAction_tensorBasis, Finsupp.single_apply, eq_comm]
+  simp [LinearMap.toMatrix_apply, permAction_tensorBasis, Finsupp.single_apply, eq_comm]
 
 /-- Matrix of `g^{⊗k}`. -/
-theorem toEndMatrix_diagAction (g : Module.End ℂ (Fin d → ℂ)) (I J : Fin k → Fin d) :
-    toEndMatrix d k (diagAction d k g) I J =
+theorem toMatrix_diagAction (g : Module.End ℂ (Fin d → ℂ)) (I J : Fin k → Fin d) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k g) I J =
     ∏ m : Fin k,
       LinearMap.toMatrix (Pi.basisFun ℂ (Fin d)) (Pi.basisFun ℂ (Fin d)) g (I m) (J m) := by
-  unfold toEndMatrix
   rw [LinearMap.toMatrix_apply]
   unfold diagAction tensorBasis
   simp +decide [PiTensorProduct.map_tprod, Basis.piTensorProduct_apply]
 
 /-- For a diagonal `g` with entries `f`, `g^{⊗k}` is diagonal with entries `∏ f(I(m))`. -/
 theorem diagAction_diagonal (f : Fin d → ℂ) (I J : Fin k → Fin d) :
-    toEndMatrix d k (diagAction d k (LinearMap.pi (fun i => f i • LinearMap.proj i))) I J =
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (LinearMap.pi (fun i => f i • LinearMap.proj i))) I J =
     if I = J then ∏ m : Fin k, f (I m) else 0 := by
-  rw [ toEndMatrix_diagAction ];
+  rw [ toMatrix_diagAction ];
   split_ifs <;> simp_all +decide [ Finset.prod_eq_zero_iff, Pi.single_apply ];
   grind
 
@@ -116,9 +91,9 @@ def tensorPow (d k : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : Module.End ℂ (Ten
   tensorOp (fun _ : Fin k => M)
 
 /-- The matrix entries of `f 0 ⊗ ⋯ ⊗ f (k-1)` are products of matrix entries. -/
-theorem toEndMatrix_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) (I J : Fin k → Fin d) :
-    toEndMatrix d k (tensorOp f) I J = ∏ m : Fin k, f m (I m) (J m) := by
-  unfold toEndMatrix tensorOp
+theorem toMatrix_tensorOp (f : Fin k → Matrix (Fin d) (Fin d) ℂ) (I J : Fin k → Fin d) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (tensorOp f) I J = ∏ m : Fin k, f m (I m) (J m) := by
+  unfold tensorOp
   rw [LinearMap.toMatrix_apply]
   unfold tensorBasis
   simp [PiTensorProduct.map_tprod, Basis.piTensorProduct_apply, Matrix.toLin'_apply]

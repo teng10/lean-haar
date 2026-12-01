@@ -41,22 +41,22 @@ standard inner product of two such vectors is the Hilbert–Schmidt inner produc
 (`inner_endVec_endVec`). -/
 def endVec : Module.End ℂ (TensV d k) ≃ₗ[ℂ]
     EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) :=
-  toEndMatrix d k ≪≫ₗ (Matrix.ofLinearEquiv ℂ).symm ≪≫ₗ
+  LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) ≪≫ₗ (Matrix.ofLinearEquiv ℂ).symm ≪≫ₗ
     (LinearEquiv.curry ℂ ℂ _ _).symm ≪≫ₗ (WithLp.linearEquiv 2 ℂ _).symm
 
 /-- Vectorization reads the operator's matrix in row-column order. -/
 lemma endVec_apply (O : Module.End ℂ (TensV d k))
     (p : (Fin k → Fin d) × (Fin k → Fin d)) :
-    endVec O p = toEndMatrix d k O p.1 p.2 := rfl
+    endVec O p = LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O p.1 p.2 := rfl
 
 /-- The vectorized inner product is the Hilbert–Schmidt inner product,
 `⟨⟨A|B⟩⟩ = Tr(A† B)`, where `A†` is the conjugate transpose of the matrix of `A` in the
 computational basis. -/
 lemma inner_endVec_endVec (X Y : Module.End ℂ (TensV d k)) :
     (inner ℂ (endVec X) (endVec Y) : ℂ)
-      = ((toEndMatrix d k X)ᴴ * toEndMatrix d k Y).trace := by
-  set A := toEndMatrix d k X with hA
-  set B := toEndMatrix d k Y with hB
+      = ((LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X)ᴴ * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) Y).trace := by
+  set A := LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X with hA
+  set B := LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) Y with hB
   -- The inner product of the two lists of matrix entries, ...
   have hlhs : (inner ℂ (endVec X) (endVec Y) : ℂ)
       = ∑ i, ∑ j, (starRingEnd ℂ) (A i j) * B i j := by

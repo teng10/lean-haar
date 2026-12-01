@@ -30,7 +30,7 @@ by `g j`. -/
 def sitePerm (q : ℕ) (g : Fin n → Equiv.Perm (Fin k)) : Module.End ℂ (TensV (q ^ n) k) :=
   let e : (Fin k → Fin (q ^ n)) ≃ (Fin n → Fin k → Fin q) :=
     (Equiv.piCongrRight fun _ => finFunctionFinEquiv.symm).trans (Equiv.piComm _)
-  (toEndMatrix (q ^ n) k).symm
+  Matrix.toLin (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k)
     ((Matrix.permMatrixHom (R := ℂ)
       (Equiv.piCongrRight (fun j => (g j).arrowCongr (Equiv.refl (Fin q))))).submatrix e e)
 
@@ -43,7 +43,7 @@ theorem endVec_sitePerm_apply (g : Fin n → Equiv.Perm (Fin k))
         (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)) (p.2 ((g j).symm c)) j
       then 1 else 0 := by
   classical
-  simp only [endVec_apply, sitePerm, LinearEquiv.apply_symm_apply,
+  simp only [endVec_apply, sitePerm, LinearMap.toMatrix_toLin,
     Matrix.submatrix_apply, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
     PEquiv.toMatrix_toPEquiv_eq, Matrix.one_apply, Equiv.Perm.inv_def,
     Equiv.symm_apply_eq]
@@ -57,7 +57,7 @@ theorem sitePerm_const (σ : Equiv.Perm (Fin k)) :
   apply endVec.injective
   ext p
   rw [endVec_sitePerm_apply, endVec_apply]
-  simp only [permOp, toEndMatrix_permAction]
+  simp only [permOp, toMatrix_permAction]
   refine if_congr ⟨fun h => funext fun c =>
     (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q)).injective
       (funext fun j => h j c),
@@ -71,29 +71,29 @@ theorem sitePerm_one : sitePerm q (fun _ : Fin n => (1 : Equiv.Perm (Fin k))) = 
 /-- Composing site-wise copy permutations multiplies their local permutations. -/
 theorem sitePerm_mul (g h : Fin n → Equiv.Perm (Fin k)) :
     sitePerm q g * sitePerm q h = sitePerm q (fun j => g j * h j) := by
-  refine (toEndMatrix (q ^ n) k).injective ?_
-  simp only [toEndMatrix_mul, sitePerm, LinearEquiv.apply_symm_apply]
+  refine (LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k)).injective ?_
+  simp only [LinearMap.toMatrix_mul, sitePerm, LinearMap.toMatrix_toLin]
   rw [Matrix.submatrix_mul_equiv, ← map_mul]
   congr 2
 
 /-- Taking the adjoint in matrix coordinates inverts every local copy permutation. -/
-theorem toEndMatrix_sitePerm_conjTranspose {q n k : ℕ}
+theorem toMatrix_sitePerm_conjTranspose {q n k : ℕ}
     (g : Fin n → Equiv.Perm (Fin k)) :
-    (toEndMatrix (q ^ n) k (sitePerm q g))ᴴ =
-      toEndMatrix (q ^ n) k (sitePerm q (fun j => (g j)⁻¹)) := by
-  simp only [sitePerm, LinearEquiv.apply_symm_apply, Matrix.conjTranspose_submatrix,
+    (LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q g))ᴴ =
+      LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q (fun j => (g j)⁻¹)) := by
+  simp only [sitePerm, LinearMap.toMatrix_toLin, Matrix.conjTranspose_submatrix,
     Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix, inv_inv]
   rfl
 
 /-- The trace factors over physical sites after regrouping the copy coordinates. -/
 private theorem trace_sitePerm (g : Fin n → Equiv.Perm (Fin k)) :
-    (toEndMatrix (q ^ n) k (sitePerm q g)).trace =
-      ∏ j, (toEndMatrix q k (permOp q (g j))).trace := by
+    (LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q g)).trace =
+      ∏ j, (LinearMap.toMatrix (tensorBasis q k) (tensorBasis q k) (permOp q (g j))).trace := by
   classical
   let e : (Fin k → Fin (q ^ n)) ≃ (Fin n → Fin k → Fin q) :=
     (Equiv.piCongrRight fun _ => finFunctionFinEquiv.symm).trans (Equiv.piComm _)
   have hentry (I : Fin k → Fin (q ^ n)) :
-      toEndMatrix (q ^ n) k (sitePerm q g) I I =
+      LinearMap.toMatrix (tensorBasis (q ^ n) k) (tensorBasis (q ^ n) k) (sitePerm q g) I I =
         if ∀ j c, e I j c =
           e I j ((g j).symm c) then 1 else 0 := by
     have h := endVec_sitePerm_apply (q := q) g (I, I)
@@ -127,8 +127,8 @@ product over sites of single-site Weingarten Gram entries, at the local dimensio
 theorem inner_endVec_sitePerm (a b : Fin n → Equiv.Perm (Fin k)) :
     (inner ℂ (endVec (sitePerm q a)) (endVec (sitePerm q b)) : ℂ) =
       ∏ j : Fin n, weingartenGram q k (a j) (b j) := by
-  rw [inner_endVec_endVec, toEndMatrix_sitePerm_conjTranspose,
-    ← toEndMatrix_mul, sitePerm_mul, trace_sitePerm]
+  rw [inner_endVec_endVec, toMatrix_sitePerm_conjTranspose,
+    ← LinearMap.toMatrix_mul, sitePerm_mul, trace_sitePerm]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [weingartenGram, ← permOp_mul]
   exact (LinearMap.trace_eq_matrix_trace ℂ (tensorBasis q k) _).symm

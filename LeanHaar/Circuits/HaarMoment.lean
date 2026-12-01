@@ -40,22 +40,22 @@ private theorem matrix_action_endVec (U : Matrix.unitaryGroup (Fin d) ℂ)
         (endVec X) = endVec (actOn X U) := by
   let A : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
     fun I J => ∏ c, (U : Matrix (Fin d) (Fin d) ℂ) (I c) (J c)
-  have hU : toEndMatrix d k (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) = A := by
+  have hU : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) = A := by
     ext I J
-    simp only [toEndMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
+    simp only [toMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
       LinearMap.toMatrix'_toLin', A]
-  have hstar : toEndMatrix d k (diagAction d k
+  have hstar : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k
       (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) = A.conjTranspose := by
     ext I J
-    simp only [toEndMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
+    simp only [toMatrix_diagAction, LinearMap.toMatrix_eq_toMatrix',
       LinearMap.toMatrix'_toLin', Matrix.star_apply]
     change (∏ c, star (U (J c) (I c))) = star (∏ c, U (J c) (I c))
     simp only [star_prod]
   -- Mathlib vectorizes by (column, row), while endVec uses (row, column).
   apply (WithLp.equiv 2 _).injective
-  change (A.conjTranspose ⊗ₖ A.transpose) *ᵥ (toEndMatrix d k X).transpose.vec =
-    (toEndMatrix d k (actOn X U)).transpose.vec
-  rw [Matrix.kronecker_mulVec_vec, actOn, toEndMatrix_comp, toEndMatrix_comp]
+  change (A.conjTranspose ⊗ₖ A.transpose) *ᵥ (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X).transpose.vec =
+    (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn X U)).transpose.vec
+  rw [Matrix.kronecker_mulVec_vec, actOn, (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k))]
   simp only [Matrix.transpose_mul, hU, hstar, Matrix.mul_assoc]
 
 /-- Continuous Heisenberg conjugation on vectorized operators.
@@ -71,7 +71,7 @@ def vecActOn : ContinuousMap (Matrix.unitaryGroup (Fin d) ℂ)
     obtain ⟨X, hx⟩ := (endVec (d := d) (k := k)).surjective x
     have hentries : Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
         WithLp.toLp 2 (fun p : (Fin k → Fin d) × (Fin k → Fin d) =>
-          toEndMatrix d k (actOn X U) p.1 p.2)) :=
+          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn X U) p.1 p.2)) :=
       (PiLp.continuous_toLp 2 (fun _ : (Fin k → Fin d) × (Fin k → Fin d) => ℂ)).comp
         (continuous_pi fun p => continuous_actOn_entry X p.1 p.2)
     apply hentries.congr
@@ -154,9 +154,9 @@ theorem integral_vecActOn_endVec (X : Module.End ℂ (TensV d k)) :
   rw [ContinuousLinearMap.integral_apply integrable_vecActOn,
     eval_integral_piLp (fun i => (integrable_vecActOn.apply_continuousLinearMap _).eval_piLp i)]
   simp only [vecActOn_endVec]
-  change (∫ U, toEndMatrix d k (actOn X U) p.1 p.2 ∂haarProb d) =
-    toEndMatrix d k (momentOp X) p.1 p.2
-  rw [toEndMatrix_momentOp]
+  change (∫ U, LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn X U) p.1 p.2 ∂haarProb d) =
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (momentOp X) p.1 p.2
+  rw [toMatrix_momentOp]
   rfl
 
 /-- The conjugations represented by a continuous placement are Haar integrable. -/

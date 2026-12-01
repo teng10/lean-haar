@@ -27,19 +27,21 @@ Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (model
 \end{definition}
 
 \begin{definition}[Permutation Image]\label{def:permImage}
-  \lean{SchurWeyl.permImage}\uses{def:permAction, def:TensV}\leanok
+  \lean{Set.range}\uses{def:permAction, def:TensV}\leanok
   The permutation image $\mathcal{P}_{d,k} \subseteq \text{End}(V^{\otimes k})$ is the set of all permutation operators:
   \begin{equation}
     \mathcal{P}_{d,k} = \{ W_\sigma \mid \sigma \in S_k \}
   \end{equation}
+  {\color[RGB]{190,85,0} In Lean, this set is \texttt{Set.range (permOp d)}.}
 \end{definition}
 
 \begin{definition}[Diagonal Image]\label{def:diagImage}
-  \lean{SchurWeyl.diagImage}\uses{def:diagAction, def:TensV}\leanok
+  \lean{Set.range}\uses{def:diagAction, def:TensV}\leanok
   The diagonal image $\mathcal{D}_{d,k} \subseteq \text{End}(V^{\otimes k})$ is the set of all diagonal action operators:
   \begin{equation}
     \mathcal{D}_{d,k} = \{ g^{\otimes k} \mid g \in \text{End}(V) \}
   \end{equation}
+  {\color[RGB]{190,85,0} In Lean, this set is \texttt{Set.range (diagAction d k)}.}
 \end{definition}
 
 \begin{lemma}[Permutation Action on Simple Tensors]\label{lem:permAction_tprod}

@@ -25,7 +25,8 @@ does not use the double-centralizer theorem and has no restriction on `d` and `k
   `PiTensorProduct.map f` along a reindexing reindexes the family `f`.
 * `PiTensorProduct.span_range_map_eq_top`: the tensor products `PiTensorProduct.map f` of
   linear maps span all linear maps between finite tensor products of finite free modules.
-* `SchurWeyl.centralizer_permImage_subset_span_diagImage`: `centralizer(permImage) ⊆ Span(diagImage)`.
+* `SchurWeyl.centralizer_permImage_subset_span_diagImage`: the permutation centralizer
+  is contained in the diagonal span.
 
 ## Implementation notes
 
@@ -126,13 +127,14 @@ variable {d k : ℕ}
 /-- The symmetrization `∑ σ, W_σ Y W_σ⁻¹` of any operator `Y` lies in the span of the diagonal
 operators. -/
 private theorem sum_conj_mem_span_diagImage (Y : Module.End ℂ (TensV d k)) :
-    ∑ σ : Equiv.Perm (Fin k), (permAction d k σ).conj Y ∈ Submodule.span ℂ (diagImage d k) := by
+    ∑ σ : Equiv.Perm (Fin k), (permAction d k σ).conj Y ∈
+      Submodule.span ℂ (Set.range (diagAction d k)) := by
   -- The symmetrization is linear in `Y`, so it suffices to check the generators `map g`.
   let T : Module.End ℂ (TensV d k) →ₗ[ℂ] Module.End ℂ (TensV d k) :=
     ∑ σ : Equiv.Perm (Fin k), (permAction d k σ).conj.toLinearMap
   have hT (Y : Module.End ℂ (TensV d k)) : T Y = ∑ σ, (permAction d k σ).conj Y :=
     LinearMap.sum_apply ..
-  suffices LinearMap.range T ≤ Submodule.span ℂ (diagImage d k) from hT Y ▸ this ⟨Y, rfl⟩
+  suffices LinearMap.range T ≤ Submodule.span ℂ (Set.range (diagAction d k)) from hT Y ▸ this ⟨Y, rfl⟩
   rw [LinearMap.range_eq_map, ← PiTensorProduct.span_range_map_eq_top, Submodule.map_span_le]
   rintro _ ⟨g, rfl⟩
   -- Polarization turns `∑ σ, map (g ∘ σ)` into a signed sum of diagonal operators.
@@ -148,13 +150,13 @@ private theorem sum_conj_mem_span_diagImage (Y : Module.End ℂ (TensV d k)) :
   exact Submodule.sum_mem _ fun s _ ↦ Int.cast_smul_eq_zsmul ℂ ((-1 : ℤ) ^ #sᶜ)
     (diagAction d k (∑ i ∈ s, g i)) ▸ Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
 
-/-- **First Fundamental Theorem**: `centralizer(permImage) ⊆ Span(diagImage)`.
+/-- **First Fundamental Theorem**: the permutation centralizer is contained in the diagonal span.
 
 An operator `X` commuting with every `W_σ` equals `(k!)⁻¹ • ∑ σ, W_σ X W_σ⁻¹`, and this
 symmetrization lies in the span of the diagonal operators. -/
 theorem centralizer_permImage_subset_span_diagImage :
-    (permImage d k).centralizer ⊆
-    (↑(Submodule.span ℂ (diagImage d k)) : Set (Module.End ℂ (TensV d k))) := by
+    (Set.range (permOp (k := k) d)).centralizer ⊆
+    (↑(Submodule.span ℂ (Set.range (diagAction d k))) : Set (Module.End ℂ (TensV d k))) := by
   intro X hX
   -- A commuting `X` is fixed by each conjugation, so its symmetrization is `k! • X`.
   have hconj (σ : Equiv.Perm (Fin k)) : (permAction d k σ).conj X = X :=

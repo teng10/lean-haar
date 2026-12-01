@@ -16,6 +16,7 @@ import LeanHaar.Examples.EulerAngleIntegral
 import LeanHaar.Examples.PauliTwirling
 import LeanHaar.Examples.UnitaryCommutant
 import LeanHaar.ForPhyslib.POVM
+import LeanHaar.ForPhyslib.PiProd
 import LeanHaar.Haar
 import LeanHaar.Moments.TraceMoments
 import LeanHaar.Moments.k1Moment
@@ -25,6 +26,7 @@ import LeanHaar.PermutationCentralizer
 import LeanHaar.SchurWeyl
 import LeanHaar.TensorPower
 import LeanHaar.TensorPower.Matrix
+import LeanHaar.TensorPower.PiProd
 import LeanHaar.TensorPower.Swap
 import LeanHaar.TensorPower.Trace
 import LeanHaar.TensorPower.Vectorization

@@ -2,7 +2,7 @@
 
 Inventory date: 2026-10-02.
 
-**Current ownership update, 2026-12-01:** LeanHaar has 32 active source modules.
+**Current ownership update, 2026-12-01:** LeanHaar has 34 active source modules.
 Its five circuit modules expose four constructions. MagicMonotone is preserved in
 [deferred/MagicMonotone](deferred/MagicMonotone/README.md), outside the active build.
 Shared vectorization lives in `TensorPower/Vectorization`; Haar invariance lives

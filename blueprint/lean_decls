@@ -1,8 +1,7 @@
 SchurWeyl.TensV
 SchurWeyl.permAction
 SchurWeyl.diagAction
-SchurWeyl.permImage
-SchurWeyl.diagImage
+Set.range
 SchurWeyl.permAction_tprod
 SchurWeyl.diagAction_tprod
 SchurWeyl.permAction_diagAction_tprod
@@ -44,7 +43,7 @@ SchurWeyl.weingartenGram_apply_self
 SchurWeyl.weingartenGram_det_ne_zero
 SchurWeyl.weingarten_solution_iff
 SchurWeyl.weingarten_solution_unique
-SchurWeyl.unitary_entry_norm_le_one
+entry_norm_bound_of_unitary
 SchurWeyl.isCompact_unitaryGroup
 SchurWeyl.instCompactSpaceUnitaryGroup
 SchurWeyl.instSecondCountableMatrix

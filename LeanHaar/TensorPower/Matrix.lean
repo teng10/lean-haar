@@ -43,10 +43,6 @@ def tensorBasis (d k : ℕ) :
     Module.Basis ((i : Fin k) → Fin d) ℂ (TensV d k) :=
   Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
 
-/-- The tensor power is finite-dimensional, witnessed by its standard tensor basis. -/
-instance tensV_module_finite (d k : ℕ) : Module.Finite ℂ (TensV d k) :=
-  Module.Finite.of_basis (tensorBasis d k)
-
 /-- The trace of the identity of `(ℂ^d)^{⊗k}` is the dimension `d^k` of that space. -/
 theorem trace_id_tensV (d k : ℕ) :
     LinearMap.trace ℂ (TensV d k) LinearMap.id = (d : ℂ) ^ k := by

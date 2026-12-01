@@ -14,7 +14,7 @@ reusable circuit tools. The magic-monotone application is temporarily preserved 
 | [SchurWeyl.lean](LeanHaar/SchurWeyl.lean) | Assembly of the Schur–Weyl duality theorem, formerly `Main.lean`. |
 | [Moments](LeanHaar/Moments) | `k1Moment`, `k2Moment`, and `k4Moment`, with matrix/trace corollaries in `TraceMoments`. |
 | [Circuits](LeanHaar/Circuits) | Five modules for local gates, vectorized conjugation, independent circuit moments, site permutations and layer evaluation. |
-| [ForPhyslib](LeanHaar/ForPhyslib/POVM.lean) | Local POVM extensions intended for Physlib; no LeanHaar dependencies and not yet upstream. |
+| [ForPhyslib](LeanHaar/ForPhyslib) | POVM and matrix tensor-product laws intended for Physlib; no LeanHaar mathematics dependencies and not yet upstream. |
 | [Applications](LeanHaar/Applications) | QML and ClassicalShadows, with their calculation-specific helpers. |
 | [Examples](LeanHaar/Examples) | Standalone `UnitaryCommutant`, `PauliTwirling`, and `EulerAngleIntegral` examples. |
 | [notebooks](notebooks) | The symbolic fourth-moment coefficient calculation. |

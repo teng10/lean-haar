@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-12-01: **32 library modules**, plus the library
+Current working-tree structure, 2026-12-01: **34 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -32,6 +32,9 @@ flowchart TD
 The shared tensor, trace and integration tools support these paths. Mathlib supplies
 the underlying algebra and analysis throughout. Physlib supplies states and POVMs
 for the physical shadow model and quantum objects used by some standalone examples.
+An optional `TensorPower/PiProd` bridge identifies core operators with Physlib’s
+matrix tensor products. It is staged for the channel interface and has no production
+consumer yet; the abstract core does not import it.
 
 | Part | Owns | Boundary |
 | --- | --- | --- |
@@ -39,7 +42,7 @@ for the physical shadow model and quantum objects used by some standalone exampl
 | `Moments/` | Evaluations of the core integral and their matrix/trace corollaries. | `TraceMoments` consumes k1/k2; the main moment files do not import it back. |
 | `Circuits/` | Placed gates, independent circuits, site permutations and covering-layer evaluation. | General parameters; no four-qubit paper notation. |
 | `Applications/` | Protocols, observables and paper-specific formulas. | Uses shared results to establish the intended calculation. |
-| `ForPhyslib/` | Local additions to Physlib's POVM API, intended for contribution upstream. | Depends on Physlib, not LeanHaar mathematics. |
+| `ForPhyslib/` | Local additions to Physlib’s POVM and matrix tensor-product APIs, intended for contribution upstream. | Depends on Physlib, not LeanHaar mathematics. |
 | `Examples/` | Three independent demonstrations. | Not steps in the maintained Haar/application proof chain. |
 
 ## Core mathematics
@@ -70,15 +73,16 @@ flowchart TD
 
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
-| [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Optional GL/unitary wrappers remain commented out. |
+| [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Operator sets use Mathlib’s `Set.range` directly. |
 | [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Proves the entries of Mathlib’s `PiTensorProduct.map` for different factor maps. | Gives integration and vectorization a common coordinate system. `Haar` states conjugation of tensor products using that same map. |
+| [TensorPower/PiProd](../LeanHaar/TensorPower/PiProd.lean) | Identifies diagonal tensor actions with `Matrix.piProd`, identifies copy permutations with `Matrix.permMatrixHom`, and transfers their commutation. | Optional Physlib bridge for the planned channel interface; imports Matrix and Commutation, while existing core modules remain Mathlib-only. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines the single `endVec` linear equivalence and its entry/inner-product laws. | Provides vectorization and its inverse without importing Weingarten theory; used by Weingarten and the circuit API. |
 | [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-factor swap and proves its entries, composition and traces. | Keeps the two-copy theory used by `k2Moment`, tensor trace calculations and two-copy sectors together. It imports no Haar or Weingarten module. |
 | [TensorPower/Trace](../LeanHaar/TensorPower/Trace.lean) | Traces of tensor products and tensor powers, the swap contraction, contraction of identity/swap combinations, and matrix conjugation `conjBy`. | Converts core operators into the matrix calculations used by `Moments/TraceMoments`, QML and shadows. It imports no Haar module. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
 | [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Identifies operators commuting with permutations as combinations of diagonal tensor actions, without coordinates: tensor products of maps span all operators, and polarization rewrites their symmetrizations. | Provides the polynomial half of duality for all `d,k`. Its general lemmas (`MultilinearMap.polarization`, `PiTensorProduct.span_range_map_eq_top`, `PiTensorProduct.reindex_arrowCongr_map`, `PiTensorProduct.reindex_conj_map`) use only Mathlib notions. |
 | [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private. |
-| [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer(diagImage) = span(permImage)`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
+| [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer (Set.range (diagAction d k)) = span (Set.range (permOp d))`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic coefficients and trace characterization later used by `Haar`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
 | [Haar](../LeanHaar/Haar.lean) | Defines `haarProb`, Heisenberg `actOn` and `momentOp`; supplies Haar regularity and invariance, continuous-function integrability, permutation decomposition and trace/integral interchange. | Connects the algebraic calculation to actual Haar averaging. Also contains the argument upgrading unitary commutation to the condition needed by duality. |
@@ -207,6 +211,7 @@ has not been evaluated. Generic circuit tests remain active.
 
 | Module | What it does | Why it is kept |
 | --- | --- | --- |
+| [ForPhyslib/PiProd](../LeanHaar/ForPhyslib/PiProd.lean) | Proves factorwise multiplication, identity and conjugate-transpose laws for Physlib’s `Matrix.piProd`. | Depends only on Physlib/Mathlib; used by the optional tensor-coordinate bridge and intended for Physlib contribution. |
 | [ForPhyslib/POVM](../LeanHaar/ForPhyslib/POVM.lean) | Extends Physlib's existing POVM with unitary-basis measurement, the continuity of its effects and its Born trace formula. | Shared physical measurement support for `UnitarySnapshots` and `Observation59`; intended for Physlib, but not yet upstream. |
 | [Examples/UnitaryCommutant](../LeanHaar/Examples/UnitaryCommutant.lean) | Proves the two-dimensional unitary commutant result through an irreducible representation. | Retains a distinct elementary Schur-lemma example; not used by core `SchurWeyl`. |
 | [Examples/PauliTwirling](../LeanHaar/Examples/PauliTwirling.lean) | Computes a finite Pauli average of a Bloch-form matrix. | Retains the standalone finite-twirling example. It is neither the Haar theorem nor a Pauli-shadow protocol. |

@@ -3,21 +3,17 @@ Copyright (c) 2025. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+import Mathlib.LinearAlgebra.PiTensorProduct.Finite
 
 /-!
 # Tensor powers and their permutation and diagonal actions
 
 This file constructs the tensor power `(ℂ^d)^{⊗k}`, the permutation action `permAction`,
-and the diagonal action `diagAction`. Each action is accompanied by its elementary
-computation rules and its image in the endomorphism algebra.
+and the diagonal action `diagAction`, with their elementary computation rules.
 
-`diagImage` ranges over all endomorphisms, as used by the current polynomial proof.
+The diagonal action is defined on all endomorphisms, as used by the polynomial proof.
 Use the generic `map_one` and `map_pow` lemmas for identity and power preservation.
 Commutation of the two actions is proved in `LeanHaar.Commutation`.
-
-Optional invertible and unitary wrappers and their conversion lemmas are commented out
-below pending a concrete API consumer; see `TOOD.md`.
 -/
 
 noncomputable section
@@ -64,10 +60,6 @@ theorem permAction_tprod (σ : Equiv.Perm (Fin k)) (v : Fin k → (Fin d → ℂ
     PiTensorProduct.tprod ℂ (fun i => v (σ.symm i)) :=
   PiTensorProduct.reindex_tprod σ v
 
-/-- The set of permutation operators in `End(V^{⊗k})`. -/
-def permImage (d k : ℕ) : Set (Module.End ℂ (TensV d k)) :=
-  Set.range (fun σ : Equiv.Perm (Fin k) => (permAction d k σ).toLinearMap)
-
 /-! ### Diagonal action -/
 
 /-- The diagonal action `g^{⊗k}` on the tensor power `V^{⊗k}`, as a monoid homomorphism of the
@@ -99,54 +91,6 @@ theorem diagAction_smul (c : ℂ) (g : Module.End ℂ (Fin d → ℂ)) :
     diagAction d k (c • g) = c ^ k • diagAction d k g := by
   ext x
   simp [diagAction_tprod, MultilinearMap.map_smul_univ (f := PiTensorProduct.tprod ℂ)]
-
-/-- The set of diagonal operators `{g^{⊗k} | g ∈ End(V)}` in `End(V^{⊗k})`. -/
-def diagImage (d k : ℕ) : Set (Module.End ℂ (TensV d k)) :=
-  Set.range (fun g : Module.End ℂ (Fin d → ℂ) => diagAction d k g)
-
-/-
-Future API: bundled actions of invertible and unitary operators.
-Restore in a focused module only when a consumer needs linear equivalences; see `TOOD.md`.
-That module should import `Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs` and
-`Mathlib.LinearAlgebra.UnitaryGroup`. These wrappers package invertibility, not norm preservation.
-
-/-- The diagonal action of an invertible operator on `V^{⊗k}`: an invertible `g : End(V)` acts as
-the linear automorphism `g^{⊗k}`. -/
-noncomputable def diagActionUnits (d k : ℕ) :
-    LinearMap.GeneralLinearGroup ℂ (Fin d → ℂ) →* (TensV d k ≃ₗ[ℂ] TensV d k) :=
-  (LinearMap.GeneralLinearGroup.generalLinearEquiv ℂ (TensV d k)).toMonoidHom.comp
-    (Units.map (diagAction d k))
-
--- /-- **The `GLₔ`-action** on `(ℂᵈ)^{⊗k}`, acting diagonally by `U ↦ U^{⊗k}`. -/
--- noncomputable def glAction (d k : ℕ) : GL (Fin d) ℂ →* (TensV d k ≃ₗ[ℂ] TensV d k) :=
---   (diagActionUnits d k).comp Matrix.GeneralLinearGroup.toLin.toMonoidHom
-
-/-- **The unitary action** on `(ℂᵈ)^{⊗k}`, acting diagonally by `U ↦ U^{⊗k}`. -/
-noncomputable def unitaryAction (d k : ℕ) :
-    Matrix.unitaryGroup (Fin d) ℂ →* (TensV d k ≃ₗ[ℂ] TensV d k) :=
-  (diagActionUnits d k).comp Matrix.UnitaryGroup.embeddingGL
-
--- Conversion lemmas for the optional wrappers.
-
--- @[simp]
--- theorem glAction_toLinearMap (U : GL (Fin d) ℂ) :
---     (glAction d k U).toLinearMap =
---     diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) :=
---   rfl
-
-@[simp]
-theorem unitaryAction_toLinearMap (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    (unitaryAction d k U).toLinearMap =
-    diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) :=
-  rfl
-
-@[simp]
-theorem unitaryAction_symm_toLinearMap (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    (unitaryAction d k U).symm.toLinearMap =
-    diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) := by
-  rw [← Matrix.UnitaryGroup.inv_val U, ← unitaryAction_toLinearMap, map_inv]
-  rfl
--/
 
 end SchurWeyl
 

@@ -3,6 +3,7 @@ Copyright (c) 2025. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Aesop
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Group.Integral
@@ -55,15 +56,6 @@ namespace SchurWeyl
 
 /-! ### Compactness of the unitary group -/
 
-/-- Each entry of a unitary matrix has norm at most `1`. -/
-theorem unitary_entry_norm_le_one (d : ℕ) {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M ∈ Matrix.unitaryGroup (Fin d) ℂ) (i j : Fin d) : ‖M i j‖ ≤ 1 := by
-  have h_unitary : star (M) * M = 1 := by
-    exact hM.1
-  replace h_unitary := congr_fun ( congr_fun h_unitary j ) j
-  simp_all +decide [ Matrix.mul_apply, Complex.ext_iff ]
-  exact Real.sqrt_le_iff.mpr ⟨ by positivity, by simpa [ Complex.normSq_apply, sq ] using h_unitary.1 ▸ Finset.single_le_sum ( fun x _ => add_nonneg ( mul_self_nonneg ( M x j |> Complex.re ) ) ( mul_self_nonneg ( M x j |> Complex.im ) ) ) ( Finset.mem_univ i ) ⟩
-
 /-- The unitary group is a closed subset of the space of matrices contained in the
 compact "polydisc" of matrices with entries of norm `≤ 1`; hence it is compact. -/
 theorem isCompact_unitaryGroup (d : ℕ) :
@@ -73,7 +65,7 @@ theorem isCompact_unitaryGroup (d : ℕ) :
   refine IsCompact.of_isClosed_subset (s := Set.pi Set.univ fun _ =>
       Set.pi Set.univ fun _ => Metric.closedBall ( 0 : ℂ ) 1) ?_ h_unitary_closed ?_
   · exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => ProperSpace.isCompact_closedBall _ _
-  · exact fun M hM => fun i _ j _ => mem_closedBall_zero_iff.mpr ( unitary_entry_norm_le_one d hM i j )
+  · exact fun M hM => fun i _ j _ => mem_closedBall_zero_iff.mpr (entry_norm_bound_of_unitary hM i j)
 
 /-- The unitary group is a compact topological space. -/
 instance instCompactSpaceUnitaryGroup (d : ℕ) :
@@ -559,7 +551,7 @@ theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensV d k))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X) :
-    X ∈ (diagImage d k).centralizer := by
+    X ∈ (Set.range (diagAction d k)).centralizer := by
   intro Y hY
   obtain ⟨g, hg⟩ := hY
   have h_comm : X ∘ₗ diagAction d k g = diagAction d k g ∘ₗ X := by
@@ -585,7 +577,7 @@ theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensV d k))
 /-- **Property (P1).** The Haar moment operator lies in the span of the permutation
 operators. -/
 theorem momentOp_mem_span (O : Module.End ℂ (TensV d k)) :
-    momentOp O ∈ Submodule.span ℂ (permImage d k) :=
+    momentOp O ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)) :=
   schur_weyl.le (mem_centralizer_of_comm_unitary (momentOp O) (momentOp_comm_unitary O))
 
 /-- **Computing moments (Theorem 10), for the genuine Haar moment operator.** The Haar

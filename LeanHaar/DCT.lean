@@ -14,9 +14,9 @@ import LeanHaar.TensorPower
 /-!
 # Double Commutant Theorem for the Permutation Algebra
 
-We prove that the double centralizer of `Span(permImage d k)` in `End(V^{⊗k})`
-equals `Span(permImage d k)` itself. This uses Maschke's theorem (semisimplicity
-of group algebra representations) and the Jacobson density theorem.
+The span of the permutation operators in `End(V^{⊗k})` equals its double centralizer.
+This uses Maschke's theorem (semisimplicity of group algebra representations) and the
+Jacobson density theorem.
 
 The public tensor permutation operators are defined in `TensorPower`. This proof
 privately packages their action as a representation and a group-algebra module
@@ -42,13 +42,14 @@ private def permRep : Representation ℂ (Equiv.Perm (Fin k)) (TensV d k) :=
 /-- Abbreviation for the `ℂ[S_k]`-module structure on `V^{⊗k}`. -/
 private abbrev PermModule := (permRep d k).asModule
 
-/-! ### Range of the algebra homomorphism equals Span(permImage) -/
+/-! ### Range of the algebra homomorphism equals the permutation span -/
 
 /-
-The image of `ℂ[S_k] →ₐ[ℂ] End(V^{⊗k})` as a submodule equals `Span(permImage)`.
+The image of `ℂ[S_k] →ₐ[ℂ] End(V^{⊗k})` as a submodule equals the permutation span.
 -/
 private theorem permAlgHom_range_eq :
-    ((permRep d k).asAlgebraHom).range.toSubmodule = Submodule.span ℂ (permImage d k) := by
+    ((permRep d k).asAlgebraHom).range.toSubmodule =
+      Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   refine' le_antisymm _ _ <;> intro x <;> simp_all +decide [ Submodule.mem_span ];
   · rintro x rfl p hp; exact (by
     induction' x using MonoidAlgebra.induction_on with x y hx hy;
@@ -59,7 +60,8 @@ private theorem permAlgHom_range_eq :
   · intro hx;
     contrapose! hx;
     refine' ⟨ Submodule.map ( (permRep d k).asAlgebraHom |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;> simp_all +decide [ Set.subset_def ];
-    rintro _ ⟨ σ, rfl ⟩ ; exact ⟨ MonoidAlgebra.of ℂ _ σ, (permRep d k).asAlgebraHom_of σ ⟩ ;
+    intro σ
+    exact ⟨MonoidAlgebra.of ℂ _ σ, (permRep d k).asAlgebraHom_of σ⟩
 
 /-! ### Local hypotheses for Maschke and density -/
 
@@ -80,12 +82,12 @@ local instance permModule_finite_over_endRing :
 
 /-
 A `ℂ[S_k]`-linear endomorphism of `PermModule`, restricted to a `ℂ`-linear map,
-lies in the centralizer of `Span(permImage)`.
+lies in the centralizer of the permutation span.
 -/
 private theorem endModule_mem_centralizer
     (f : Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :
     (f.restrictScalars ℂ : Module.End ℂ (TensV d k)) ∈
-    (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))).centralizer := by
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))).centralizer := by
   set F : Module.End ℂ (TensV d k) := f.restrictScalars ℂ
   intro g hg
   induction hg using Submodule.span_induction with
@@ -104,7 +106,7 @@ private theorem endModule_mem_centralizer
 /-- An endomorphism in the double centralizer gives an `End_{ℂ[S_k]}(M)`-linear map. -/
 private def doubleCentralizerToEndEndModule
     (T : Module.End ℂ (TensV d k))
-    (hT : T ∈ ((↑(Submodule.span ℂ (permImage d k)) : Set _).centralizer).centralizer) :
+    (hT : T ∈ ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set _).centralizer).centralizer) :
     Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
       (PermModule d k) where
   toFun m := T m
@@ -147,8 +149,9 @@ private theorem permModule_toModuleEnd_surjective :
 
 /-- **Double Commutant Theorem** for the permutation algebra. -/
 theorem double_centralizer_permImage {d k : ℕ} :
-    ((↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))).centralizer).centralizer ⊆
-    (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))) := by
+    ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
+      Set (Module.End ℂ (TensV d k))).centralizer).centralizer ⊆
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))) := by
   intro T hT
   obtain ⟨r, hr⟩ := permModule_toModuleEnd_surjective d k
     (doubleCentralizerToEndEndModule d k T hT)

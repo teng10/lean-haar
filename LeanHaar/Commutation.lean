@@ -16,8 +16,10 @@ and the general linear group in `End(V^{⊗k})` mutually commute.
 ## Main results
 
 * `SchurWeyl.permAction_diagAction_comm` - `W_σ ∘ g^{⊗k} = g^{⊗k} ∘ W_σ`
-* `SchurWeyl.permImage_subset_centralizer_diagImage` - `permImage ⊆ centralizer(diagImage)`
-* `SchurWeyl.diagImage_subset_centralizer_permImage` - `diagImage ⊆ centralizer(permImage)`
+* `SchurWeyl.permImage_subset_centralizer_diagImage` - permutation operators commute with
+  all diagonal operators
+* `SchurWeyl.diagImage_subset_centralizer_permImage` - diagonal operators commute with
+  all permutation operators
 -/
 
 noncomputable section
@@ -48,7 +50,7 @@ theorem permAction_diagAction_comm (σ : Equiv.Perm (Fin k))
 
 /-- Every permutation operator lies in the centralizer of the diagonal image. -/
 theorem permImage_subset_centralizer_diagImage :
-    permImage d k ⊆ (diagImage d k).centralizer := by
+    Set.range (permOp (k := k) d) ⊆ (Set.range (diagAction d k)).centralizer := by
   intro x hx
   obtain ⟨σ, rfl⟩ := hx
   intro y hy
@@ -57,7 +59,7 @@ theorem permImage_subset_centralizer_diagImage :
 
 /-- Every diagonal operator lies in the centralizer of the permutation image. -/
 theorem diagImage_subset_centralizer_permImage :
-    diagImage d k ⊆ (permImage d k).centralizer := by
+    Set.range (diagAction d k) ⊆ (Set.range (permOp (k := k) d)).centralizer := by
   intro x hx
   obtain ⟨g, rfl⟩ := hx
   intro y hy

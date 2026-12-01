@@ -154,7 +154,7 @@ theorem trace_permOp_inv_comp_sum (σ : Equiv.Perm (Fin k)) (c : Equiv.Perm (Fin
 /-- `M = ∑_π c_π V_d(π)` is a linear combination of permutation operators, so it lies in
 the span of the permutation operators. -/
 theorem sum_smul_permOp_mem_span (c : Equiv.Perm (Fin k) → ℂ) :
-    (∑ π, c π • permOp d π) ∈ Submodule.span ℂ (permImage d k) := by
+    (∑ π, c π • permOp d π) ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   refine Submodule.sum_mem _ (fun π _ => Submodule.smul_mem _ _ ?_)
   exact Submodule.subset_span ⟨π, rfl⟩
 
@@ -168,7 +168,7 @@ linear system, and `M` is exactly the operator characterized by the trace condit
 the full Haar statement, `M` is the moment operator `𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`.) -/
 theorem weingarten_moment_operator_spec (O : Module.End ℂ (TensV d k)) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      (∑ π, c π • permOp d π) ∈ Submodule.span ℂ (permImage d k) ∧
+      (∑ π, c π • permOp d π) ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)) ∧
       ∀ σ, ⟪σ, (∑ π, c π • permOp d π)⟫_HS = ⟪σ, O⟫_HS := by
   obtain ⟨c, hc⟩ := weingarten_linear_system_solvable O
   refine ⟨c, sum_smul_permOp_mem_span c, fun σ => ?_⟩
@@ -181,7 +181,7 @@ by integrating matrix entries against the Haar probability measure on `U(d)`.
 The theorem below derives its Weingarten decomposition from two properties,
 proved there for that integral:
 
-* **(P1)** `M ∈ span (permImage d k)`. Right invariance of Haar measure gives
+* **(P1)** `M ∈ span (Set.range (permOp (k := k) d))`. Right invariance of Haar measure gives
   `W^{†⊗k} M W^{⊗k} = M` for every unitary `W`. The diagonal-torus argument and
   singular value decomposition extend commutation to every `g^{⊗k}`.
   Schur–Weyl duality then gives span membership (`SchurWeyl.momentOp_mem_span`).
@@ -201,13 +201,11 @@ coefficients `c_π` solve the Weingarten linear system
 
 Taking `M = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` gives precisely Theorem 10. -/
 theorem weingarten_moment_decomposition_of_props (O M : Module.End ℂ (TensV d k))
-    (hMspan : M ∈ Submodule.span ℂ (permImage d k))
+    (hMspan : M ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)))
     (hMtrace : ∀ σ, ⟪σ, M⟫_HS = ⟪σ, O⟫_HS) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
       M = ∑ π, c π • permOp d π ∧
       ∀ σ, ⟪σ, O⟫_HS = ∑ π, c π * ⟪σ, permOp d π⟫_HS := by
-  have hperm : permImage d k = Set.range (fun π : Equiv.Perm (Fin k) => permOp d π) := rfl
-  rw [hperm] at hMspan
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hMspan
   refine ⟨c, hc.symm, fun σ => ?_⟩
   rw [← hMtrace σ, ← hc, trace_permOp_inv_comp_sum]

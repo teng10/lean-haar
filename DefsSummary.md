@@ -1,8 +1,8 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-01: **32 library modules,
-44 explicit definitions/abbreviations (41 public, 3 private), and
-13 explicit instances**. Counts exclude the umbrella, deferred and external applications,
+Verified against the working tree on 2026-12-01: **34 library modules,
+42 explicit definitions/abbreviations (39 public, 3 private), and
+12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
 This is an inventory of the current interfaces and their mathematical roles.
@@ -12,7 +12,7 @@ Implementation history and proposed work belong in review records.
 
 ## Core algebra and Haar integration
 
-### TensorPower — 6 definitions/abbreviations
+### TensorPower — 4 definitions/abbreviations
 
 Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWeyl`.
 
@@ -21,9 +21,10 @@ Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWey
 | `TensV` | Abbreviation for the `k`-fold tensor power of `Fin d → ℂ`. | Common state space for the core library. |
 | `permAction` | Monoid homomorphism from copy permutations to linear equivalences. | Bundles the permutation action and its laws. |
 | `permOp` | Underlying linear endomorphism of `permAction`. | Operator interface for spans, traces and moment formulas. |
-| `permImage` | Set of permutation operators. | Appears in the centralizer and spanning statements. |
 | `diagAction` | Monoid homomorphism sending an endomorphism to its tensor power. | Applies the same map to all copies; generally not additive in that map. |
-| `diagImage` | Set of tensor powers of arbitrary endomorphisms. | The diagonal side of Schur–Weyl duality. |
+
+The sets in the centralizer statements use `Set.range (permOp d)` and
+`Set.range (diagAction d k)` directly.
 
 ### TensorPower/Matrix — 1 definition
 
@@ -113,6 +114,8 @@ an observable gives `actOn O (U * W)`.
 
 | Module | Main role |
 | --- | --- |
+| [TensorPower/PiProd](LeanHaar/TensorPower/PiProd.lean) | Optional bridge identifying diagonal actions with Physlib matrix tensor products and permutation operators with Mathlib permutation matrices; transfers commutation. |
+| [ForPhyslib/PiProd](LeanHaar/ForPhyslib/PiProd.lean) | Generic multiplication, identity and conjugate-transpose laws for Physlib’s `Matrix.piProd`. |
 | [Commutation](LeanHaar/Commutation.lean) | Permutation operators commute with diagonal tensor actions. |
 | [SchurWeyl](LeanHaar/SchurWeyl.lean) | Centralizer equality between diagonal actions and the span of permutations. |
 | [Weingarten](LeanHaar/Weingarten.lean) | Gram-system solvability and the permutation trace/inner-product bridge. |
@@ -269,14 +272,14 @@ partial, overlapping, repeated-support and empty schedules are allowed.
 | [EulerAngleIntegral](LeanHaar/Examples/EulerAngleIntegral.lean) | `sigmaZ`, `U`, `U_dagger`, `haarIntegral` — 4 | Coordinate Pauli matrix, Euler-angle matrix formula, expanded adjoint and angular integral. The integral has mass `8π²`; identification with normalized Haar measure is not proved. |
 | [PauliTwirling](LeanHaar/Examples/PauliTwirling.lean) | `pauliTwirl`, `blochState` — 2 | Four-Pauli conjugation average and a real-parameter Bloch matrix, using Physlib's Pauli matrices. The algebraic twirl theorem does not require the positivity condition for physical Bloch states. |
 
-## Explicit instances — 13
+## Explicit instances — 12
 
 This counts source-level `instance` declarations, including the two local DCT
 instances. It does not count inferred instances or proof-local `letI` bindings.
+Tensor-space finite-dimensionality comes from Mathlib’s `PiTensorProduct.finite`.
 
 | Module | Instances | Role |
 | --- | --- | --- |
-| TensorPower/Matrix | `tensV_module_finite` — 1 | Finite-dimensionality of the tensor space. |
 | DCT | `neZero_card_perm`, `permModule_finite_over_endRing` — 2, local | Maschke characteristic condition and finiteness for density. |
 | Haar | `instCompactSpaceUnitaryGroup`, `instSecondCountableMatrix`, `instSecondCountableUnitaryGroup`, `instMeasurableSpaceUnitaryGroup`, `instBorelSpaceUnitaryGroup` — 5 | Topological and measurable structure for integration on the unitary group. |
 | Haar | `instIsProbabilityMeasureHaarProb` — 1 | Normalization of `haarProb`. |

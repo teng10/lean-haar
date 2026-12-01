@@ -39,12 +39,13 @@ variable {d k : ℕ}
 
 /-! ### Easy direction -/
 
-/-- The linear span of `permImage` is contained in the centralizer of `diagImage`
+/-- The span of the permutation operators is contained in the diagonal centralizer
 (easy direction of Schur-Weyl). -/
 theorem span_permImage_subset_centralizer_diagImage :
-    (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))) ⊆
-    (diagImage d k).centralizer := by
-  have hc : permImage d k ⊆ ↑(Subalgebra.centralizer ℂ (diagImage d k)).toSubmodule := by
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))) ⊆
+    (Set.range (diagAction d k)).centralizer := by
+  have hc : Set.range (permOp (k := k) d) ⊆
+      ↑(Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule := by
     intro x hx
     simp only [Subalgebra.mem_toSubmodule, SetLike.mem_coe, Subalgebra.mem_centralizer_iff]
     exact permImage_subset_centralizer_diagImage hx
@@ -57,15 +58,16 @@ theorem span_permImage_subset_centralizer_diagImage :
 
 /-- The hard direction of Schur–Weyl duality, for every `d` and `k`.
 The polynomial description of the permutation centralizer places an operator
-commuting with `diagImage` in the double centralizer of the permutation span;
+commuting with the diagonal operators in the double centralizer of the permutation span;
 the double-centralizer theorem then places it in the permutation span itself. -/
 theorem centralizer_diagImage_subset_span_permImage :
-    (diagImage d k).centralizer ⊆
-    (↑(Submodule.span ℂ (permImage d k)) : Set (Module.End ℂ (TensV d k))) := by
+    (Set.range (diagAction d k)).centralizer ⊆
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))) := by
   intro X hX
-  have hX_in_A'' : X ∈ ((↑(Submodule.span ℂ (permImage d k)) : Set _).centralizer).centralizer := by
+  have hX_in_A'' : X ∈
+      ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set _).centralizer).centralizer := by
     intro Y hY
-    have hY' : Y ∈ (permImage d k).centralizer := by
+    have hY' : Y ∈ (Set.range (permOp (k := k) d)).centralizer := by
       intro z hz; exact hY z (Submodule.subset_span hz)
     have hY_diag := centralizer_permImage_subset_span_diagImage hY'
     revert hY_diag
@@ -85,7 +87,8 @@ for all dimensions `d` and tensor powers `k`.
 Both sides are subspaces of `Module.End ℂ (TensV d k)`: `Subalgebra.centralizer` is the
 centralizer as a subalgebra, and `toSubmodule` forgets its multiplication. -/
 theorem schur_weyl :
-    (Subalgebra.centralizer ℂ (diagImage d k)).toSubmodule = Submodule.span ℂ (permImage d k) :=
+    (Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule =
+      Submodule.span ℂ (Set.range (permOp (k := k) d)) :=
   le_antisymm centralizer_diagImage_subset_span_permImage
     span_permImage_subset_centralizer_diagImage
 

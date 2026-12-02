@@ -47,7 +47,7 @@ import LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble -- Observation 58
 import LeanHaar.Applications.ClassicalShadows.Observation59
 ```
 
-The classical-shadow application has three calculation files. `SnapshotEnsemble` contains the
+The classical-shadow application has two calculation files. `SnapshotEnsemble` contains the
 finite algebra of Observation 58. `Observation59` defines `haarShadow` from Physlib’s existing POVM effects and applies LeanHaar's `k2_moment` to evaluate
 the channel, then proves the reconstructed shadow's Born-weighted Haar expectation
 is the input state. Import `Observation59` for this complete Haar result.
@@ -73,6 +73,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. `endVec` takes a matrix; convert an abstract operator with `LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)` first. Use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | Use Mathlib’s `map_one (permOp d)` and `permOp_mul` from `LeanHaar.TensorPower`; use Mathlib’s `LinearMap.trace_id` and the tensor basis for dimension calculations. |
 | `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and swap-trick laws. |
+| `LeanHaar.TensorPower.Trace` | Use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd` for matrix tensor products and traces, `LeanHaar.TensorPower.Swap` for swap contractions, and `LeanHaar.Moment` for matrix Haar averages. |
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | Use Mathlib’s `PiTensorProduct.map` for different factors and `diagAction` for repeated factors. Coordinate lemmas are in `LeanHaar.TensorPower.Matrix`; matrix tensor products/traces use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd`, with swap contractions in `LeanHaar.TensorPower.Swap`. |
 | `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; placed-Haar channel laws are in `LeanHaar.Moment`. |
 | `LeanHaar.SupportingDocs.TraceContractions`, `LeanHaar.Applications.ClassicalShadows.TraceContractions` | Observation 58 uses Mathlib tensor maps and trace functionals directly in `LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble`. |
@@ -91,6 +92,11 @@ The later classical-shadow consolidation and retirements are listed below.
 The unused `HilbertSpace` wrapper, `Example` smoke test, original wrapper-based
 Schur example, and two duplicate Pauli-twirling implementations were retired.
 Their history remains in Git. No forwarding modules preserve the old imports.
+
+The abstract tensor space uses Mathlib’s `TensorPower ℂ k (Fin d → ℂ)`.
+`permOp d` is the permutation representation, supplying both the operators and
+the group-algebra action; use `permOp_tprod` and `toMatrix_permOp_apply` for
+computation. Cycle counts use `σ.partition.parts.card`, including fixed points.
 
 The moment API is `SchurWeyl.momentOp k μ : MatrixMap …` in `LeanHaar.Moment`;
 its Haar specialization is `momentOp k (haarProb d)`. The temporary `momentChannel`

@@ -6,6 +6,10 @@ Updated: 2026-10-02.
 `momentOp k μ`; its Haar specialization is `momentOp k (haarProb d)`.
 `Haar.lean` contains the Mathlib-only measure and unitary-density foundation.
 Circuits use local products of `momentOp`; the old abstract averaging layer is retired.
+The abstract layer uses Mathlib’s `TensorPower`, the single permutation
+representation `permOp`, and Mathlib’s partition cardinality for cycle counts.
+The matrix channel interface and the corresponding paper listings are synchronized;
+MagicMonotone and the external brickwork application remain deferred.
 The dated checklist below is historical. See [DefsSummary](DefsSummary.md) and
 [ModuleMap](docs/ModuleMap.md) for the current definitions and module ownership.
 

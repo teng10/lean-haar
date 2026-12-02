@@ -37,9 +37,8 @@ theorem observation56_expectation (n : ℕ) (hn : 1 ≤ n)
 On `n ≥ 1` qubits, for a state `ρ` (`Tr ρ = 1`) and a traceless observable `O`, the variance
 of the cost function is `(Tr ρ² - 2⁻ⁿ) / (2²ⁿ - 1) · Tr O²`.
 
-The blueprint writes the last factor as `Tr[O^{⊗2}]`, but its proof evaluates it through
-`Tr(𝔽 O^{⊗2}) = Tr(O²)`, which is the factor appearing here; note that `Tr[O^{⊗2}] = (Tr O)²`
-vanishes for traceless `O`. -/
+The swap trace identity `Tr(𝔽 (O ⊗ O)) = Tr(O²)` gives the last factor.
+By contrast, `Tr(O ⊗ O) = (Tr O)²` vanishes for traceless `O`. -/
 theorem observation56_variance (n : ℕ) (hn : 1 ≤ n) (ρ O : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
     (hρ : ρ.trace = 1) (hO : O.trace = 0) :
     (∫ U, cost ρ O U ^ 2 ∂(haarProb (2 ^ n)))

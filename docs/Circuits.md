@@ -27,11 +27,13 @@ A schedule is `sites : Fin length → (Fin s ↪ Fin n)`: `length` gate occurren
 each acting on `s` ordered sites of an `n`-site register of local dimension `q`.
 Occurrences may overlap, repeat, or leave sites untouched. Each occurrence has an
 independent sample from `haarProb (q ^ s)`, even when placements repeat.
-The averaged channel is a local binding:
+Statements bind the averaged channel of one placed gate as `Φ` and take the
+product in schedule order:
 
 ```lean
-let C := (List.ofFn fun i =>
-  momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod
+let Φ := fun block : Fin s ↪ Fin n =>
+  momentOp k ((haarProb (q ^ s)).map (localGate q block))
+(List.ofFn fun i => Φ (sites i)).prod
 ```
 
 The physical unitary is
@@ -90,10 +92,10 @@ channel is `C.dual`, which `dual_prod_momentOp` identifies with the product
 on the reversed schedule. Trace duality preserves complete positivity and fixes `H`,
 so the two comparisons are equivalent.
 
-For a channel `Φ`, Physlib supplies two different matrix views:
+For a channel `M`, Physlib supplies two different matrix views:
 
-- `MatrixMap.toMatrix Φ` is its transfer matrix: `T(Φ) vec(X) = vec(Φ X)`.
-- `Φ.choi_matrix` has entries `J(Φ)_(i,a),(j,b) = Φ(E_ab)_(i,j)`.
+- `MatrixMap.toMatrix M` is its transfer matrix: `T(M) vec(X) = vec(M X)`.
+- `M.choi_matrix` has entries `J(M)_(i,a),(j,b) = M(E_ab)_(i,j)`.
   The indices are output–input pairs; no dimension normalization is included.
 
 Our matrix vectorization is `endVec X (i,j) = X i j`. The theorems in `LeanHaar.Moment`
@@ -101,8 +103,8 @@ Our matrix vectorization is `endVec X (i,j) = X i j`. The theorems in `LeanHaar.
 `J(X ↦ K X K†) = vec(K) vec(K)†`. Transfer and Choi matrices arrange the same
 channel coefficients differently; they are not the same matrix.
 
-Physlib's `Φ.dual` uses the bilinear pairing `Tr(A B)`. The Hilbert–Schmidt
-inner product is `Tr(A† B)`, so its adjoint sends `B` to `(Φ.dual B†)†`
+Physlib's `M.dual` uses the bilinear pairing `Tr(A B)`. The Hilbert–Schmidt
+inner product is `Tr(A† B)`, so its adjoint sends `B` to `(M.dual B†)†`
 (`adjoint_transfer_endVec`). For circuits, `dual_prod_momentOp` identifies
 the trace dual with the reversed schedule, using Haar inversion invariance.
 
@@ -119,7 +121,9 @@ e : Fin m × Fin s ≃ Fin n
 ```
 
 Here `e (g,a)` is local site `a` of gate `g`, and `(e.symm i).1` owns site `i`.
-For `hk : k ≤ q ^ s`, `prod_momentOp_eq_weingarten_sum q hk e X` states
+For `hk : k ≤ q ^ s`, `prod_momentOp_eq_weingarten_sum q hk e X` states that the
+layer's channel `C`, the product of `Φ (sites g)` with `sites g` the embedding
+`a ↦ e (g, a)`, satisfies
 
 $$
 C(X)=\sum_{\sigma,\pi}

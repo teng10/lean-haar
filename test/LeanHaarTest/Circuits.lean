@@ -41,10 +41,10 @@ theorem transferChoiDistinctEntries :
 
 -- Physical gates act in listed order; the Heisenberg channel composes in reverse order.
 theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
     momentOp k ((Measure.pi (fun _ : Fin 2 => haarProb (q ^ s))).map
       (fun samples => localGate q second (samples 1) * localGate q first (samples 0))) =
-      momentOp k ((haarProb (q ^ s)).map (localGate q first)) *
-        momentOp k ((haarProb (q ^ s)).map (localGate q second)) := by
+      Φ first * Φ second := by
   simpa [List.ofFn_succ] using momentOp_circuit q k ![first, second]
 
 -- Reversal holds without disjointness, including repeated or overlapping placements.
@@ -56,17 +56,16 @@ theorem twoGateDual {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
 /-- The matrix channel interface recovers the Hilbert–Schmidt adjoint of every circuit. -/
 theorem circuitTransferAdjoint {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
-    let C := fun placements : Fin length → (Fin s ↪ Fin n) =>
-      (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (placements i)))).prod
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
     (Matrix.toEuclideanCLM (𝕜 := ℂ)
-      (MatrixMap.toMatrix (C sites))).adjoint =
+      (MatrixMap.toMatrix (List.ofFn fun i => Φ (sites i)).prod)).adjoint =
       Matrix.toEuclideanCLM (𝕜 := ℂ)
-        (MatrixMap.toMatrix (C (fun i => sites i.rev))) := by
-  intro C
+        (MatrixMap.toMatrix (List.ofFn fun i => Φ (sites i.rev)).prod) := by
+  dsimp only
   ext x
   obtain ⟨X, rfl⟩ := endVec.surjective x
   rw [adjoint_transfer_endVec, dual_prod_momentOp, transfer_endVec]
-  simp only [C, ← momentOp_circuit, momentOp_conjTranspose,
+  simp only [← momentOp_circuit, momentOp_conjTranspose,
     Matrix.conjTranspose_conjTranspose]
 
 -- Reusing one placement still samples two independent unitary variables.
@@ -111,14 +110,15 @@ private theorem partialDisjoint :
 
 -- Self-duality and reordering need disjointness, not coverage or a dimension bound.
 theorem partialLayerLaws :
-    let C := fun sites : Fin 2 → (Fin 1 ↪ Fin 3) =>
-      (List.ofFn fun i => momentOp 3 ((haarProb 2).map (localGate 2 (sites i)))).prod
+    let Φ := fun block : Fin 1 ↪ Fin 3 => momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 block))
     ¬ (3 ≤ 2 ^ 1) ∧ (∀ g, (2 : Fin 3) ∉ Set.range (partialSites g)) ∧
-    C (fun g => partialSites (Fin.revPerm g)) = C partialSites ∧
-      (C partialSites).dual = C partialSites :=
+    (List.ofFn fun g => Φ (partialSites (Fin.revPerm g))).prod =
+      (List.ofFn fun g => Φ (partialSites g)).prod ∧
+      ((List.ofFn fun g => Φ (partialSites g)).prod).dual =
+        (List.ofFn fun g => Φ (partialSites g)).prod :=
   ⟨by decide, by decide,
-    prod_momentOp_comp_perm_of_disjoint 2 partialSites partialDisjoint Fin.revPerm,
-    dual_prod_momentOp_of_disjoint 2 partialSites partialDisjoint⟩
+    prod_momentOp_comp_perm_of_disjoint 2 3 partialSites partialDisjoint Fin.revPerm,
+    dual_prod_momentOp_of_disjoint 2 3 partialSites partialDisjoint⟩
 
 private def wrapSites : (Fin 2 ↪ Fin 4) := Function.Embedding.embFinTwo (a := 3) (b := 0) (by decide)
 
@@ -155,7 +155,8 @@ theorem registerDigitOrder :
 theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
-    (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod X =
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (sites i)).prod X =
       ∫ samples,
         let W := (List.ofFn (fun g => localGate q (sites g) (samples g))).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => W.val)
@@ -168,7 +169,8 @@ theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
     (i j : Fin k → Fin (q ^ n)) :
-    (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod X i j =
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (sites i)).prod X i j =
       ∫ samples,
         let W := (List.ofFn (fun g => localGate q (sites g) (samples g))).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => W.val)
@@ -198,8 +200,8 @@ theorem oneCopyMatching
     (X : Matrix (Fin 1 → Fin 64) (Fin 1 → Fin 64) ℂ) :
     let sites := fun g : Fin 3 => (Function.Embedding.sectR g (Fin 2)).trans
       (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).toEmbedding
-    let C := (List.ofFn fun g => momentOp 1 ((haarProb (2 ^ 2)).map (localGate 2 (sites g)))).prod
-    C X = (X.trace / 64) • 1 := by
+    let Φ := fun block : Fin 2 ↪ Fin 6 => momentOp 1 ((haarProb (2 ^ 2)).map (localGate 2 block))
+    (List.ofFn fun g => Φ (sites g)).prod X = (X.trace / 64) • 1 := by
   dsimp only
   rw [prod_momentOp_eq_weingarten_sum 2 (by decide)
     (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6), Fintype.sum_unique, Fintype.sum_unique]
@@ -225,30 +227,31 @@ theorem sitePermUniform (σ : Equiv.Perm (Fin 4)) :
 
 -- Idempotence holds for a partial matching above the local stable range.
 theorem partialLayerIdempotent :
-    let C := (List.ofFn fun i =>
-      momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 (partialSites i)))).prod
-    C * C = C :=
-  prod_momentOp_mul_self_of_disjoint 2 partialSites partialDisjoint
+    let Φ := fun block : Fin 1 ↪ Fin 3 => momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 block))
+    (List.ofFn fun i => Φ (partialSites i)).prod * (List.ofFn fun i => Φ (partialSites i)).prod =
+      (List.ofFn fun i => Φ (partialSites i)).prod :=
+  prod_momentOp_mul_self_of_disjoint 2 3 partialSites partialDisjoint
 
 -- Global averaging absorbs this partial layer on either side.
 theorem partialGlobalAbsorption :
-    let C := (List.ofFn fun i =>
-      momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 (partialSites i)))).prod
-    C * momentOp 3 (haarProb (2 ^ 3)) * C = momentOp 3 (haarProb (2 ^ 3)) := by
+    let Φ := fun block : Fin 1 ↪ Fin 3 => momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 block))
+    (List.ofFn fun i => Φ (partialSites i)).prod * momentOp 3 (haarProb (2 ^ 3)) *
+      (List.ofFn fun i => Φ (partialSites i)).prod = momentOp 3 (haarProb (2 ^ 3)) := by
   dsimp only
   rw [← momentOp_circuit, momentOp_mul_haar, momentOp_haar_mul]
 
 -- Empty schedules act as identity at every register dimension and copy count.
 theorem emptyCircuit {s n : ℕ} (q k : ℕ) :
-    (List.ofFn fun i : Fin 0 =>
-      momentOp k ((haarProb (q ^ s)).map (localGate q (Fin.elim0 i : Fin s ↪ Fin n)))).prod =
-        1 := by
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i : Fin 0 => Φ (Fin.elim0 i)).prod = 1 := by
   simp
 
 -- Zero copies give the scalar identity channel for any schedule and register dimension.
 theorem zeroCopyCircuit {s n length : ℕ} (q : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
-    (List.ofFn fun i => momentOp 0 ((haarProb (q ^ s)).map (localGate q (sites i)))).prod = 1 := by
+    let Φ := fun block : Fin s ↪ Fin n => momentOp 0 ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (sites i)).prod = 1 := by
+  dsimp only
   rw [← momentOp_circuit]
   ext X I J
   simp [momentOp_apply, Matrix.piProd, Matrix.mul_apply]
@@ -257,13 +260,15 @@ theorem zeroCopyCircuit {s n length : ℕ} (q : ℕ)
 /-- The Heisenberg CP lower bound is equivalent to Choi positivity in the Schrödinger picture. -/
 theorem circuitCPComparison {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) (ε : ℝ) :
-    let C := fun placements : Fin length → (Fin s ↪ Fin n) =>
-      (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (placements i)))).prod
-    (C sites -
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    ((List.ofFn fun i => Φ (sites i)).prod -
       ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n))).IsCompletelyPositive ↔
-      (C (fun i => sites i.rev) -
+      ((List.ofFn fun i => Φ (sites i.rev)).prod -
         ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n))).choi_matrix.PosSemidef := by
-  intro C
+  intro Φ
+  let C := fun placements : Fin length → (Fin s ↪ Fin n) =>
+    (List.ofFn fun i => Φ (placements i)).prod
+  change (C sites - _).IsCompletelyPositive ↔ (C (fun i => sites i.rev) - _).choi_matrix.PosSemidef
   rw [← MatrixMap.choi_PSD_iff_CP_map]
   have hd :
       (C sites - ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n))).dual =

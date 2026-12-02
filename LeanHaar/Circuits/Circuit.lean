@@ -9,6 +9,8 @@ import LeanHaar.Circuits.LocalGate
 # Independent Haar circuits
 
 Circuit moments are products of the local `momentOp` channels in schedule order.
+Statements bind the channel of one placed gate as `Φ block` and write a circuit as
+`(List.ofFn fun i => Φ (sites i)).prod`.
 `momentOp_circuit` identifies this product with the physical product-measure ensemble.
 Each gate occurrence receives an independent sample, including repeated supports.
 The first physical gate acts first: two gates give `U₁ * U₀` and Heisenberg channel `Φ₀ * Φ₁`.
@@ -28,9 +30,10 @@ namespace SchurWeyl.Circuits
 so the sampled unitary is `Uₙ₋₁ ⋯ U₀` and the channel is `Φ₀ ⋯ Φₙ₋₁`. -/
 theorem momentOp_circuit {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
     momentOp k ((Measure.pi (fun _ : Fin length => haarProb (q ^ s))).map
       (fun samples => (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod)) =
-      (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod :=
+      (List.ofFn fun i => Φ (sites i)).prod :=
   momentOp_pi k _ _ (fun i => (localGate q (sites i)).continuous.measurable)
 
 private theorem continuous_circuit {s n length : ℕ} (q : ℕ)
@@ -65,12 +68,14 @@ theorem prod_momentOp_apply_entry {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
     (I J : Fin k → Fin (q ^ n)) :
-    (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod X I J =
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (sites i)).prod X I J =
       ∫ samples,
         let U := (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => U.val)
         (Vᴴ * X * V) I J
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
+  dsimp only
   rw [← momentOp_circuit, momentOp_map _ _ _ (continuous_circuit q sites).measurable]
   simp only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose]
 
@@ -80,12 +85,14 @@ inputs, as an equality of matrices rather than a vectorized representation. -/
 theorem prod_momentOp_apply {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
-    (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod X =
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (sites i)).prod X =
       ∫ samples,
         let U := (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => U.val)
         Vᴴ * X * V
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
+  dsimp only
   have hc : Continuous fun U : Matrix.unitaryGroup (Fin (q ^ n)) ℂ =>
       (Matrix.piProd (fun _ : Fin k => U.val))ᴴ * X *
         Matrix.piProd (fun _ : Fin k => U.val) := by

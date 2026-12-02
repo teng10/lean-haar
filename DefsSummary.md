@@ -1,7 +1,7 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-02: **32 library modules,
-24 explicit definitions/abbreviations (22 public, 2 private), and
+Verified against the working tree on 2026-12-02: **31 library modules,
+21 explicit definitions (all public), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -11,20 +11,19 @@ See [ModuleMap](docs/ModuleMap.md) for dependencies and
 Implementation history and proposed work belong in review records.
 
 For the core-definition review, exclude `Applications/` and `Examples/`, but include
-reusable moments, circuits and Physlib support: **23 modules, 13 definitions/abbreviations
-(11 public, 2 private), and 11 explicit instances**.
+reusable moments, circuits and Physlib support: **22 modules,
+10 definitions (all public), and 11 explicit instances**.
 
-| Scope | Public definitions | Private helpers |
+| Scope | Public definitions | Private definitions |
 | --- | ---: | ---: |
 | Root modules and `TensorPower/` | 7 | 0 |
-| `Moments/` | 1 | 2 |
-| `Circuits/` | 2 | 0 |
+| `Moments/` | 1 | 0 |
+| `Circuits/` | 1 | 0 |
 | `ForPhyslib/` | 1 | 0 |
 
 The public names below identify objects in theorem statements or provide a reusable
 interface. Some are deliberately named specializations of Mathlib, not new structure.
-The two private names organize the fourth-moment computation, rather than add mathematical primitives. Bases,
-coordinate equivalences and circuit channels can remain local bindings where no
+Bases, coordinate equivalences and circuit channels can remain local bindings where no
 separate interface is needed.
 
 ## Core algebra and Haar integration
@@ -167,15 +166,13 @@ theorems. The identity and swap coefficients of the tensor-square average are
 theorem-local scalar bindings `a` and `b`. The first moment requires `[NeZero d]`;
 the second-moment corollaries require only `[Fact (2 ≤ d)]`.
 
-### Moments/k4Moment — 1 public and 2 private definitions
+### Moments/k4Moment — 1 definition
 
 Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4`.
 
 | Name | Role and scope |
 | --- | --- |
-| `ctIdx` (private) | Encodes `(4)`, `(3,1)`, `(2,2)`, `(2,1,1)`, `(1,1,1,1)` as `0,…,4` for the finite inversion tables. A proof encoding, not a public notion of cycle type; `ctIdx_lt` supplies its bound. |
-| `wgNum` (private) | Selects one of five numerator polynomials by the cycle tag, separating finite counting from polynomial algebra. The natural-number/default-branch implementation is private proof machinery. |
-| `wgVal` | Public rational formula with numerator `wgNum (ctIdx σ) d` and denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_weingartenGram_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
+| `wgVal` | Public rational formula: five numerator polynomials selected directly by `σ.cycleType`, over the denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_weingartenGram_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
 
 Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients
@@ -183,8 +180,10 @@ Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 The complex dimension argument permits polynomial/rational manipulation; natural
 dimensions enter the Haar theorem. Lean division is total; the Haar identity is
 proved under `4 ≤ d`. There are no other active library consumers of `wgVal`
-outside this module. The two private helpers organize this particular proof;
-their current usefulness does not make them indispensable to another proof route.
+outside this module. The inversion proof groups permutations by their Mathlib
+cycle type and number of cycles, using five concrete representatives bound locally.
+One kernel-checked count table supplies the five representative identities.
+`cycleType` omits fixed points; `partition.parts.card` includes them.
 
 | Module with no definitions | Main role |
 | --- | --- |
@@ -278,7 +277,7 @@ model in SnapshotEnsemble is not formally instantiated by this continuous Haar m
 
 ## Reusable circuits
 
-The four modules expose two constructions, `localGate` and `sitePerm`. They support
+The three modules expose one construction, `localGate`. They support
 arbitrary register sizes, local dimensions and copy counts; circuit schedules have
 uniform gate arity.
 
@@ -286,26 +285,21 @@ uniform gate arity.
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Public continuous homomorphism `U(qˢ) →ₜ* U(qⁿ)`: after regrouping coordinates, `U ↦ U ⊗ I`. Multiplication supports gate composition, and continuity supports measure pushforwards and Haar-image laws. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws. Statements bind the per-gate channel as `Φ` and use `(List.ofFn fun i => Φ (sites i)).prod`; neither needs another public definition. |
-| [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Public matrix family: independently permute the `k` copies at each physical site `j` by `g j`. These are the operators in the layer formula; their adjoint, multiplication and factorized trace laws form the interface. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 
 For configurations `x,y`, `localGate` has entry
 `U[x restricted to sites, y restricted to sites]` when their complementary coordinates
-agree, and zero otherwise. `sitePerm` instead has entry one exactly when
-`I[c,j] = J[(g j)⁻¹(c),j]` for every copy `c` and physical site `j`.
-The first embeds a physical gate; the second rearranges copies of individual sites.
-A constant `g` recovers the global copy-permutation matrix (`sitePerm_const`).
-
-Coordinate regrouping stays local to `localGate` and `sitePerm`. Placement uses
-Mathlib's `Unitary.map` to inherit the unitary-group laws. Site-permutation overlaps
-follow from composition, adjoints and the trace formula. Coordinates use Mathlib's
+agree, and zero otherwise. Placement uses Mathlib's `Unitary.map` to inherit the
+unitary-group laws. Coordinates use Mathlib's
 `finFunctionFinEquiv`; site zero is the least significant digit. Local/global Haar
 averages use `momentOp`. Circuits are completely positive, unital and trace
 preserving. `MatrixMap.toMatrix` and `MatrixMap.choi_matrix` give their transfer
 and Choi matrices directly; the channel itself needs no vectorization.
 
 A covering layer is specified by `Fin m × Fin s ≃ Fin n`. Its Weingarten expansion
-requires `k ≤ q ^ s`. General circuits need no covering or stable-range assumption:
+requires `k ≤ q ^ s`. Its statement binds `P σ` locally as the tensor product of
+its gate permutation matrices, using `Matrix.piProd` and the restriction of
+register configurations to each gate. General circuits need no covering or stable-range assumption:
 partial, overlapping, repeated-support and empty schedules are allowed.
 
 ## Standalone examples

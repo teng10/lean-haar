@@ -7,7 +7,6 @@ import LeanHaar.Applications.QML.Observation57
 import LeanHaar.Circuits.Circuit
 import LeanHaar.Circuits.Layer
 import LeanHaar.Circuits.LocalGate
-import LeanHaar.Circuits.SitePermutation
 import LeanHaar.Commutation
 import LeanHaar.DCT
 import LeanHaar.Examples.EulerAngleIntegral

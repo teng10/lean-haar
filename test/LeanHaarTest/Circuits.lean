@@ -189,9 +189,23 @@ theorem gramEntryByCounting :
 
 -- Distinct matchings leave six free binary coordinates, hence 64 fixed basis configurations.
 theorem crossMatchingTrace :
-    ((sitePerm 2 ![(1 : Equiv.Perm (Fin 2)), 1, Equiv.swap 0 1, Equiv.swap 0 1])ᴴ *
-      sitePerm 2 ![Equiv.swap 0 1, 1, 1, Equiv.swap 0 1]).trace = (64 : ℂ) := by
-  rw [trace_sitePerm_conjTranspose_mul, Fin.prod_univ_four]
+    let P := fun g : Fin 4 → Equiv.Perm (Fin 2) =>
+      Matrix.piProd fun j => (Matrix.permMatrixHom ((g j).arrowCongr (Equiv.refl (Fin 2))) :
+        Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ)
+    ((P ![(1 : Equiv.Perm (Fin 2)), 1, Equiv.swap 0 1, Equiv.swap 0 1])ᴴ *
+      P ![Equiv.swap 0 1, 1, 1, Equiv.swap 0 1]).trace = (64 : ℂ) := by
+  dsimp only
+  rw [Matrix.conjTranspose_piProd, ← Matrix.piProd_mul, Matrix.trace_piProd]
+  have h (a b : Equiv.Perm (Fin 2)) :
+      ((Matrix.permMatrixHom (a.arrowCongr (Equiv.refl (Fin 2))) :
+        Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ)ᴴ *
+        Matrix.permMatrixHom (b.arrowCongr (Equiv.refl (Fin 2)))).trace =
+        weingartenGram 2 2 a b := by
+    rw [weingartenGram_eq_trace_permMatrix]
+    congr 2
+    simp only [Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix]
+    rfl
+  simp only [h, Fin.prod_univ_four]
   norm_num [weingartenGram_eq_card]
   norm_cast
 
@@ -210,20 +224,34 @@ theorem oneCopyMatching
       Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', weingartenGram_apply_self,
       pow_one]
     norm_num
-  have hone : (fun i => (default : Fin 3 → Equiv.Perm (Fin 1))
-      ((finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).symm i).1) = fun _ => 1 :=
-    funext fun i => Subsingleton.elim _ _
-  rw [hone, sitePerm_one]
-  simp only [show 2 ^ 2 = 4 by decide, Pi.default_apply, hinv,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin, Matrix.conjTranspose_one,
-    Matrix.one_mul]
+  let restrict := fun (z : Fin 1 → Fin 64) (g : Fin 3) =>
+    fun c => (finFunctionFinEquiv : (Fin 2 → Fin 2) ≃ Fin 4) (fun a =>
+      (finFunctionFinEquiv : (Fin 6 → Fin 2) ≃ Fin 64).symm (z c) (finProdFinEquiv (g, a)))
+  have hinj : Function.Injective restrict := by
+    intro x y h
+    funext c
+    apply (finFunctionFinEquiv : (Fin 6 → Fin 2) ≃ Fin 64).symm.injective
+    funext i
+    obtain ⟨⟨g, a⟩, rfl⟩ := (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).surjective i
+    exact congrFun ((finFunctionFinEquiv : (Fin 2 → Fin 2) ≃ Fin 4).injective
+      (congrFun (congrFun h g) c)) a
+  let P := (Matrix.piProd fun _ : Fin 3 =>
+    (Matrix.permMatrixHom ((default : Equiv.Perm (Fin 1)).arrowCongr
+      (Equiv.refl (Fin 4))) : Matrix (Fin 1 → Fin 4) (Fin 1 → Fin 4) ℂ)).submatrix
+        restrict restrict
+  have hP : P = 1 := by
+    dsimp only [P]
+    have hperm : (Matrix.permMatrixHom ((default : Equiv.Perm (Fin 1)).arrowCongr
+        (Equiv.refl (Fin 4))) : Matrix (Fin 1 → Fin 4) (Fin 1 → Fin 4) ℂ) = 1 := by
+      change Matrix.permMatrixHom (1 : Equiv.Perm (Fin 1 → Fin 4)) = 1
+      exact map_one _
+    rw [hperm, Matrix.piProd_one, Matrix.submatrix_one restrict hinj]
+  change ((∏ _ : Fin 3, (weingartenGram 4 1)⁻¹ default default) *
+    (Pᴴ * X).trace) • P = (X.trace / 64) • 1
+  rw [hP]
+  simp only [hinv, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    Matrix.conjTranspose_one, Matrix.one_mul]
   norm_num [div_eq_mul_inv, mul_comm]
-
--- A uniform site permutation is the ordinary permutation matrix on the copies.
-theorem sitePermUniform (σ : Equiv.Perm (Fin 4)) :
-    sitePerm (n := 4) 2 (fun _ => σ) =
-      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin 16))) :=
-  sitePerm_const (q := 2) (n := 4) σ
 
 -- Idempotence holds for a partial matching above the local stable range.
 theorem partialLayerIdempotent :

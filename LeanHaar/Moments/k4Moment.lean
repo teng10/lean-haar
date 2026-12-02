@@ -46,36 +46,17 @@ open scoped Matrix TensorProduct
 
 namespace SchurWeyl.K4
 
-/-! ### Combinatorial data on `S₄` -/
-/- `σ.partition.parts.card` counts all cycles, including fixed points. -/
-/-- The index `0,…,4` of the cycle type of a permutation of `Fin 4`:
-`0 ↦ (4)`, `1 ↦ (3,1)`, `2 ↦ (2,2)`, `3 ↦ (2,1,1)`, `4 ↦ (1,1,1,1)`.
-This encoding also indexes the finite count tables in the inversion proof. -/
-private def ctIdx (σ : Equiv.Perm (Fin 4)) : ℕ :=
-  if σ.cycleType = {4} then 0
-  else if σ.cycleType = {3} then 1
-  else if σ.cycleType = {2, 2} then 2
-  else if σ.cycleType = {2} then 3
-  else 4
-
-
 /-! ### Part 1: the Weingarten function values for `S₄` -/
 
-/-- The numerator of the Weingarten value, as a function of the cycle-type index. -/
-
-private noncomputable def wgNum (i : ℕ) (d : ℂ) : ℂ :=
-  if i = 0 then -5 * d                    -- (4)
-  else if i = 1 then 2 * d ^ 2 - 3        -- (3,1)
-  else if i = 2 then d ^ 2 + 6            -- (2,2)
-  else if i = 3 then -d ^ 3 + 4 * d       -- (2,1,1)
-  else d ^ 4 - 8 * d ^ 2 + 6              -- (1,1,1,1)
-
-/-- The **Weingarten function** `Wg(σ, d)` for `S₄`, depending only on the cycle type of `σ`.
-These are exactly the values computed in `notebooks/kCoefficients.ipynb`.
+/-- The fourth-order Weingarten function, specified by the permutation's cycle type.
 The rational expression is defined for all complex `d`; `k4_moment` proves its Haar
 interpretation for natural dimensions with `4 ≤ d`. -/
 noncomputable def wgVal (d : ℂ) (σ : Equiv.Perm (Fin 4)) : ℂ :=
-  wgNum (ctIdx σ) d /
+  (if σ.cycleType = {4} then -5 * d
+   else if σ.cycleType = {3} then 2 * d ^ 2 - 3
+   else if σ.cycleType = {2, 2} then d ^ 2 + 6
+   else if σ.cycleType = {2} then -d ^ 3 + 4 * d
+   else d ^ 4 - 8 * d ^ 2 + 6) /
     (d ^ 2 * ((d - 3) * (d - 2) * (d - 1) * (d + 1) * (d + 2) * (d + 3)))
 
 /-! ### Basic operator lemmas -/
@@ -245,43 +226,54 @@ lemma weingartenGram_closed (d : ℕ) (σ π : Equiv.Perm (Fin 4)) :
   rw [← permOp_mul, trace_permOp]
 
 /-! ### The core inversion identity (Part 1)
-The heart of the computation is the identity `∑_μ Wg(μ⁻¹ν) · d^{#cycles(μ)} = [ν = 1]`
-(`wg_class_sum`). We prove it by reducing to the five conjugacy-class representatives of `S₄`
-and, for each representative, grouping the 24 summands by the pair
-`(ctIdx (μ⁻¹ ν₀), μ.partition.parts.card)` and clearing denominators. -/
-private lemma ctIdx_lt (x : Equiv.Perm (Fin 4)) : ctIdx x < 5 := by
-  unfold ctIdx
-  split_ifs <;> omega
+Group the 24 summands by cycle type and number of cycles, using one representative
+of each of the five conjugacy classes. -/
 
-/-- Generic reduction of the class sum to a fibered sum over the 25 possible values of the
-key `5 * μ.partition.parts.card + ctIdx (μ⁻¹ ν0)`. -/
 private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
-    (∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν0) * (d : ℂ) ^ (μ.partition.parts.card))
-      = ∑ j ∈ Finset.range 25,
-          (Finset.univ.filter
-              (fun i : Equiv.Perm (Fin 4) =>
-                5 * i.partition.parts.card + ctIdx (i⁻¹ * ν0) = j)).card
-            • (wgNum (j % 5) (d : ℂ) /
-                ((d : ℂ) ^ 2 * ((d - 3) * (d - 2) * (d - 1) *
-                  (d + 1) * (d + 2) * (d + 3))) * (d : ℂ) ^ (j / 5)) := by
-  have hkey : ∀ μ : Equiv.Perm (Fin 4),
-      5 * μ.partition.parts.card + ctIdx (μ⁻¹ * ν0) ∈ Finset.range 25 := by
-    intro μ
-    have h1 : μ.partition.parts.card ≤ 4 := by decide +revert
-    have h2 : ctIdx (μ⁻¹ * ν0) < 5 := ctIdx_lt _
-    simp only [Finset.mem_range]; omega
-  rw [← Finset.sum_fiberwise_of_maps_to (fun x _ => hkey x)]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← Finset.sum_const]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Finset.mem_filter] at hi
-  obtain ⟨_, hij⟩ := hi
-  have hlt : ctIdx (i⁻¹ * ν0) < 5 := ctIdx_lt _
-  have hnc : i.partition.parts.card = j / 5 := by omega
-  have hci : ctIdx (i⁻¹ * ν0) = j % 5 := by omega
-  rw [wgVal, hci, hnc]
+    let reps : Fin 5 → Equiv.Perm (Fin 4) :=
+      ![c[0,1,2,3], c[0,1,2], Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.swap 0 1, 1]
+    (∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν0) * (d : ℂ) ^ μ.partition.parts.card)
+      = ∑ a : Fin 5, ∑ c : Fin 5,
+          (Finset.univ.filter (fun μ : Equiv.Perm (Fin 4) =>
+            (μ⁻¹ * ν0).cycleType = (reps a).cycleType ∧ μ.partition.parts.card = c.val)).card •
+              (wgVal (d : ℂ) (reps a) * (d : ℂ) ^ c.val) := by
+  intro reps
+  have htypes : ∀ σ : Equiv.Perm (Fin 4), ∃ a : Fin 5,
+      σ.cycleType = (reps a).cycleType ∧
+        ∀ b : Fin 5, σ.cycleType = (reps b).cycleType → b = a := by decide
+  have hcycles : ∀ σ : Equiv.Perm (Fin 4), σ.partition.parts.card < 5 := by decide
+  calc
+    _ = ∑ μ : Equiv.Perm (Fin 4), ∑ a : Fin 5, ∑ c : Fin 5,
+        if (μ⁻¹ * ν0).cycleType = (reps a).cycleType ∧ μ.partition.parts.card = c.val
+        then wgVal (d : ℂ) (reps a) * (d : ℂ) ^ c.val else 0 := by
+      apply Finset.sum_congr rfl
+      intro μ _
+      obtain ⟨a, ha, hu⟩ := htypes (μ⁻¹ * ν0)
+      rw [Finset.sum_eq_single a]
+      · rw [Finset.sum_eq_single (⟨μ.partition.parts.card, hcycles μ⟩ : Fin 5)]
+        · simp only [ha, and_self, ite_true]
+          simp only [wgVal, ha]
+        · intro c _ hc
+          have hne : μ.partition.parts.card ≠ c.val := by
+            intro h
+            exact hc (Fin.ext h.symm)
+          simp only [hne, and_false, ite_false]
+        · simp
+      · intro b _ hb
+        have hne : (μ⁻¹ * ν0).cycleType ≠ (reps b).cycleType := by
+          intro h
+          exact hb (hu b h)
+        simp only [hne, false_and, ite_false, Finset.sum_const_zero]
+      · simp
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro c _
+      rw [← Finset.sum_filter]
+      simp only [Finset.sum_const]
 
 /-- Nonzero denominator facts for `4 ≤ d`. -/
 private lemma denom_facts (d : ℕ) (hd : 4 ≤ d) :
@@ -301,96 +293,66 @@ private lemma denom_facts (d : ℕ) (hd : 4 ≤ d) :
   have h6 : (d : ℂ) + 3 ≠ 0 := by exact_mod_cast (show ((d : ℤ) + 3) ≠ 0 by omega)
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero h3 h2) h1) h4) h5) h6
 
-lemma wg_rep_id (d : ℕ) (hd : 4 ≤ d) :
-    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * 1) * (d : ℂ) ^ (μ.partition.parts.card) = 1 := by
+/-- The five class sums, reduced to checked cycle-type counts and polynomial arithmetic. -/
+private lemma wg_rep (d : ℕ) (hd : 4 ≤ d) (v : Fin 5) :
+    let reps : Fin 5 → Equiv.Perm (Fin 4) :=
+      ![c[0,1,2,3], c[0,1,2], Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.swap 0 1, 1]
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * reps v) *
+      (d : ℂ) ^ μ.partition.parts.card = if v = 4 then 1 else 0 := by
+  intro reps
   obtain ⟨hd0, hP⟩ := denom_facts d hd
-  rw [wg_rep_reduce d 1]
-  have hc : ∀ j ∈ Finset.range 25,
-      (Finset.univ.filter
-          (fun i : Equiv.Perm (Fin 4) => 5 * i.partition.parts.card + ctIdx (i⁻¹ * 1) = j)).card
-      = [0,0,0,0,0,6,0,0,0,0,0,8,3,0,0,0,0,0,6,0,0,0,0,0,1].getD j 0 := by decide
-  rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  norm_num [wgNum]
+  -- Rows follow `reps`; position `5 * c + a` counts permutations with `c` cycles
+  -- whose product `μ⁻¹ * reps v` has the cycle type of `reps a`.
+  have hc : ∀ v a c : Fin 5,
+      (Finset.univ.filter (fun μ : Equiv.Perm (Fin 4) =>
+        (μ⁻¹ * reps v).cycleType = (reps a).cycleType ∧
+          μ.partition.parts.card = c.val)).card =
+            (![ [0,0,0,0,0,0,4,1,0,1,5,0,0,6,0,0,4,2,0,0,1,0,0,0,0],
+                [0,0,0,0,0,3,0,0,3,0,0,7,3,0,1,3,0,0,3,0,0,1,0,0,0],
+                [0,0,0,0,0,2,0,0,4,0,0,8,2,0,1,4,0,0,2,0,0,0,1,0,0],
+                [0,0,0,0,0,0,4,2,0,0,6,0,0,5,0,0,4,1,0,1,0,0,0,1,0],
+                [0,0,0,0,0,6,0,0,0,0,0,8,3,0,0,0,0,0,6,0,0,0,0,0,1]] v).getD
+              (5 * c.val + a.val) 0 := by decide
+  have ht : ∀ a : Fin 5,
+      (reps a).cycleType = (![{4}, {3}, {2, 2}, {2}, ∅] : Fin 5 → Multiset ℕ) a := by decide
+  rw [wg_rep_reduce]
+  simp_rw [show (![c[0,1,2,3], c[0,1,2], Equiv.swap 0 1 * Equiv.swap 2 3,
+    Equiv.swap 0 1, 1] : Fin 5 → Equiv.Perm (Fin 4)) = reps from rfl, hc, wgVal, ht]
   simp only [mul_ne_zero_iff] at hP
-  field_simp [hd0, hP]
-  ring
+  fin_cases v <;>
+    norm_num [Fin.sum_univ_succ,
+      show (2 ::ₘ {2} : Multiset ℕ) ≠ {4} from by decide,
+      show (2 ::ₘ {2} : Multiset ℕ) ≠ {3} from by decide] <;>
+    field_simp [hd0, hP] <;> ring
+
+lemma wg_rep_id (d : ℕ) (hd : 4 ≤ d) :
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * 1) *
+      (d : ℂ) ^ μ.partition.parts.card = 1 :=
+  wg_rep d hd 4
 
 lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
-    ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1)) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
-  obtain ⟨hd0, hP⟩ := denom_facts d hd
-  rw [wg_rep_reduce d (Equiv.swap 0 1)]
-  have hc : ∀ j ∈ Finset.range 25,
-      (Finset.univ.filter
-          (fun i : Equiv.Perm (Fin 4) =>
-            5 * i.partition.parts.card + ctIdx (i⁻¹ * (Equiv.swap 0 1)) = j)).card
-      = [0,0,0,0,0,0,4,2,0,0,6,0,0,5,0,0,4,1,0,1,0,0,0,1,0].getD j 0 := by decide
-  rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  norm_num [wgNum]
-  simp only [mul_ne_zero_iff] at hP
-  field_simp [hd0, hP]
-  ring
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1)) *
+      (d : ℂ) ^ μ.partition.parts.card = 0 :=
+  wg_rep d hd 3
 
 lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
-    ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) *
-        (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
-  obtain ⟨hd0, hP⟩ := denom_facts d hd
-  rw [wg_rep_reduce d (Equiv.swap 0 1 * Equiv.swap 2 3)]
-  have hc : ∀ j ∈ Finset.range 25,
-      (Finset.univ.filter (fun i : Equiv.Perm (Fin 4) =>
-          5 * i.partition.parts.card + ctIdx (i⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) = j)).card
-      = [0,0,0,0,0,2,0,0,4,0,0,8,2,0,1,4,0,0,2,0,0,0,1,0,0].getD j 0 := by decide
-  rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  norm_num [wgNum]
-  simp only [mul_ne_zero_iff] at hP
-  field_simp [hd0, hP]
-  ring
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) *
+      (d : ℂ) ^ μ.partition.parts.card = 0 :=
+  wg_rep d hd 2
 
 lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
-    ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) *
-        (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
-  obtain ⟨hd0, hP⟩ := denom_facts d hd
-  rw [wg_rep_reduce d (c[0,1,2] : Equiv.Perm (Fin 4))]
-  have hc : ∀ j ∈ Finset.range 25,
-      (Finset.univ.filter (fun i : Equiv.Perm (Fin 4) =>
-          5 * i.partition.parts.card + ctIdx (i⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) = j)).card
-      = [0,0,0,0,0,3,0,0,3,0,0,7,3,0,1,3,0,0,3,0,0,1,0,0,0].getD j 0 := by decide
-  rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  norm_num [wgNum]
-  simp only [mul_ne_zero_iff] at hP
-  field_simp [hd0, hP]
-  ring
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) *
+      (d : ℂ) ^ μ.partition.parts.card = 0 :=
+  wg_rep d hd 1
 
 lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
-    ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) *
-        (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
-  obtain ⟨hd0, hP⟩ := denom_facts d hd
-  rw [wg_rep_reduce d (c[0,1,2,3] : Equiv.Perm (Fin 4))]
-  have hc : ∀ j ∈ Finset.range 25,
-      (Finset.univ.filter (fun i : Equiv.Perm (Fin 4) =>
-          5 * i.partition.parts.card + ctIdx (i⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) = j)).card
-      = [0,0,0,0,0,0,4,1,0,1,5,0,0,6,0,0,4,2,0,0,1,0,0,0,0].getD j 0 := by decide
-  rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  norm_num [wgNum]
-  simp only [mul_ne_zero_iff] at hP
-  field_simp [hd0, hP]
-  ring
-
-private lemma ctIdx_conj (g κ : Equiv.Perm (Fin 4)) : ctIdx (g * κ * g⁻¹) = ctIdx κ := by
-  simp only [ctIdx, Equiv.Perm.cycleType_conj]
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) *
+      (d : ℂ) ^ μ.partition.parts.card = 0 :=
+  wg_rep d hd 0
 
 lemma wgVal_conj (d : ℂ) (g τ : Equiv.Perm (Fin 4)) :
     wgVal d (g * τ * g⁻¹) = wgVal d τ := by
-  unfold wgVal
-  rw [ctIdx_conj]
+  simp only [wgVal, Equiv.Perm.cycleType_conj]
 
 /-- **Conjugation invariance of the class sum.** -/
 lemma wg_Hsum_conj (d : ℕ) (g κ : Equiv.Perm (Fin 4)) :

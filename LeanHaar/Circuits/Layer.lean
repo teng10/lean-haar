@@ -3,7 +3,6 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Circuits.Circuit
-import LeanHaar.Circuits.SitePermutation
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Algebra.Group.Idempotent
 
@@ -274,33 +273,6 @@ private theorem conjugation_placed_product_single_apply (q : ℕ)
     U g (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (S c) (e (g, a))))
       (finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (J c) (e (g, a)))))]
 
-/-- A covering layer's site-permutation entries factor into its gate permutation entries. -/
-private theorem sitePerm_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
-    (σ : Fin m → Equiv.Perm (Fin k)) (I J : Fin k → Fin (q ^ n)) :
-    let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
-      fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
-    sitePerm q (fun i => σ (e.symm i).1) I J =
-      ∏ g, (Matrix.permMatrixHom ((σ g).arrowCongr (Equiv.refl (Fin (q ^ s)))) :
-        Matrix (Fin k → Fin (q ^ s)) (Fin k → Fin (q ^ s)) ℂ) (restrict I g) (restrict J g) := by
-  classical
-  dsimp only
-  simp only [sitePerm_apply, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix,
-    PEquiv.toMatrix_toPEquiv_eq, Matrix.submatrix_apply, Matrix.one_apply, Equiv.Perm.inv_def,
-    Equiv.symm_apply_eq]
-  rw [Fintype.prod_boole]
-  congr 1
-  apply propext
-  constructor
-  · intro h g
-    funext c
-    apply congrArg finFunctionFinEquiv
-    funext a
-    simpa only [Equiv.symm_apply_apply] using h (e (g, a)) c
-  · intro h i c
-    have hread := congrFun (h (e.symm i).1) c
-    have := congrFun (finFunctionFinEquiv.injective hread) (e.symm i).2
-    simpa only [e.apply_symm_apply, Function.comp_apply] using this
-
 /-- Covering-layer channel entries factor over independent gates, for every copy number. -/
 private theorem prod_momentOp_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
     (I J R S : Fin k → Fin (q ^ n)) :
@@ -333,25 +305,33 @@ private theorem prod_momentOp_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin 
 /-- Independent Haar gates on a partition of the register: the layer channel
 `C = (List.ofFn fun g => Φ (sites g)).prod` satisfies
 `C(X) = ∑σ,π (∏g G⁻¹[σg,πg]) Tr(Pπ† X) Pσ`, with one copy permutation per gate.
-This is a formula for arbitrary input matrices, including entangled operators. -/
+Here `P σ` is the tensor product of the gate copy-permutation matrices, read in
+register coordinates by `restrict`. This is a formula for arbitrary input matrices,
+including entangled operators. -/
 theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     (e : Fin m × Fin s ≃ Fin n) (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
     let sites := fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
+      fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
+    let P := fun σ : Fin m → Equiv.Perm (Fin k) =>
+      (Matrix.piProd fun g => (Matrix.permMatrixHom
+        ((σ g).arrowCongr (Equiv.refl (Fin (q ^ s)))) :
+          Matrix (Fin k → Fin (q ^ s)) (Fin k → Fin (q ^ s)) ℂ)).submatrix restrict restrict
     (List.ofFn fun g => Φ (sites g)).prod X =
       ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
         ((∏ g, (weingartenGram (q ^ s) k)⁻¹ (σ g) (π g)) *
-          ((sitePerm q (fun i => π (e.symm i).1))ᴴ * X).trace) •
-            sitePerm q (fun i => σ (e.symm i).1) := by
-  intro sites Φ
+          ((P π)ᴴ * X).trace) •
+            P σ := by
+  intro sites Φ restrict P
   let C := (List.ofFn fun g => Φ (sites g)).prod
   change C X = _
   have hsingle (R S : Fin k → Fin (q ^ n)) :
       C (Matrix.single R S (1 : ℂ)) =
         ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
           ((∏ g, (weingartenGram (q ^ s) k)⁻¹ (σ g) (π g)) *
-            ((sitePerm q (fun i => π (e.symm i).1))ᴴ * Matrix.single R S (1 : ℂ)).trace) •
-              sitePerm q (fun i => σ (e.symm i).1) := by
+            ((P π)ᴴ * Matrix.single R S (1 : ℂ)).trace) •
+              P σ := by
     have hstar (π : Equiv.Perm (Fin k)) :
         (Matrix.permMatrixHom ((π⁻¹).arrowCongr (Equiv.refl (Fin (q ^ s)))) :
           Matrix (Fin k → Fin (q ^ s)) (Fin k → Fin (q ^ s)) ℂ) =
@@ -363,7 +343,7 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     simp only [momentOp_haar_eq_sum hk, hstar, Matrix.sum_apply, Matrix.smul_apply,
       Matrix.mulVec, dotProduct, Finset.sum_mul, smul_eq_mul,
       Matrix.trace_mul_single, MulOpposite.op_one, one_smul, Matrix.conjTranspose_apply,
-      sitePerm_equiv q e]
+      P, restrict, Matrix.submatrix_apply, Matrix.piProd, Matrix.of_apply]
     simp_rw [Finset.prod_univ_sum, Fintype.piFinset_univ, Finset.prod_mul_distrib, star_prod]
   induction X using Matrix.induction_on' with
   | h_zero => simp

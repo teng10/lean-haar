@@ -1,13 +1,12 @@
 # Circuit interface
 
-The circuit library has two constructions. Its averages use the core
+The circuit library has one construction, `localGate`. Its averages use the core
 `momentOp`, whose type is Physlib's `MatrixMap`: a complex-linear map from
 matrices to matrices.
 
 | Construction | Meaning |
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
-| `sitePerm q σ` | Matrix permuting the copies at physical site `j` by `σ j`; these matrices occur in the layer expansion. |
 
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
 `LeanHaar.Circuits.Layer` for disjoint-layer laws and Weingarten evaluation.
@@ -16,10 +15,6 @@ Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
 local gate by identity and reorders coordinates to match the chosen sites.
 `Matrix.piProd` then repeats that whole-register matrix across copies.
 The construction uses Mathlib's `Unitary.map` for the unitary-group laws.
-
-`sitePerm` acts on copy coordinates: at physical site `j`, it permutes the
-`k` copies by `σ j`. A uniform choice gives the whole-register copy-permutation
-matrix (`sitePerm_const`); varying the choice gives the layer expansion matrices.
 
 ## Schedules and sampling
 
@@ -131,8 +126,15 @@ C(X)=\sum_{\sigma,\pi}
 \operatorname{Tr}(P_\pi^\dagger X)\,P_\sigma,
 $$
 
-where `G = weingartenGram (q ^ s) k` and
-`P_σ = sitePerm q (fun i => σ (e.symm i).1)`.
+Here `G = weingartenGram (q ^ s) k`. The theorem binds `P` locally as the tensor
+product of the gate permutation matrices, read in register coordinates:
+
+$$
+P_\sigma(I,J)=\prod_g P_{\sigma_g}(I|_g,J|_g).
+$$
+
+`restrict I g` reads the replicated configuration on gate `g`. In Lean,
+`P σ` uses `Matrix.piProd` and `.submatrix restrict restrict`.
 This holds for arbitrary `X`. Only this expansion needs the dimension bound
 and a full covering; the general circuit and disjoint-layer laws do not.
 
@@ -149,7 +151,7 @@ placement, independent samples, arbitrary matrix inputs, partial layers and the
 covering formula. They do not assert a circuit-design error bound.
 
 `Moment` owns the channel, its Haar laws for continuous unitary homomorphisms,
-and the matrix-view identities above. The four circuit modules specialize this API
-to local gates, schedules, site permutations and layers. This follows
+and the matrix-view identities above. The three circuit modules specialize this API
+to local gates, schedules and layers. This follows
 the [cleanup guide](../ApplicationCleanupGuide.md#reconsider-the-proof-before-preserving-its-definitions):
 choose the mathematical argument first, then retain only the constructions it needs.

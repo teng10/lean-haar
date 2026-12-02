@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-12-02: **32 library modules**, plus the library
+Current working-tree structure, 2026-12-02: **31 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -9,7 +9,7 @@ Arrows point **from a provider to a consumer**. The diagrams show selected mathe
 dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
-The library includes **four circuit modules**. ClassicalShadows uses Mathlib trace
+The library includes **three circuit modules**. ClassicalShadows uses Mathlib trace
 functionals directly; Haar invariance lives beside Haar. MagicMonotone is
 [deferred](../deferred/MagicMonotone/README.md), outside the active build.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
@@ -44,7 +44,7 @@ same matrix moment operator.
 | --- | --- | --- |
 | Core: `LeanHaar/` and `TensorPower/` | Tensor actions and their coordinates, swap and tensor-trace identities, centralizers, Gram systems and the actual Haar integral. | No application or circuit definitions. |
 | `Moments/` | Evaluations of the core integral and their matrix/trace corollaries. | `TraceMoments` consumes k1/k2; the main moment files do not import it back. |
-| `Circuits/` | Placed gates, independent circuits, site permutations and covering-layer evaluation. | General parameters; no four-qubit paper notation. |
+| `Circuits/` | Placed gates, independent circuits and covering-layer evaluation. | General parameters; no four-qubit paper notation. |
 | `Applications/` | Protocols, observables and paper-specific formulas. | Uses shared results to establish the intended calculation. |
 | `ForPhyslib/` | Local additions to Physlib’s POVM and matrix tensor-product APIs, intended for contribution upstream. | Depends on Physlib, not LeanHaar mathematics. |
 | `Examples/` | Three independent demonstrations. | Not steps in the maintained Haar/application proof chain. |
@@ -134,7 +134,7 @@ QML cost, gradient, state-estimator or circuit definition.
 
 ## Reusable circuit machinery
 
-Two public constructions, `localGate` and `sitePerm`, support general circuit calculations.
+The public construction `localGate` places gates for general circuit calculations.
 Circuit averages are products of the core `momentOp`, with local bindings in statements.
 A schedule is a finite family of ordered site embeddings. Mathematical
 laws are kept with their objects and the covering-layer result.
@@ -143,16 +143,14 @@ laws are kept with their objects and the covering-layer result.
 flowchart TD
   Core["Moment: ensemble channels and Haar laws"] --> C["Circuit: products of moments"]
   L["LocalGate: localGate"] --> C["Circuit: products of moments"]
-  P["SitePermutation: sitePerm"] --> D["Layer: covering-layer formula"]
-  C --> D
+  C --> D["Layer: covering-layer formula"]
 ```
 
 | Module | What it does | Why it is needed |
 | --- | --- | --- |
 | [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
 | [Circuit](../LeanHaar/Circuits/Circuit.lean) | Proves product-measure semantics, append and trace-dual reversal for products of local `momentOp` channels. Channel properties come from `Moment` directly. | Every gate occurrence receives an independent sample, including repeated supports. |
-| [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds matrices of site-wise copy permutations; composition and trace factorization give their Gram overlaps. | Supplies the operators in covering-layer evaluation, using Mathlib permutation matrices. |
-| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries; the expansion requires `k ≤ q ^ s`. |
+| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`. |
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula
 requires a partition and the stable-range bound. The physical product applying A

@@ -63,7 +63,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | Former module prefix/path | Current location |
 | --- | --- |
 | `LeanHaar.PolyIndep` | `LeanHaar.PermutationCentralizer`; `monomial_coeff_zero_of_eval_zero` keeps its public global name. |
-| `LeanHaar.Circuits.Register` | Use Mathlib's `finFunctionFinEquiv.symm` for register coordinates; `Circuits.SitePermutation` supplies the site-permutation entry laws. |
+| `LeanHaar.Circuits.Register` | Use Mathlib's `finFunctionFinEquiv.symm` for register coordinates; the covering-layer theorem binds its gate permutation matrices locally. |
 | `LeanHaar.Circuits.Schedule` | Use `(List.ofFn gates).reverse.prod`; circuit integration and append laws live in `LeanHaar.Circuits.Circuit`. |
 | `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is preserved in [deferred/MagicMonotone](deferred/MagicMonotone/README.md). |
 | `LeanHaar.Circuits.HaarMoment` | `LeanHaar.Moment`; the placed-Haar statements are unchanged, with the `momentOp` names below. |
@@ -108,7 +108,7 @@ are retired. Convert an abstract input with `LinearMap.toMatrix b b O` when need
 Import `LeanHaar.Applications.ClassicalShadows.Observation59` in place of
 `UnitarySnapshots`.
 
-The circuit API has two constructions: `localGate` and `sitePerm`.
+The circuit API has one construction, `localGate`; the layer formula binds its permutation matrices locally.
 Circuit averages are local products of the core `momentOp`, using Physlib's `MatrixMap`.
 The Heisenberg convention is `U† X U`: a physical schedule A then B has channel
 `M_A * M_B`, and `prod_momentOp_append` preserves this order.

@@ -36,15 +36,20 @@ private theorem diracTensorOne (U : Matrix.unitaryGroup (Fin 2) ℂ)
   ext I J
   rw [momentOp_apply, integral_dirac, ← Matrix.piProd_mul, ← Matrix.piProd_mul]
 
+/-- `P[d] σ` is the matrix of the copy permutation `σ` on `k` copies of `ℂ^d`. -/
+local notation:max "P[" d "] " σ:max =>
+  (Matrix.permMatrixHom (Equiv.arrowCongr σ (Equiv.refl (Fin d))) : Matrix _ _ ℂ)
+
+/-- `G[d, k]` is the Gram matrix of the vectorized copy-permutation matrices. -/
+local notation:max "G[" d ", " k "]" =>
+  Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) => matrixVec (P[d] σ))
+
 /-- The Haar formula retains all dimensions and its full permutation coefficient system. -/
 theorem haarMomentCoefficients {d k : ℕ}
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
-      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
-    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp k (haarProb d) X = ∑ π, c π • P π ∧
-      ∀ σ, (P σ⁻¹ * X).trace = ∑ π, c π * G σ π :=
+      momentOp k (haarProb d) X = ∑ π, c π • P[d] π ∧
+      ∀ σ, (P[d] σ⁻¹ * X).trace = ∑ π, c π * G[d, k] σ π :=
   weingarten_moment_haar k X
 
 /-- For a phase gate, the Heisenberg moment and its trace dual have opposite signs on E₀₁. -/

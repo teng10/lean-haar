@@ -207,32 +207,31 @@ lemma card_invariant_eq_pow_card_partition (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
       show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 * Equiv.swap 2 3 :
         Equiv.Perm (Fin 4)).partition.parts.card = 1 from by decide]
 
+/-- `P[d] σ` is the matrix of the copy permutation `σ` on `k` copies of `ℂ^d`. -/
+local notation:max "P[" d "] " σ:max =>
+  (Matrix.permMatrixHom (Equiv.arrowCongr σ (Equiv.refl (Fin d))) : Matrix _ _ ℂ)
+
+/-- `G[d, k]` is the Gram matrix of the vectorized copy-permutation matrices. -/
+local notation:max "G[" d ", " k "]" =>
+  Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) => matrixVec (P[d] σ))
+
 /-- The trace of the permutation operator is `d^{#cycles}`. -/
 lemma trace_permOp (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
     LinearMap.trace ℂ (⨂[ℂ]^4 (Fin d → ℂ)) (permOp d τ) = (d : ℂ) ^ (τ.partition.parts.card) := by
-  let P (σ : Equiv.Perm (Fin 4)) : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ :=
-    Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
-  have h : Matrix.gram ℂ (fun σ => matrixVec (P σ)) 1 τ =
-      LinearMap.trace ℂ (⨂[ℂ]^4 (Fin d → ℂ)) (permOp d τ) := by
-    change ⟪matrixVec (P 1), matrixVec (P τ)⟫_ℂ = _
-    dsimp only [P]
+  have h : G[d, 4] 1 τ = LinearMap.trace ℂ (⨂[ℂ]^4 (Fin d → ℂ)) (permOp d τ) := by
+    change ⟪matrixVec (P[d] (1 : Equiv.Perm (Fin 4))), matrixVec (P[d] τ)⟫_ℂ = _
     rw [← toMatrix_permOp, ← toMatrix_permOp, inner_matrixVec_perm_eq_trace,
       ← permOp_mul]
     simp
-  rw [← h, weingartenGram_eq_card]
+  rw [← h, gram_permMatrix_eq_card]
   simp only [Equiv.Perm.one_def, Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
   exact_mod_cast card_invariant_eq_pow_card_partition d τ
 
 /-- **Closed form of the Weingarten Gram matrix entries** for `k = 4`:
 `Tr(V_d^†(σ) V_d(π)) = d^{#cycles(σ⁻¹π)}`. -/
-lemma weingartenGram_closed (d : ℕ) (σ π : Equiv.Perm (Fin 4)) :
-    let P (τ : Equiv.Perm (Fin 4)) : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ :=
-      Matrix.permMatrixHom (τ.arrowCongr (Equiv.refl (Fin d)))
-    Matrix.gram ℂ (fun τ => matrixVec (P τ)) σ π =
-      (d : ℂ) ^ ((σ⁻¹ * π).partition.parts.card) := by
-  intro P
-  change ⟪matrixVec (P σ), matrixVec (P π)⟫_ℂ = _
-  dsimp only [P]
+lemma gram_permMatrix_four (d : ℕ) (σ π : Equiv.Perm (Fin 4)) :
+    G[d, 4] σ π = (d : ℂ) ^ ((σ⁻¹ * π).partition.parts.card) := by
+  change ⟪matrixVec (P[d] σ), matrixVec (P[d] π)⟫_ℂ = _
   rw [← toMatrix_permOp, ← toMatrix_permOp, inner_matrixVec_perm_eq_trace,
     ← permOp_mul, trace_permOp]
 
@@ -405,13 +404,9 @@ lemma wg_class_sum (d : ℕ) (hd : 4 ≤ d) (ν : Equiv.Perm (Fin 4)) :
 of the Gram matrix `Tr(V_d^†(σ) V_d(π))`. This is the defining property of the Weingarten
 coefficients, so it certifies that `wgVal` are the correct coefficients for `k = 4`. -/
 lemma wgVal_inverts_gram (d : ℕ) (hd : 4 ≤ d) (σ ρ : Equiv.Perm (Fin 4)) :
-    let P (τ : Equiv.Perm (Fin 4)) : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ :=
-      Matrix.permMatrixHom (τ.arrowCongr (Equiv.refl (Fin d)))
-    let G := Matrix.gram ℂ (fun τ => matrixVec (P τ))
-    ∑ π : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * ρ) * G σ π
+    ∑ π : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * ρ) * G[d, 4] σ π
       = if σ = ρ then 1 else 0 := by
-  intro P G
-  simp only [G, P, weingartenGram_closed]
+  simp only [gram_permMatrix_four]
   -- reindex π = σ * μ
   rw [← Equiv.sum_comp (Equiv.mulLeft σ)
       (fun π => wgVal (d : ℂ) (π⁻¹ * ρ) * (d : ℂ) ^ ((σ⁻¹ * π).partition.parts.card))]
@@ -428,13 +423,9 @@ lemma wgVal_inverts_gram (d : ℕ) (hd : 4 ≤ d) (σ ρ : Equiv.Perm (Fin 4)) :
 
 /-- For four copies in the stable range, the inverse Gram matrix is the explicit
 Weingarten function. -/
-theorem inv_weingartenGram_four (d : ℕ) (hd : 4 ≤ d) (σ π : Equiv.Perm (Fin 4)) :
-    let P (τ : Equiv.Perm (Fin 4)) : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ :=
-      Matrix.permMatrixHom (τ.arrowCongr (Equiv.refl (Fin d)))
-    let G := Matrix.gram ℂ (fun τ => matrixVec (P τ))
-    G⁻¹ σ π = wgVal (d : ℂ) (σ⁻¹ * π) := by
-  intro P G
-  have h : G *
+theorem inv_gram_permMatrix_four (d : ℕ) (hd : 4 ≤ d) (σ π : Equiv.Perm (Fin 4)) :
+    (G[d, 4])⁻¹ σ π = wgVal (d : ℂ) (σ⁻¹ * π) := by
+  have h : G[d, 4] *
       Matrix.of (fun σ π : Equiv.Perm (Fin 4) => wgVal (d : ℂ) (σ⁻¹ * π)) = 1 := by
     ext σ ρ
     rw [Matrix.mul_apply, Matrix.one_apply, ← wgVal_inverts_gram d hd σ ρ]
@@ -454,6 +445,6 @@ theorem k4_moment (d : ℕ) (hd : 4 ≤ d)
           Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) * X).trace) •
         Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) := by
   rw [momentOp_haar_eq_sum hd]
-  simp only [Matrix.mulVec, dotProduct, inv_weingartenGram_four d hd]
+  simp only [Matrix.mulVec, dotProduct, inv_gram_permMatrix_four d hd]
 
 end SchurWeyl.K4

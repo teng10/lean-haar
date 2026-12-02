@@ -24,7 +24,7 @@ theorem k1_moment [NeZero d] (O : Matrix (Fin 1 → Fin d) (Fin 1 → Fin d) ℂ
   have hP : Matrix.permMatrixHom ((1 : Equiv.Perm (Fin 1)).arrowCongr
       (Equiv.refl (Fin d))) = (1 : Matrix (Fin 1 → Fin d) (Fin 1 → Fin d) ℂ) :=
     map_one Matrix.permMatrixHom
-  simp only [sum_perm_k1, inv_one, weingartenGram_eq_trace_permMatrix, hP,
+  simp only [sum_perm_k1, inv_one, gram_permMatrix_eq_trace, hP,
     Matrix.one_mul, Matrix.trace_one, Fintype.card_fun, Fintype.card_fin, pow_one]
     at hmoment hperm
   -- `NeZero d` gives `(d : ℂ) ≠ 0`, so `c 1 * d / d = c 1`.

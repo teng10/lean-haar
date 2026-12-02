@@ -179,14 +179,19 @@ theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ)
   simpa only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose] using
     prod_momentOp_apply_entry q k sites X i j
 
+/-- `P[d] σ` is the matrix of the copy permutation `σ` on `k` copies of `ℂ^d`. -/
+local notation:max "P[" d "] " σ:max =>
+  (Matrix.permMatrixHom (Equiv.arrowCongr σ (Equiv.refl (Fin d))) : Matrix _ _ ℂ)
+
+/-- `G[d, k]` is the Gram matrix of the vectorized copy-permutation matrices. -/
+local notation:max "G[" d ", " k "]" =>
+  Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) => matrixVec (P[d] σ))
+
 -- Gram entries are evaluated by counting index functions: for `d = 5` and `k = 2` the
 -- off-diagonal entry is `5`.
 theorem gramEntryByCounting :
-    let P (σ : Equiv.Perm (Fin 2)) : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ :=
-      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin 5)))
-    Matrix.gram ℂ (fun σ => matrixVec (P σ)) (Equiv.refl (Fin 2)) (Equiv.swap 0 1) = 5 := by
-  dsimp only
-  rw [weingartenGram_eq_card]
+    G[5, 2] (Equiv.refl (Fin 2)) (Equiv.swap 0 1) = 5 := by
+  rw [gram_permMatrix_eq_card]
   exact_mod_cast (by decide : Fintype.card {J : Fin 2 → Fin 5 //
     J ∘ (Equiv.refl (Fin 2)).symm = J ∘ (Equiv.swap (0 : Fin 2) 1).symm} = 5)
 
@@ -207,12 +212,12 @@ theorem crossMatchingTrace :
         Matrix.permMatrixHom (b.arrowCongr (Equiv.refl (Fin 2)))).trace =
         G a b := by
     dsimp only [G]
-    rw [weingartenGram_eq_trace_permMatrix]
+    rw [gram_permMatrix_eq_trace]
     congr 2
     simp only [Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix]
     rfl
   simp only [h, Fin.prod_univ_four]
-  simp only [G, weingartenGram_eq_card]
+  simp only [G, gram_permMatrix_eq_card]
   norm_num
   norm_cast
 
@@ -231,7 +236,7 @@ theorem oneCopyMatching
   have hinv : G⁻¹ (default : Equiv.Perm (Fin 1)) default = (1 / 4 : ℂ) := by
     dsimp only [G]
     rw [Matrix.inv_def, Matrix.det_unique, Matrix.adjugate_subsingleton, Matrix.smul_apply,
-      Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', weingartenGram_apply_self,
+      Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', gram_permMatrix_apply_self,
       pow_one]
     norm_num
   let restrict := fun (z : Fin 1 → Fin 64) (g : Fin 3) =>

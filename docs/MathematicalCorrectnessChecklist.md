@@ -40,8 +40,8 @@ with sections 1–4; review applications and examples only where the paper uses 
   For `k=1`, `U=diag(1,i)` and `X=E₀₁`, the integrand is `i E₀₁`;
   the opposite conjugation gives `−i E₀₁`.
 - [ ] **D8 — Local Gram matrix.** In [WeingartenInverse](../LeanHaar/WeingartenInverse.lean),
-  `P σ` is the matrix of `permOp d σ` and
-  `G := Matrix.gram ℂ (fun σ => matrixVec (P σ))`.
+  the file-local notation `P[d] σ` is the matrix of `permOp d σ` and
+  `G[d, k]` is `Matrix.gram ℂ (fun σ => matrixVec (P[d] σ))`.
   Check `Gσπ = Tr(Pσ⁻¹ Pπ)`, `bσ = Tr(Pσ⁻¹ X)`, and `c = G⁻¹b`.
   There is no normalized trace or hidden `k!` factor. For `k=2`, check
   `G = [[d²,d],[d,d²]]` in identity/swap order.

@@ -646,36 +646,36 @@ theorem dual_momentOp_map_haar (k : ℕ)
 
 /-! ### Weingarten coefficients on matrices -/
 
+/-- `P[d] σ` is the matrix of the copy permutation `σ` on `k` copies of `ℂ^d`. -/
+local notation:max "P[" d "] " σ:max =>
+  (Matrix.permMatrixHom (Equiv.arrowCongr σ (Equiv.refl (Fin d))) : Matrix _ _ ℂ)
+
+/-- `G[d, k]` is the Gram matrix of the vectorized copy-permutation matrices. -/
+local notation:max "G[" d ", " k "]" =>
+  Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) => matrixVec (P[d] σ))
+
 /-- For every `d,k`, the Haar moment has permutation coefficients satisfying
-`Tr(P_{σ⁻¹} X) = ∑π cπ G[σ,π]`. No stable-range hypothesis is needed for existence.
+`Tr(P_{σ⁻¹} X) = ∑π cπ G[d, k] σ π`. No stable-range hypothesis is needed for existence.
 The coefficients come from P1 (`momentOp_haar_mem_span`), and the equations from P2
-(`trace_permMatrix_mul_momentOp`) and the Gram entries `G[σ,π] = Tr(P_{σ⁻¹} Pπ)`. -/
+(`trace_permMatrix_mul_momentOp`) and the Gram entries `G[d, k] σ π = Tr(P_{σ⁻¹} Pπ)`. -/
 theorem weingarten_moment_haar (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
-      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
-    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp k (haarProb d) X = ∑ π, c π • P π ∧
-      ∀ σ, (P σ⁻¹ * X).trace = ∑ π, c π * G σ π := by
-  intro P G
+      momentOp k (haarProb d) X = ∑ π, c π • P[d] π ∧
+      ∀ σ, (P[d] σ⁻¹ * X).trace = ∑ π, c π * G[d, k] σ π := by
   obtain ⟨c, hc⟩ :=
     (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentOp_haar_mem_span k X)
   refine ⟨c, hc.symm, fun σ => ?_⟩
   rw [← trace_permMatrix_mul_momentOp k (haarProb d) σ⁻¹ X, ← hc, Matrix.mul_sum,
     Matrix.trace_sum]
-  simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, G, P,
-    weingartenGram_eq_trace_permMatrix]
+  simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, gram_permMatrix_eq_trace]
 
 /-- In the stable range `k ≤ d`, `M_H(X) = ∑π (G⁻¹ b)π Pπ`, where `G` is the
 Hilbert–Schmidt Gram matrix of the permutation matrices and `bσ = Tr(P_{σ⁻¹} X)`. -/
 theorem momentOp_haar_eq_sum {k : ℕ} (hk : k ≤ d)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
-      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
-    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
-    momentOp k (haarProb d) X = ∑ π, (G⁻¹ *ᵥ fun σ => (P σ⁻¹ * X).trace) π • P π := by
-  intro P G
+    momentOp k (haarProb d) X =
+      ∑ π, ((G[d, k])⁻¹ *ᵥ fun σ => (P[d] σ⁻¹ * X).trace) π • P[d] π := by
   obtain ⟨c, hc, hsystem⟩ := weingarten_moment_haar k X
   rw [(weingarten_solution_iff hk).mp hsystem] at hc
   exact hc

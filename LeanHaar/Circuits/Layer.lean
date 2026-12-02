@@ -302,6 +302,14 @@ private theorem prod_momentOp_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin 
 
 /-! ### The stable-range Weingarten formula -/
 
+/-- `P[d] σ` is the matrix of the copy permutation `σ` on `k` copies of `ℂ^d`. -/
+local notation:max "P[" d "] " σ:max =>
+  (Matrix.permMatrixHom (Equiv.arrowCongr σ (Equiv.refl (Fin d))) : Matrix _ _ ℂ)
+
+/-- `G[d, k]` is the Gram matrix of the vectorized copy-permutation matrices. -/
+local notation:max "G[" d ", " k "]" =>
+  Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) => matrixVec (P[d] σ))
+
 /-- Independent Haar gates on a partition of the register: the layer channel
 `C = (List.ofFn fun g => Φ (sites g)).prod` satisfies
 `C(X) = ∑σ,π (∏g G⁻¹[σg,πg]) Tr(Pπ† X) Pσ`, with one copy permutation per gate.
@@ -310,8 +318,6 @@ register coordinates by `restrict`. This is a formula for arbitrary input matric
 including entangled operators. -/
 theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     (e : Fin m × Fin s ≃ Fin n) (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
-    let G := Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) =>
-      matrixVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin (q ^ s))))))
     let sites := fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
     let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
@@ -322,16 +328,16 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
           Matrix (Fin k → Fin (q ^ s)) (Fin k → Fin (q ^ s)) ℂ)).submatrix restrict restrict
     (List.ofFn fun g => Φ (sites g)).prod X =
       ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
-        ((∏ g, G⁻¹ (σ g) (π g)) *
+        ((∏ g, (G[q ^ s, k])⁻¹ (σ g) (π g)) *
           ((P π)ᴴ * X).trace) •
             P σ := by
-  intro G sites Φ restrict P
+  intro sites Φ restrict P
   let C := (List.ofFn fun g => Φ (sites g)).prod
   change C X = _
   have hsingle (R S : Fin k → Fin (q ^ n)) :
       C (Matrix.single R S (1 : ℂ)) =
         ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
-          ((∏ g, G⁻¹ (σ g) (π g)) *
+          ((∏ g, (G[q ^ s, k])⁻¹ (σ g) (π g)) *
             ((P π)ᴴ * Matrix.single R S (1 : ℂ)).trace) •
               P σ := by
     have hstar (π : Equiv.Perm (Fin k)) :
@@ -345,10 +351,10 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     simp only [momentOp_haar_eq_sum hk, hstar, Matrix.sum_apply, Matrix.smul_apply,
       Matrix.mulVec, dotProduct, Finset.sum_mul, smul_eq_mul,
       Matrix.trace_mul_single, MulOpposite.op_one, one_smul, Matrix.conjTranspose_apply,
-      G, P, restrict, Matrix.submatrix_apply, Matrix.piProd, Matrix.of_apply]
+      P, restrict, Matrix.submatrix_apply, Matrix.piProd, Matrix.of_apply]
     simp_rw [Finset.prod_univ_sum, Fintype.piFinset_univ, Finset.prod_mul_distrib, star_prod]
   -- Extending from matrix units uses only linearity, not the particular Gram coefficients.
-  generalize G⁻¹ = W at hsingle ⊢
+  generalize (G[q ^ s, k])⁻¹ = W at hsingle ⊢
   induction X using Matrix.induction_on' with
   | h_zero => simp
   | h_add A B hA hB =>

@@ -97,9 +97,9 @@ endomorphism over the commutant needed for density.
 
 Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
-For copy-permutation matrices `P σ`, statements use Mathlib's
-`Matrix.gram ℂ (fun σ => matrixVec (P σ))`, binding it locally as `G` where needed.
-Its entries are the unnormalized trace pairings `G[σ,π] = Tr(Pσ⁻¹ Pπ)`.
+For copy-permutation matrices `P[d] σ`, statements use Mathlib's
+`Matrix.gram ℂ (fun σ => matrixVec (P[d] σ))`, written with the file-local notation `G[d, k]`.
+Its entries are the unnormalized trace pairings `G[d, k] σ π = Tr(P[d] σ⁻¹ * P[d] π)`.
 The module proves the permutation-specific entry-count and independence results;
 Mathlib's Gram theory supplies invertibility when `k ≤ d`.
 The general entry theorem counts fixed configurations; the cycle-count power
@@ -180,7 +180,7 @@ Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4
 
 | Name | Role and scope |
 | --- | --- |
-| `wgVal` | Public rational formula: five numerator polynomials selected directly by `σ.cycleType`, over the denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_weingartenGram_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
+| `wgVal` | Public rational formula: five numerator polynomials selected directly by `σ.cycleType`, over the denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_gram_permMatrix_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
 
 Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients

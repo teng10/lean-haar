@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **31 library modules,
-21 explicit definitions (all public), and
+20 explicit definitions (all public), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -193,14 +193,18 @@ One kernel-checked count table supplies the five representative identities.
 
 ## QML
 
-### CostFunction — 2 definitions
+### CostFunction — 1 definition
 
 Source: [CostFunction.lean](LeanHaar/Applications/QML/CostFunction.lean), namespace `QML`.
 
 | Name | Type or operation | Interpretation |
 | --- | --- | --- |
 | `cost` | Complex trace `Tr(U† O U ρ)`, equal by cyclicity to `Tr(U ρ U† O)`. | Cost expression for the unitary circuit. |
-| `gradient` | `i * cost ρ [H, UA† O UA] UB`, the complex trace `i Tr(UB† [H, UA† O UA] UB ρ)`. | A gradient expression; identification with a parameterized-circuit derivative requires a separate theorem. |
+
+`hasDerivAt_cost_exp` derives `i Tr(UB† [H, UA† O UA] UB ρ)` as the real derivative
+of `cost ρ O (UA exp(-itH) UB)` at `t = 0`, assuming Hermitian `H`.
+Observation 57 binds this expression locally as `g`; its algebraic moment
+identities hold for arbitrary matrices, without the Hermitian assumption.
 
 Haar expectations use `haarProb` directly. The variance-labelled results are
 complex square-moment differences; a probabilistic variance interpretation needs

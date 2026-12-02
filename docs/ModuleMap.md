@@ -176,12 +176,14 @@ flowchart LR
 
 | Module in `Applications/QML` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [CostFunction](../LeanHaar/Applications/QML/CostFunction.lean) | Defines the cost and gradient expression and specializes shared Haar formulas to the cost. | Supplies the application vocabulary and moments used by both observations. |
+| [CostFunction](../LeanHaar/Applications/QML/CostFunction.lean) | Defines the cost, derives its derivative along an inserted unitary rotation, and specializes shared Haar formulas to the cost. | Supplies the application vocabulary and moments used by both observations. |
 | [CommutatorMoments](../LeanHaar/Applications/QML/CommutatorMoments.lean) | Evaluates the squared-commutator trace average. | Keeps Observation57's supporting calculation local; imports TraceMoments, not CostFunction or Observation57. |
 | [Observation56](../LeanHaar/Applications/QML/Observation56.lean) | Specializes to qubit dimensions and a traceless observable. | Records the paper's cost mean and square-moment-difference formulas. |
 | [Observation57](../LeanHaar/Applications/QML/Observation57.lean) | Computes nested independent Haar averages of the gradient expression. | Records the paper's gradient mean and square-moment-difference formulas. |
 
-The gradient is a defined expression; differentiation is not formalized here.
+`hasDerivAt_cost_exp` derives the commutator expression by differentiating
+`cost` along `UA exp(-itH) UB` at zero for Hermitian `H`. Observation 57 uses
+a local integrand `g` and retains its arbitrary-matrix moment identities.
 The variance-labelled results use ordinary complex squares, so the real-valued
 probabilistic interpretation is additional work.
 

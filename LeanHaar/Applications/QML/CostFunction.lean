@@ -1,11 +1,14 @@
+import Mathlib.Analysis.CStarAlgebra.Exponential
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanHaar.Moments.TraceMoments
 
 /-!
 # The cost function of a variational quantum algorithm and its Haar moments
 
-The cost is `C(U) = Tr[U† O U ρ] = Tr[U ρ U† O]`, and the gradient expression is
-`∂C = i Tr[U_B† [H, U_A† O U_A] U_B ρ]`. Expectations use ordinary integrals
-against `SchurWeyl.haarProb`.
+The cost is `C(U) = Tr[U† O U ρ] = Tr[U ρ U† O]`. Its derivative along
+`U(t) = U_A exp(-itH) U_B` at zero is `i Tr[U_B† [H, U_A† O U_A] U_B ρ]`
+for Hermitian `H`. Expectations use ordinary integrals against `SchurWeyl.haarProb`.
 -/
 
 noncomputable section
@@ -20,12 +23,38 @@ variable {d : ℕ}
 def cost (ρ O : Matrix (Fin d) (Fin d) ℂ) (U : Matrix.unitaryGroup (Fin d) ℂ) : ℂ :=
   (star (U : Matrix (Fin d) (Fin d) ℂ) * O * U.val * ρ).trace
 
-/-- The gradient expression `∂C = i Tr[U_B† [H, U_A† O U_A] U_B ρ]` for a circuit split
-as `U = U_A U_B`, with generator `H`. Identifying this with a derivative of a
-parameterized circuit requires a separate theorem. -/
-def gradient (ρ O H : Matrix (Fin d) (Fin d) ℂ)
-    (UA UB : Matrix.unitaryGroup (Fin d) ℂ) : ℂ :=
-  Complex.I * cost ρ ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ UB
+open scoped Matrix.Norms.L2Operator in
+/-- For Hermitian `H`, the real derivative of `cost ρ O (U_A exp(-itH) U_B)` at zero
+is `i Tr[U_B† [H, U_A† O U_A] U_B ρ]`.
+The local `E` packages `exp(-itH)` as a unitary using Mathlib's `expUnitary`. -/
+theorem hasDerivAt_cost_exp
+    (ρ O H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
+    (UA UB : Matrix.unitaryGroup (Fin d) ℂ) :
+    let E (t : ℝ) := selfAdjoint.expUnitary
+      ((-t) • (⟨H, hH.isSelfAdjoint⟩ : selfAdjoint _))
+    HasDerivAt (fun t => cost ρ O (UA * E t * UB))
+      (Complex.I * cost ρ ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ UB) 0 := by
+  intro E
+  have hE : HasDerivAt (fun t => (E t).val) (-Complex.I • H) 0 := by
+    convert hasDerivAt_exp_smul_const (-Complex.I • H) (0 : ℝ) using 1
+    · funext t
+      change NormedSpace.exp (Complex.I • ((-t) • H)) =
+        NormedSpace.exp (t • (-Complex.I • H))
+      congr 1
+      simp only [neg_smul, smul_neg]
+      rw [smul_comm]
+    · simp
+  let U := fun t => (UA : Matrix (Fin d) (Fin d) ℂ) * (E t).val * UB.val
+  have hU : HasDerivAt U (UA.val * (-Complex.I • H) * UB.val) 0 :=
+    (hE.const_mul UA.val).mul_const UB.val
+  have hprod := ((hU.star.mul_const O).mul hU).mul_const ρ
+  have htr := (Matrix.traceLinearMap (Fin d) ℝ ℂ).toContinuousLinearMap.hasFDerivAt
+    |>.comp_hasDerivAt 0 hprod
+  convert htr using 1
+  · rfl
+  · simp [cost, U, E, hH.star_eq, Ring.lie_def, add_mul,
+      mul_sub, sub_mul, mul_assoc]
+    ring
 
 /-- The expectation of the cost is `Tr ρ · Tr O / d`. -/
 theorem haar_expectation_cost [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) :

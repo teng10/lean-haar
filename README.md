@@ -94,19 +94,20 @@ Their history remains in Git. No forwarding modules preserve the old imports.
 
 The moment API is `SchurWeyl.momentOp k μ : MatrixMap …` in `LeanHaar.Moment`;
 its Haar specialization is `momentOp k (haarProb d)`. The temporary `momentChannel`
-and `circuitChannel` names (including their lemma names) are now `momentOp` and
-`circuitMoment`; `weingarten_momentChannel_haar` is `weingarten_moment_haar`.
+name is now `momentOp`; `weingarten_momentChannel_haar` is `weingarten_moment_haar`.
+Circuit averages use local bindings for products of `momentOp`; the temporary
+`circuitChannel`/`circuitMoment` wrappers are retired.
 The old abstract `momentOp O`, `actOn`, `momentMatrix` and their coordinate bridge
 are retired. Convert an abstract input with `LinearMap.toMatrix b b O` when needed.
 Import `LeanHaar.Applications.ClassicalShadows.Observation59` in place of
 `UnitarySnapshots`.
 
-The circuit API has three constructions: `localGate`, `circuitMoment` and
-`sitePerm`. Circuits use the core `momentOp` and Physlib's `MatrixMap` directly.
+The circuit API has two constructions: `localGate` and `sitePerm`.
+Circuit averages are local products of the core `momentOp`, using Physlib's `MatrixMap`.
 The Heisenberg convention is `U† X U`: a physical schedule A then B has channel
-`M_A * M_B`, and `circuitMoment_append` preserves this order.
+`M_A * M_B`, and `prod_momentOp_append` preserves this order.
 `momentOp_circuit` identifies independent gate sampling with that product;
-`circuitMoment_apply` and `circuitMoment_apply_entry` give its integral on arbitrary
+`prod_momentOp_apply` and `prod_momentOp_apply_entry` give its integral on arbitrary
 matrix inputs. The channel is completely positive, unital and trace preserving.
 See [the circuit guide](docs/Circuits.md) for sampling, layers and Choi/transfer views.
 

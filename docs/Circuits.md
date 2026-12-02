@@ -1,13 +1,12 @@
 # Circuit interface
 
-The circuit library has three constructions. Its averages use the core
+The circuit library has two constructions. Its averages use the core
 `momentOp`, whose type is Physlib's `MatrixMap`: a complex-linear map from
 matrices to matrices.
 
 | Construction | Meaning |
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
-| `circuitMoment q k sites` | The `k`-copy Heisenberg channel of independent local Haar gates at the specified occurrences. |
 | `sitePerm q σ` | Matrix permuting the copies at physical site `j` by `σ j`; these matrices occur in the layer expansion. |
 
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
@@ -28,6 +27,12 @@ A schedule is `sites : Fin length → (Fin s ↪ Fin n)`: `length` gate occurren
 each acting on `s` ordered sites of an `n`-site register of local dimension `q`.
 Occurrences may overlap, repeat, or leave sites untouched. Each occurrence has an
 independent sample from `haarProb (q ^ s)`, even when placements repeat.
+The averaged channel is a local binding:
+
+```lean
+let C := (List.ofFn fun i =>
+  momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod
+```
 
 The physical unitary is
 
@@ -40,12 +45,12 @@ channel sends `X` to `V† X V`. Channel composition is in schedule order:
 `M_A * M_B`, acting as `M_A (M_B X)`. The empty circuit is the identity channel.
 
 `momentOp_circuit` proves that the product of local averages equals the
-moment of the independent-sample ensemble. `circuitMoment_apply` gives its
+moment of the independent-sample ensemble. `prod_momentOp_apply` gives its
 matrix integral on **every** input, including inputs that do not factor over
-gates. `circuitMoment_apply_entry` gives the individual entries. None of these
+gates. `prod_momentOp_apply_entry` gives the individual entries. None of these
 results assumes disjointness or a bound on the copy number.
 
-When restating the matrix-valued integral in `circuitMoment_apply`, use
+When restating the matrix-valued integral in `prod_momentOp_apply`, use
 `open scoped Matrix.Norms.L2Operator` to match the theorem. The channel itself,
 scalar entry formula, and CP/Choi operations need no matrix-norm scope.
 
@@ -57,17 +62,22 @@ open MeasureTheory SchurWeyl SchurWeyl.Circuits
 example {s n l₁ l₂ : ℕ} (q k : ℕ)
     (first : Fin l₁ → (Fin s ↪ Fin n))
     (second : Fin l₂ → (Fin s ↪ Fin n)) :
-    circuitMoment q k (Fin.append first second) =
-      circuitMoment q k first * circuitMoment q k second :=
-  circuitMoment_append q k first second
+    let Φ := fun block : Fin s ↪ Fin n =>
+      momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (Fin.append first second i)).prod =
+      (List.ofFn fun i => Φ (first i)).prod * (List.ofFn fun i => Φ (second i)).prod :=
+  prod_momentOp_append q k first second
 ```
 
 ## Channel properties and matrix views
 
 Every circuit channel is completely positive, unital and trace preserving.
 The global Haar reference is `momentOp k (haarProb (q ^ n))`.
-`circuitMoment_mul_haar` and `haar_mul_circuitMoment` prove both absorption
-identities. Approximation statements can use Physlib directly, for example
+Use `← momentOp_circuit` to express the product as one `momentOp`; then
+`momentOp_isCompletelyPositive`, `momentOp_one`, `momentOp_isTracePreserving`,
+`momentOp_mul_haar` and `momentOp_haar_mul` supply its general channel properties
+and both Haar absorption identities. Approximation statements can use Physlib
+directly, for example
 
 ```lean
 MatrixMap.IsCompletelyPositive (C - ((1 - ε : ℝ) : ℂ) • H)
@@ -76,7 +86,7 @@ MatrixMap.IsCompletelyPositive (C - ((1 - ε : ℝ) : ℂ) • H)
 Here `C` and `H` are circuit and Haar channels on the same matrix space.
 The interface makes this statement expressible; it does not prove such a bound.
 This is a Heisenberg comparison. For the same physical ensemble, the Schrödinger
-channel is `C.dual`, which `dual_circuitMoment` identifies with `circuitMoment`
+channel is `C.dual`, which `dual_prod_momentOp` identifies with the product
 on the reversed schedule. Trace duality preserves complete positivity and fixes `H`,
 so the two comparisons are equivalent.
 
@@ -93,7 +103,7 @@ channel coefficients differently; they are not the same matrix.
 
 Physlib's `Φ.dual` uses the bilinear pairing `Tr(A B)`. The Hilbert–Schmidt
 inner product is `Tr(A† B)`, so its adjoint sends `B` to `(Φ.dual B†)†`
-(`adjoint_transfer_endVec`). For circuits, `dual_circuitMoment` identifies
+(`adjoint_transfer_endVec`). For circuits, `dual_prod_momentOp` identifies
 the trace dual with the reversed schedule, using Haar inversion invariance.
 
 ## Covering layers
@@ -109,7 +119,7 @@ e : Fin m × Fin s ≃ Fin n
 ```
 
 Here `e (g,a)` is local site `a` of gate `g`, and `(e.symm i).1` owns site `i`.
-For `hk : k ≤ q ^ s`, `circuitMoment_eq_weingarten_sum q hk e X` states
+For `hk : k ≤ q ^ s`, `prod_momentOp_eq_weingarten_sum q hk e X` states
 
 $$
 C(X)=\sum_{\sigma,\pi}

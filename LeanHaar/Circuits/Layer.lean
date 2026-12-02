@@ -133,13 +133,15 @@ theorem localGate_commute_of_disjoint (q : ℕ) (sites₁ sites₂ : Fin s ↪ F
 
 
 /-- Reordering independent Haar gates on disjoint supports does not change the channel. -/
-theorem circuitMoment_comp_perm_of_disjoint {m k : ℕ} (q : ℕ)
+theorem prod_momentOp_comp_perm_of_disjoint {m k : ℕ} (q : ℕ)
     (sites : Fin m → (Fin s ↪ Fin n))
     (hdisj : Pairwise fun g h => Disjoint (Set.range (sites g)) (Set.range (sites h)))
     (e : Equiv.Perm (Fin m)) :
-    circuitMoment q k (fun g => sites (e g)) = circuitMoment q k sites := by
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun g => Φ (sites (e g))).prod = (List.ofFn fun g => Φ (sites g)).prod := by
+  dsimp only
   ext X I J
-  rw [circuitMoment_apply_entry, circuitMoment_apply_entry]
+  rw [prod_momentOp_apply_entry, prod_momentOp_apply_entry]
   simp only [Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose]
   let F (U : Matrix.unitaryGroup (Fin (q ^ n)) ℂ) : ℂ :=
@@ -160,32 +162,38 @@ theorem circuitMoment_comp_perm_of_disjoint {m k : ℕ} (q : ℕ)
       congrArg F (placed_product_comp_perm_of_disjoint q sites hdisj U e))
 
 /-- A disjoint Haar layer equals its trace dual, including partial and empty layers. -/
-theorem dual_circuitMoment_of_disjoint {m k : ℕ} (q : ℕ)
+theorem dual_prod_momentOp_of_disjoint {m k : ℕ} (q : ℕ)
     (sites : Fin m → (Fin s ↪ Fin n))
     (hdisj : Pairwise fun g h => Disjoint (Set.range (sites g)) (Set.range (sites h))) :
-    MatrixMap.dual (circuitMoment q k sites) = circuitMoment q k sites := by
-  rw [dual_circuitMoment]
-  exact circuitMoment_comp_perm_of_disjoint q sites hdisj Fin.revPerm
+    let C := (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod
+    MatrixMap.dual C = C := by
+  dsimp only
+  rw [dual_prod_momentOp]
+  exact prod_momentOp_comp_perm_of_disjoint q sites hdisj Fin.revPerm
 
 /-- A layer of independent Haar gates on disjoint supports is idempotent,
 including partial layers and the empty layer. -/
-theorem circuitMoment_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
+theorem prod_momentOp_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
     (sites : Fin m → (Fin s ↪ Fin n))
     (hdisj : Pairwise fun g h => Disjoint (Set.range (sites g)) (Set.range (sites h))) :
-    circuitMoment q k sites * circuitMoment q k sites = circuitMoment q k sites := by
+    let C := (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod
+    C * C = C := by
+  dsimp only
   induction m with
-  | zero => simp [circuitMoment]
+  | zero => simp
   | succ m ih =>
     have hdisj' : Pairwise fun g h : Fin m =>
         Disjoint (Set.range (sites g.succ)) (Set.range (sites h.succ)) :=
       fun g h hgh => hdisj ((Fin.succ_injective m).ne hgh)
     let A := momentOp k ((haarProb (q ^ s)).map (localGate q (sites 0)))
-    have hstep : circuitMoment q k sites = A * circuitMoment q k (fun i => sites i.succ) := by
-      simp only [circuitMoment, List.ofFn_succ, List.prod_cons, A]
-    have hcomm : Commute A (circuitMoment q k (fun i => sites i.succ)) := by
+    let B := (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i.succ)))).prod
+    have hstep : (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod =
+        A * B := by
+      simp only [List.ofFn_succ, List.prod_cons, A, B]
+    have hcomm : Commute A B := by
       apply Commute.list_prod_right
-      intro B hB
-      obtain ⟨g, rfl⟩ := List.mem_ofFn.mp hB
+      intro Φ hΦ
+      obtain ⟨g, rfl⟩ := List.mem_ofFn.mp hΦ
       have h2 : Pairwise fun a b : Fin 2 =>
           Disjoint (Set.range (![sites 0, sites g.succ] a))
             (Set.range (![sites 0, sites g.succ] b)) := by
@@ -194,9 +202,9 @@ theorem circuitMoment_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
           | exact absurd rfl hab
           | exact hdisj (Fin.succ_ne_zero g).symm
           | exact hdisj (Fin.succ_ne_zero g)
-      have h := circuitMoment_comp_perm_of_disjoint (k := k) q
+      have h := prod_momentOp_comp_perm_of_disjoint (k := k) q
         ![sites 0, sites g.succ] h2 (Equiv.swap 0 1)
-      simpa [circuitMoment, Commute, SemiconjBy, List.ofFn_succ, A] using h.symm
+      simpa [Commute, SemiconjBy, List.ofFn_succ, A] using h.symm
     rw [hstep]
     exact IsIdempotentElem.mul_of_commute hcomm
       (momentOp_map_haar_idempotent k (localGate q (sites 0))) (ih _ hdisj')
@@ -291,16 +299,17 @@ private theorem sitePerm_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
     simpa only [e.apply_symm_apply, Function.comp_apply] using this
 
 /-- Covering-layer channel entries factor over independent gates, for every copy number. -/
-private theorem circuitMoment_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
+private theorem prod_momentOp_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin s ≃ Fin n)
     (I J R S : Fin k → Fin (q ^ n)) :
+    let sites := fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding
+    let C := (List.ofFn fun g => momentOp k ((haarProb (q ^ s)).map (localGate q (sites g)))).prod
     let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
       fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
-    circuitMoment q k (fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding)
-      (Matrix.single R S (1 : ℂ)) I J =
+    C (Matrix.single R S (1 : ℂ)) I J =
       ∏ g, momentOp k (haarProb (q ^ s))
         (Matrix.single (restrict R g) (restrict S g) (1 : ℂ)) (restrict I g) (restrict J g) := by
   dsimp only
-  rw [circuitMoment_apply_entry]
+  rw [prod_momentOp_apply_entry]
   simp only [Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose, conjugation_placed_product_single_apply,
     piProd_conj_single_apply]
@@ -321,16 +330,18 @@ private theorem circuitMoment_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin 
 /-- Independent Haar gates on a partition of the register give
 `C(X) = ∑σ,π (∏g G⁻¹[σg,πg]) Tr(Pπ† X) Pσ`, with one copy permutation per gate.
 This is a formula for arbitrary input matrices, including entangled operators. -/
-theorem circuitMoment_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
+theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     (e : Fin m × Fin s ≃ Fin n) (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
-    circuitMoment q k (fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding) X =
+    let sites := fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding
+    let C := (List.ofFn fun g => momentOp k ((haarProb (q ^ s)).map (localGate q (sites g)))).prod
+    C X =
       ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
         ((∏ g, (weingartenGram (q ^ s) k)⁻¹ (σ g) (π g)) *
           ((sitePerm q (fun i => π (e.symm i).1))ᴴ * X).trace) •
             sitePerm q (fun i => σ (e.symm i).1) := by
+  intro sites C
   have hsingle (R S : Fin k → Fin (q ^ n)) :
-      circuitMoment q k (fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding)
-        (Matrix.single R S (1 : ℂ)) =
+      C (Matrix.single R S (1 : ℂ)) =
         ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
           ((∏ g, (weingartenGram (q ^ s) k)⁻¹ (σ g) (π g)) *
             ((sitePerm q (fun i => π (e.symm i).1))ᴴ * Matrix.single R S (1 : ℂ)).trace) •
@@ -342,7 +353,7 @@ theorem circuitMoment_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
       simp only [Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix]
       rfl
     ext I J
-    rw [circuitMoment_single_apply_of_equiv q e]
+    rw [prod_momentOp_single_apply_of_equiv q e]
     simp only [momentOp_haar_eq_sum hk, hstar, Matrix.sum_apply, Matrix.smul_apply,
       Matrix.mulVec, dotProduct, Finset.sum_mul, smul_eq_mul,
       Matrix.trace_mul_single, MulOpposite.op_one, one_smul, Matrix.conjTranspose_apply,

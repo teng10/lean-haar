@@ -134,14 +134,15 @@ QML cost, gradient, state-estimator or circuit definition.
 
 ## Reusable circuit machinery
 
-Three public constructions support general circuit calculations.
+Two public constructions, `localGate` and `sitePerm`, support general circuit calculations.
+Circuit averages are products of the core `momentOp`, with local bindings in statements.
 A schedule is a finite family of ordered site embeddings. Mathematical
 laws are kept with their objects and the covering-layer result.
 
 ```mermaid
 flowchart TD
-  Core["Moment: ensemble channels and Haar laws"] --> C["Circuit: circuitMoment"]
-  L["LocalGate: localGate"] --> C["Circuit: circuitMoment"]
+  Core["Moment: ensemble channels and Haar laws"] --> C["Circuit: products of moments"]
+  L["LocalGate: localGate"] --> C["Circuit: products of moments"]
   P["SitePermutation: sitePerm"] --> D["Layer: covering-layer formula"]
   C --> D
 ```
@@ -149,7 +150,7 @@ flowchart TD
 | Module | What it does | Why it is needed |
 | --- | --- | --- |
 | [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
-| [Circuit](../LeanHaar/Circuits/Circuit.lean) | Defines `circuitMoment : MatrixMap` and proves product-measure semantics, append, trace dual reversal, CP/unitality/trace preservation and global-Haar absorption. | Every gate occurrence receives an independent sample, including repeated supports. |
+| [Circuit](../LeanHaar/Circuits/Circuit.lean) | Proves product-measure semantics, append and trace-dual reversal for products of local `momentOp` channels. Channel properties come from `Moment` directly. | Every gate occurrence receives an independent sample, including repeated supports. |
 | [SitePermutation](../LeanHaar/Circuits/SitePermutation.lean) | Builds matrices of site-wise copy permutations; composition and trace factorization give their Gram overlaps. | Supplies the operators in covering-layer evaluation, using Mathlib permutation matrices. |
 | [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries; the expansion requires `k ≤ q ^ s`. |
 

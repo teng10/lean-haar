@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **32 library modules,
-36 explicit definitions/abbreviations (30 public, 6 private), and
+35 explicit definitions/abbreviations (29 public, 6 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -249,13 +249,14 @@ model in SnapshotEnsemble is not formally instantiated by this continuous Haar m
 
 ## Reusable circuits
 
-The four modules expose three constructions. All are on arbitrary register sizes,
-local dimensions and copy counts; circuit schedules have uniform gate arity.
+The four modules expose two constructions, `localGate` and `sitePerm`. They support
+arbitrary register sizes, local dimensions and copy counts; circuit schedules have
+uniform gate arity.
 
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
-| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitMoment` | Physlib `MatrixMap`: product of local Heisenberg Haar channels in schedule order, proved equal to the independently sampled physical circuit channel. |
+| [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws for products of local `momentOp` channels, named with theorem-local `let` bindings. |
 | [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Matrix of site-wise copy permutations used in the layer formula and trace factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 

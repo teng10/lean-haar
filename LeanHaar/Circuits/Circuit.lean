@@ -8,8 +8,8 @@ import LeanHaar.Circuits.LocalGate
 /-!
 # Independent Haar circuits
 
-`circuitMoment q k sites` is the product of the local Haar channels in schedule order.
-`momentOp_circuit` identifies it with the physical product-measure ensemble.
+Circuit moments are products of the local `momentOp` channels in schedule order.
+`momentOp_circuit` identifies this product with the physical product-measure ensemble.
 Each gate occurrence receives an independent sample, including repeated supports.
 The first physical gate acts first: two gates give `U₁ * U₀` and Heisenberg channel `Φ₀ * Φ₁`.
 
@@ -24,21 +24,13 @@ open MeasureTheory
 open scoped Matrix
 namespace SchurWeyl.Circuits
 
-/-- The `k`-copy Heisenberg channel of independent Haar gates in schedule order.
-Each occurrence has a separate sample, including repeated or overlapping supports. -/
-def circuitMoment {s n length : ℕ} (q k : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) :
-    MatrixMap (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ :=
-  (List.ofFn fun i =>
-    momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod
-
 /-- The product-Haar ensemble has this channel. Gates are listed in physical order,
 so the sampled unitary is `Uₙ₋₁ ⋯ U₀` and the channel is `Φ₀ ⋯ Φₙ₋₁`. -/
 theorem momentOp_circuit {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
     momentOp k ((Measure.pi (fun _ : Fin length => haarProb (q ^ s))).map
       (fun samples => (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod)) =
-      circuitMoment q k sites :=
+      (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod :=
   momentOp_pi k _ _ (fun i => (localGate q (sites i)).continuous.measurable)
 
 private theorem continuous_circuit {s n length : ℕ} (q : ℕ)
@@ -50,33 +42,13 @@ private theorem continuous_circuit {s n length : ℕ} (q : ℕ)
       (fun i _ => (show Continuous (localGate q (sites i)) from
         (localGate q (sites i)).continuous).comp (continuous_apply i)))
 
-/-- Every independent Haar circuit is completely positive. -/
-theorem circuitMoment_isCompletelyPositive {s n length : ℕ} (q k : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) :
-    (circuitMoment q k sites).IsCompletelyPositive := by
-  rw [← momentOp_circuit]
-  exact momentOp_isCompletelyPositive _ _
-
-/-- Every independent Haar circuit preserves the identity matrix. -/
-theorem circuitMoment_one {s n length : ℕ} (q k : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) :
-    circuitMoment q k sites 1 = 1 := by
-  rw [← momentOp_circuit]
-  exact momentOp_one _ _
-
-/-- Every independent Haar circuit preserves trace. -/
-theorem circuitMoment_isTracePreserving {s n length : ℕ} (q k : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) :
-    (circuitMoment q k sites).IsTracePreserving := by
-  rw [← momentOp_circuit]
-  exact momentOp_isTracePreserving _ _
-
 /-- Appending a later physical circuit composes its Heisenberg channel on the right. -/
-theorem circuitMoment_append {s n l₁ l₂ : ℕ} (q k : ℕ)
+theorem prod_momentOp_append {s n l₁ l₂ : ℕ} (q k : ℕ)
     (first : Fin l₁ → (Fin s ↪ Fin n)) (second : Fin l₂ → (Fin s ↪ Fin n)) :
-    circuitMoment q k (Fin.append first second) =
-      circuitMoment q k first * circuitMoment q k second := by
-  unfold circuitMoment
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    (List.ofFn fun i => Φ (Fin.append first second i)).prod =
+      (List.ofFn fun i => Φ (first i)).prod * (List.ofFn fun i => Φ (second i)).prod := by
+  dsimp only
   have h : (fun i => momentOp k
       ((haarProb (q ^ s)).map (localGate q (Fin.append first second i)))) =
       Fin.append
@@ -87,29 +59,13 @@ theorem circuitMoment_append {s n l₁ l₂ : ℕ} (q k : ℕ)
   rw [h]
   simp only [List.ofFn_fin_append, List.prod_append]
 
-/-- A circuit fixes the output of the full-register Haar channel. -/
-theorem circuitMoment_mul_haar {s n length : ℕ} (q k : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) :
-    circuitMoment q k sites * momentOp k (haarProb (q ^ n)) =
-      momentOp k (haarProb (q ^ n)) := by
-  rw [← momentOp_circuit]
-  exact momentOp_mul_haar _ _
-
-/-- The full-register Haar channel absorbs a circuit on its input. -/
-theorem haar_mul_circuitMoment {s n length : ℕ} (q k : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) :
-    momentOp k (haarProb (q ^ n)) * circuitMoment q k sites =
-      momentOp k (haarProb (q ^ n)) := by
-  rw [← momentOp_circuit]
-  exact momentOp_haar_mul _ _
-
 /-- Each matrix entry of the circuit channel is the corresponding product-Haar integral.
 The input is an arbitrary matrix on all copies, with no factorization assumption. -/
-theorem circuitMoment_apply_entry {s n length : ℕ} (q k : ℕ)
+theorem prod_momentOp_apply_entry {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
     (I J : Fin k → Fin (q ^ n)) :
-    circuitMoment q k sites X I J =
+    (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod X I J =
       ∫ samples,
         let U := (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => U.val)
@@ -121,10 +77,10 @@ theorem circuitMoment_apply_entry {s n length : ℕ} (q k : ℕ)
 open scoped Matrix.Norms.L2Operator in
 /-- The independent-sampling formula holds on every input matrix, including entangled
 inputs, as an equality of matrices rather than a vectorized representation. -/
-theorem circuitMoment_apply {s n length : ℕ} (q k : ℕ)
+theorem prod_momentOp_apply {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
-    circuitMoment q k sites X =
+    (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod X =
       ∫ samples,
         let U := (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => U.val)
@@ -139,7 +95,7 @@ theorem circuitMoment_apply {s n length : ℕ} (q k : ℕ)
     (HasCompactSupport.of_compactSpace _)
     (μ := Measure.pi (fun _ : Fin length => haarProb (q ^ s)))
   ext I J
-  rw [circuitMoment_apply_entry]
+  rw [prod_momentOp_apply_entry]
   let L : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ →L[ℂ] ℂ :=
     LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ I J)
   exact L.integral_comp_comm hi
@@ -157,10 +113,12 @@ private theorem ofFn_rev_reverse {α : Type*} {length : ℕ} (f : Fin length →
 
 /-- Inverting the sampled unitary reverses the schedule: independent Haar gates
 have the same law as their inverses. This is the trace dual of the circuit channel. -/
-theorem dual_circuitMoment {s n length : ℕ} (q k : ℕ)
+theorem dual_prod_momentOp {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
-    MatrixMap.dual (circuitMoment q k sites) =
-      circuitMoment q k (fun i => sites i.rev) := by
+    let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
+    MatrixMap.dual (List.ofFn fun i => Φ (sites i)).prod =
+      (List.ofFn fun i => Φ (sites i.rev)).prod := by
+  dsimp only
   let μ := Measure.pi (fun _ : Fin length => haarProb (q ^ s))
   let reverseSamples : (Fin length → Matrix.unitaryGroup (Fin (q ^ s)) ℂ) →
       (Fin length → Matrix.unitaryGroup (Fin (q ^ s)) ℂ) := fun samples i => samples i.rev

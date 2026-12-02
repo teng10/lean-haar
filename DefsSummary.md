@@ -54,7 +54,7 @@ different ordering, so substitution requires the appropriate reindexing.
 ### TensorPower/Swap — 1 definition
 
 Source: [Swap.lean](LeanHaar/TensorPower/Swap.lean). `𝔽` and its entry/involution/trace
-laws are in the root namespace; tensor-product and partial-trace identities are under `SchurWeyl`.
+laws are in the root namespace; the tensor-product trace identity is under `SchurWeyl`.
 
 | Name | Role |
 | --- | --- |
@@ -246,8 +246,8 @@ setting distribution. The snapshots are the existing POVM effects;
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
 over outcomes. The expected-snapshot formula `integral_bornWeighted_snapshots` and
 Born-weighted unbiasedness follow under `[Fact (2 ≤ d)]`, stated for physical states
-in Physlib types. The calculation contracts the matrix-valued second moment with
-`ρ` using the scalar linear-functional interface. The finite tensor-of-endomorphisms
+in Physlib types. The calculation pairs the matrix-valued second moment with
+`ρ ⊗ E_ji` through the matrix trace. The finite tensor-of-endomorphisms
 model in SnapshotEnsemble is not formally instantiated by this continuous Haar model.
 
 ## Reusable circuits

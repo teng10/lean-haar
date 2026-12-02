@@ -42,10 +42,10 @@ The observation numbers are the project's labels.
 ## Implementation notes
 
 The two results about states are `HermitianMat`-valued Bochner integrals in Physlib's types.
-Their proof works entrywise in the computational basis, where the Born weight and the
-recorded snapshot are the two tensor factors of the second moment `SchurWeyl.momentChannel`.
-The trace-weighted entry is a scalar linear functional of that moment. Its entry formula
-holds for an arbitrary matrix in place of `ρ` and is kept as a private lemma.
+Their proof works entrywise in the computational basis. The Born-weighted entry
+`Tr(ρ S) S i j` is the trace pairing of the snapshot's tensor square `S ⊗ S` with
+`ρ ⊗ E_ji`, so `trace_mul_momentChannel` reads it off the summed second moment. The entry
+formula holds for an arbitrary matrix in place of `ρ` and is kept as a private lemma.
 -/
 
 noncomputable section
@@ -93,51 +93,41 @@ theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
 
 /-! ### The Haar-averaged snapshot -/
 
-/-- The Born-weighted entry is the first-factor contraction of the summed second moment:
-`∑ᵦ 𝔼[Tr(ρ Sᵦ) Sᵦᵢⱼ] = ∑ₐᶜ ρₐᶜ (∑ᵦ 𝔼[Sᵦ⊗Sᵦ])[(c,i),(a,j)]`. -/
-private theorem sum_integral_bornWeighted_snapshot (ρ : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
-    ∑ b : Fin d, ∫ U, (ρ * ((POVM.unitaryBasis U).mats b).mat).trace *
-        ((POVM.unitaryBasis U).mats b).mat i j ∂(haarProb d) =
-      ∑ p : Fin d × Fin d, ρ p.1 p.2 *
-        (∑ b : Fin d, momentChannel 2 (haarProb d)
-          (Matrix.piProd fun _ : Fin 2 => Matrix.single b b (1 : ℂ))) ![p.2, i] ![p.1, j] := by
-  let L : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ] ℂ :=
-    { toFun X := ∑ p : Fin d × Fin d, ρ p.1 p.2 * X ![p.2, i] ![p.1, j]
-      map_add' X Y := by simp [mul_add, Finset.sum_add_distrib]
-      map_smul' c X := by simp [Finset.mul_sum, mul_left_comm] }
-  have hL_apply (X : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
-      L X = ∑ p : Fin d × Fin d, ρ p.1 p.2 * X ![p.2, i] ![p.1, j] := rfl
-  have hL (S : Matrix (Fin d) (Fin d) ℂ) :
-      L (Matrix.piProd fun _ : Fin 2 => S) = (ρ * S).trace * S i j := by
-    rw [hL_apply]
-    simp [Matrix.piProd, Fin.prod_univ_two, Matrix.trace, Matrix.mul_apply,
-      Fintype.sum_prod_type, Finset.sum_mul, mul_assoc]
-  calc
-    _ = ∑ b : Fin d, L (momentChannel 2 (haarProb d)
-        (Matrix.piProd fun _ : Fin 2 => Matrix.single b b (1 : ℂ))) := by
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [linearMap_momentChannel]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
-      change (ρ * ((POVM.unitaryBasis U).mats b).mat).trace *
-        ((POVM.unitaryBasis U).mats b).mat i j =
-        L ((Matrix.piProd fun _ : Fin 2 => star (U : Matrix (Fin d) (Fin d) ℂ)) *
-          (Matrix.piProd fun _ : Fin 2 => Matrix.single b b (1 : ℂ)) *
-          (Matrix.piProd fun _ : Fin 2 => (U : Matrix (Fin d) (Fin d) ℂ)))
-      rw [← Matrix.piProd_mul, ← Matrix.piProd_mul, ← POVM.unitaryBasis_mats_mat]
-      exact (hL _).symm
-    _ = _ := by
-      rw [← _root_.map_sum, hL_apply]
+/-- The Born-weighted entry is a trace pairing with the snapshot's tensor square:
+`Tr(ρ S) S i j = Tr((ρ ⊗ E_ji)(S ⊗ S))`, because `Tr(E_ji S) = S i j`. -/
+private theorem trace_mul_mul_apply_eq_trace_piProd (ρ S : Matrix (Fin d) (Fin d) ℂ)
+    (i j : Fin d) :
+    (ρ * S).trace * S i j =
+      (Matrix.piProd ![ρ, Matrix.single j i (1 : ℂ)] * Matrix.piProd fun _ : Fin 2 => S).trace := by
+  rw [← Matrix.piProd_mul, Matrix.trace_piProd, Fin.prod_univ_two]
+  simp [Matrix.trace_single_mul]
 
 /-- Entry form of Observation 59 for an arbitrary matrix `ρ`:
-`∑ᵦ 𝔼[Tr(ρ Sᵦ) Sᵦ] = (Tr(ρ) I + ρ)/(d + 1)`. -/
+`∑ᵦ 𝔼[Tr(ρ Sᵦ) Sᵦ] = (Tr(ρ) I + ρ)/(d + 1)`. Pairing the summed second moment
+`(I + 𝔽)/(d + 1)` with `ρ ⊗ E_ji` gives the two terms. -/
 private theorem sum_integral_bornWeighted_snapshot_eq [Fact (2 ≤ d)]
     (ρ : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
     ∑ b : Fin d, ∫ U, (ρ * ((POVM.unitaryBasis U).mats b).mat).trace *
         ((POVM.unitaryBasis U).mats b).mat i j ∂(haarProb d) =
       ((d : ℂ) + 1)⁻¹ * (ρ.trace * (1 : Matrix (Fin d) (Fin d) ℂ) i j + ρ i j) := by
-  rw [sum_integral_bornWeighted_snapshot, unitarySnapshotMoment_two, smul_add,
-    contract_smul_id_add_smul_swap]
-  simp [Matrix.one_apply, mul_add]
+  have hb (b : Fin d) :
+      ∫ U, (ρ * ((POVM.unitaryBasis U).mats b).mat).trace *
+          ((POVM.unitaryBasis U).mats b).mat i j ∂(haarProb d) =
+        (Matrix.piProd ![ρ, Matrix.single j i (1 : ℂ)] * momentChannel 2 (haarProb d)
+          (Matrix.piProd fun _ : Fin 2 => Matrix.single b b (1 : ℂ))).trace := by
+    rw [trace_mul_momentChannel]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+    dsimp only
+    rw [← Matrix.piProd_mul, ← Matrix.piProd_mul, ← POVM.unitaryBasis_mats_mat]
+    exact trace_mul_mul_apply_eq_trace_piProd ρ _ i j
+  simp_rw [hb, ← Matrix.trace_sum, ← Matrix.mul_sum]
+  rw [unitarySnapshotMoment_two, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_one,
+    Matrix.trace_smul, Matrix.trace_add, Matrix.trace_mul_comm _ (𝔽 d), trace_swap_mul_piProd,
+    Matrix.trace_piProd, Fin.prod_univ_two]
+  by_cases h : i = j
+  · subst h
+    simp [Matrix.trace_mul_single]
+  · simp [Matrix.trace_mul_single, h, Ne.symm h]
 
 /-! ### Born-weighted Haar reconstruction -/
 

@@ -11,7 +11,7 @@ import Mathlib.Tactic
 # The swap matrix on two tensor factors
 
 `𝔽 d` exchanges the two coordinates of a configuration `Fin 2 → Fin d`.
-Its involution, trace, tensor-product contraction and partial-trace identities
+Its involution, trace and tensor-product contraction identities
 are shared by the second moment, QML and classical shadows. They use no Haar integral.
 -/
 
@@ -94,31 +94,5 @@ theorem trace_swap_mul_piProd (A : Fin 2 → Matrix (Fin d) (Fin d) ℂ) :
     (fun I : Fin 2 → Fin d => A 0 (I 1) (I 0) * A 1 (I 0) (I 1))
     (fun p : Fin d × Fin d => A 0 p.2 p.1 * A 1 p.1 p.2) (fun _ => rfl),
     Fintype.sum_prod_type, Finset.sum_comm]
-
-/-- Entrywise partial-trace identity
-`Tr₁((ρ ⊗ I) (a I + b 𝔽)) = a Tr(ρ) I + b ρ`, for arbitrary complex matrices `ρ`. -/
-theorem contract_smul_id_add_smul_swap (a b : ℂ)
-    (ρ : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
-    ∑ p : Fin d × Fin d, ρ p.1 p.2 *
-        (a • (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) + b • 𝔽 d)
-          ![p.2, i] ![p.1, j] =
-      a * ρ.trace * (if i = j then 1 else 0) + b * ρ i j := by
-  have h_id : ∑ p : Fin d × Fin d, ρ p.1 p.2 *
-      (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) ![p.2, i] ![p.1, j] =
-      ρ.trace * (if i = j then 1 else 0) := by
-    by_cases h : i = j <;> simp [Matrix.trace, Matrix.one_apply, Fintype.sum_prod_type,
-      funext_iff, Fin.forall_fin_two, h, eq_comm]
-  have h_swap : ∑ p : Fin d × Fin d, ρ p.1 p.2 *
-      𝔽 d ![p.2, i] ![p.1, j] = ρ i j := by
-    simp [swap_apply, Fintype.sum_prod_type, funext_iff, Fin.forall_fin_two,
-      and_comm, ite_and]
-  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
-  calc _ = a *
-        (∑ p : Fin d × Fin d, ρ p.1 p.2 *
-          (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) ![p.2, i] ![p.1, j]) +
-        b * ∑ p : Fin d × Fin d, ρ p.1 p.2 * 𝔽 d ![p.2, i] ![p.1, j] := by
-          rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-          exact Finset.sum_congr rfl fun p _ => by ring
-    _ = _ := by rw [h_id, h_swap, mul_assoc]
 
 end SchurWeyl

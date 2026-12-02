@@ -1,4 +1,4 @@
-import LeanHaar.Circuits.HaarMoment
+import LeanHaar.Moment
 import LeanHaar.Circuits.LocalGate
 import LeanHaar.Circuits.Layer
 import LeanHaar.Circuits.Circuit

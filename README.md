@@ -65,14 +65,15 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.Register` | Use Mathlib's `finFunctionFinEquiv.symm` for register coordinates; `Circuits.SitePermutation` supplies the site-permutation entry laws. |
 | `LeanHaar.Circuits.Schedule` | Use `(List.ofFn gates).reverse.prod`; circuit integration and append laws live in `LeanHaar.Circuits.Circuit`. |
 | `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is preserved in [deferred/MagicMonotone](deferred/MagicMonotone/README.md). |
+| `LeanHaar.Circuits.HaarMoment` | `LeanHaar.Moment`; the placed-Haar theorem names and statements are unchanged. |
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `localGate` constructs the local gate directly using Mathlib tensor/reindexing operations. |
-| `LeanHaar.SupportingDocs.VectorizedHaar` | Use `LeanHaar.Moment` for matrix channels and `LeanHaar.Circuits.HaarMoment` for placed-Haar laws. |
+| `LeanHaar.SupportingDocs.VectorizedHaar` | Use `LeanHaar.Moment` for matrix channels and placed-Haar laws. |
 | `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. `endVec` takes a matrix; convert an abstract operator with `LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)` first. Use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
 | `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and contraction laws. |
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | Use Mathlib’s `PiTensorProduct.map` for different factors and `diagAction` for repeated factors. Coordinate lemmas are in `LeanHaar.TensorPower.Matrix`; matrix tensor products/traces use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd`, with swap contractions in `LeanHaar.TensorPower.Swap`. |
-| `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; placed-Haar channel laws are in `LeanHaar.Circuits.HaarMoment`. |
+| `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; placed-Haar channel laws are in `LeanHaar.Moment`. |
 | `LeanHaar.SupportingDocs.TraceContractions`, `LeanHaar.Applications.ClassicalShadows.TraceContractions` | Observation 58 uses Mathlib tensor maps and trace functionals directly in `LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble`. |
 | `LeanHaar.SupportingDocs.DepolarizingChannel`, `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel` | Removed. Observation 59 is stated for physical states and no longer needs the inverse calculation. |
 | `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |

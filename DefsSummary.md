@@ -1,6 +1,6 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-01: **34 library modules,
+Verified against the working tree on 2026-12-02: **33 library modules,
 39 explicit definitions/abbreviations (33 public, 6 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
@@ -109,13 +109,15 @@ Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `momentChannel` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A Physlib-native channel on arbitrary matrices, with linearity in its type. |
+| `momentChannel` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
 
 Complete positivity needs only a finite measure. Probability normalization gives
 unitality, trace preservation and permutation fixation. Convolution reverses channel
 composition; `momentChannel_pi` identifies independent gate sampling with the product
 of the gate moments. Haar specialization has permutation-span membership, inverse-Gram
 coefficients for `k ≤ d`, absorption, idempotence and trace self-duality.
+The same file proves absorption, idempotence and self-duality for Haar measures
+pushed through continuous unitary homomorphisms, including local-gate placements.
 
 `momentChannel_eq_momentOp` identifies the Haar specialization with the existing
 operator moment in tensor-basis coordinates. Evaluated moments, QML, Haar shadows
@@ -256,13 +258,12 @@ model in SnapshotEnsemble is not formally instantiated by this continuous Haar m
 
 ## Reusable circuits
 
-The five modules expose three constructions. All are on arbitrary register sizes,
+The four modules expose three constructions. All are on arbitrary register sizes,
 local dimensions and copy counts; circuit schedules have uniform gate arity.
 
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
-| [HaarMoment](LeanHaar/Circuits/HaarMoment.lean) | — | Absorption, idempotence and trace self-duality for a continuous unitary placement. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitChannel` | Physlib `MatrixMap`: product of local Heisenberg Haar channels in schedule order, proved equal to the independently sampled physical circuit channel. |
 | [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Matrix of site-wise copy permutations used in the layer formula and trace factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |

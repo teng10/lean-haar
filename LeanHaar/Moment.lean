@@ -11,6 +11,7 @@ import Mathlib.MeasureTheory.Group.IntegralConvolution
 import Mathlib.MeasureTheory.Group.LIntegral
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Data.List.OfFn
+import Mathlib.Topology.Algebra.ContinuousMonoidHom
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.Analysis.CStarAlgebra.Matrix
 
@@ -44,7 +45,7 @@ open scoped Matrix ComplexOrder
 
 namespace SchurWeyl
 
-variable {d : ℕ}
+variable {d D : ℕ}
 
 /-- Each entry of `U ↦ (U†)⊗k X U⊗k` is continuous on the unitary group. -/
 private theorem continuous_momentChannel_entry (k : ℕ)
@@ -504,24 +505,11 @@ theorem momentChannel_haar_conj (k : ℕ)
         momentChannel k (haarProb d) X *
         (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) =
       momentChannel k (haarProb d) X := by
-  ext I J
-  let A := Matrix.piProd fun _ : Fin k => star (W : Matrix (Fin d) (Fin d) ℂ)
-  let B := Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)
-  rw [mul_momentChannel_mul, momentChannel_apply]
-  have hconj (U : Matrix.unitaryGroup (Fin d) ℂ) :
-      A * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) * B =
-      (Matrix.piProd fun _ : Fin k =>
-        star ((U * W : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) * X *
-        Matrix.piProd fun _ : Fin k =>
-          ((U * W : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) := by
-    simp only [A, B, Matrix.UnitaryGroup.mul_val, star_mul, Matrix.piProd_mul, Matrix.mul_assoc]
-  dsimp only [A, B] at hconj
-  simp_rw [hconj]
-  exact integral_mul_right_eq_self (μ := haarProb d)
-    (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J) W
+  have h := congrArg (fun Φ : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ => Φ X)
+    (momentChannel_mul_haar k (Measure.dirac W))
+  rw [momentChannel_dirac] at h
+  simpa only [Module.End.mul_apply, MatrixMap.conj_apply, Matrix.conjTranspose_piProd,
+    Matrix.conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose] using h
 
 /-- The Haar moment commutes with every unitary tensor power. -/
 theorem momentChannel_haar_comm (k : ℕ)
@@ -606,6 +594,68 @@ theorem dual_momentChannel_haar (k : ℕ) :
   apply momentChannel_congr
   rw [Unitary.star_eq_inv']
   exact Measure.map_inv_eq_self (haarProb d)
+
+/-! ### Haar averages along continuous unitary homomorphisms
+
+For `J : U(d) → U(D)`, `(haarProb d).map J` averages over the image of `J`.
+These laws need neither injectivity nor surjectivity of `J`.
+-/
+
+/-- A Haar average along a continuous placement absorbs each placed gate on the left. -/
+theorem conj_mul_momentChannel_map_haar (k : ℕ)
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ)
+    (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    MatrixMap.conj ((Matrix.piProd fun _ : Fin k => (J U).val)ᴴ) *
+      momentChannel k ((haarProb d).map J) = momentChannel k ((haarProb d).map J) := by
+  rw [← momentChannel_dirac, ← momentChannel_mconv]
+  apply momentChannel_congr
+  rw [← Measure.map_dirac' (f := J) J.continuous.measurable U]
+  calc
+    _ = (haarProb d ∗ₘ Measure.dirac U).map J :=
+      (Measure.map_mconv_monoidHom J.toMonoidHom J.continuous.measurable).symm
+    _ = _ := congrArg (fun μ => μ.map J) (haarProb_mconv _)
+
+/-- A Haar average along a continuous placement absorbs each placed gate on the right. -/
+theorem momentChannel_map_haar_mul_conj (k : ℕ)
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ)
+    (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    momentChannel k ((haarProb d).map J) *
+      MatrixMap.conj ((Matrix.piProd fun _ : Fin k => (J U).val)ᴴ) =
+        momentChannel k ((haarProb d).map J) := by
+  rw [← momentChannel_dirac, ← momentChannel_mconv]
+  apply momentChannel_congr
+  rw [← Measure.map_dirac' (f := J) J.continuous.measurable U]
+  calc
+    _ = (Measure.dirac U ∗ₘ haarProb d).map J :=
+      (Measure.map_mconv_monoidHom J.toMonoidHom J.continuous.measurable).symm
+    _ = _ := congrArg (fun μ => μ.map J) (mconv_haarProb _)
+
+/-- Averaging independent Haar gates from the same placement twice equals averaging once. -/
+theorem momentChannel_map_haar_idempotent (k : ℕ)
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
+    momentChannel k ((haarProb d).map J) * momentChannel k ((haarProb d).map J) =
+      momentChannel k ((haarProb d).map J) := by
+  rw [← momentChannel_mconv]
+  apply momentChannel_congr
+  calc
+    _ = (haarProb d ∗ₘ haarProb d).map J :=
+      (Measure.map_mconv_monoidHom J.toMonoidHom J.continuous.measurable).symm
+    _ = _ := congrArg (fun μ => μ.map J) (mconv_haarProb _)
+
+/-- Inversion invariance makes every placed Haar channel self-dual for the trace pairing. -/
+theorem dual_momentChannel_map_haar (k : ℕ)
+    (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
+    MatrixMap.dual (momentChannel k ((haarProb d).map J)) =
+      momentChannel k ((haarProb d).map J) := by
+  rw [dual_momentChannel]
+  apply momentChannel_congr
+  have hJ : Measurable J := J.continuous.measurable
+  rw [Measure.map_map continuous_star.measurable hJ]
+  have h : star ∘ J = J ∘ Inv.inv := by
+    funext U
+    simp [Unitary.star_eq_inv, map_inv]
+  rw [h, ← Measure.map_map hJ measurable_inv,
+    Measure.map_inv_eq_self]
 
 /-! ### Weingarten coefficients on matrices -/
 

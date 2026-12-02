@@ -6,7 +6,6 @@ import LeanHaar.Applications.QML.CostFunction
 import LeanHaar.Applications.QML.Observation56
 import LeanHaar.Applications.QML.Observation57
 import LeanHaar.Circuits.Circuit
-import LeanHaar.Circuits.HaarMoment
 import LeanHaar.Circuits.Layer
 import LeanHaar.Circuits.LocalGate
 import LeanHaar.Circuits.SitePermutation

@@ -134,7 +134,8 @@ build. The [library tests](../test/LeanHaarTest/Circuits.lean) check chronology,
 placement, independent samples, arbitrary matrix inputs, partial layers and the
 covering formula. They do not assert a circuit-design error bound.
 
-`HaarMoment` adds no definitions: it proves placed-Haar laws for a continuous
-unitary homomorphism. `Moment` owns the channel and matrix-view identities above. This follows
+`Moment` owns the channel, its Haar laws for continuous unitary homomorphisms,
+and the matrix-view identities above. The four circuit modules specialize this API
+to local gates, schedules, site permutations and layers. This follows
 the [cleanup guide](../ApplicationCleanupGuide.md#reconsider-the-proof-before-preserving-its-definitions):
 choose the mathematical argument first, then retain only the constructions it needs.

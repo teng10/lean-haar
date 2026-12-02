@@ -46,50 +46,34 @@ private theorem trace_commutator_sq (A B : Matrix (Fin d) (Fin d) ℂ) :
 /-- The Haar average of `Tr([H, U† O U]²)` for arbitrary matrices `O` and `H`.
 
 The swap trace identity turns the two quartic traces into contractions of
-`(U† O U)^{⊗2}` against `𝔽 (H ⊗ H)` and `𝔽 (H² ⊗ 1)`. -/
+`(U† O U)^{⊗2}` against `𝔽 (H ⊗ H)` and `𝔽 (H² ⊗ 1)`. Their combination
+`Y = 2 (𝔽 (H ⊗ H) - 𝔽 (H² ⊗ 1))` is paired with the second moment once. -/
 theorem haar_integral_trace_commutator_sq [Fact (2 ≤ d)]
     (O H : Matrix (Fin d) (Fin d) ℂ) :
     (∫ UA, (⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ *
       ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆).trace ∂haarProb d) =
       2 * cSwap d O * ((H.trace) ^ 2 - d * (H * H).trace) := by
-  let Y₁ := 𝔽 d * Matrix.piProd fun _ : Fin 2 => H
-  let Y₂ := 𝔽 d * Matrix.piProd ![H * H, 1]
+  let Y := (2 : ℂ) • (𝔽 d * Matrix.piProd (fun _ : Fin 2 => H) - 𝔽 d * Matrix.piProd ![H * H, 1])
   have hpt (UA : Matrix.unitaryGroup (Fin d) ℂ) :
       (⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ *
         ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆).trace =
-      2 * (Y₁ * Matrix.piProd fun _ : Fin 2 =>
-        star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val).trace -
-      2 * (Y₂ * Matrix.piProd fun _ : Fin 2 =>
+      (Y * Matrix.piProd fun _ : Fin 2 =>
         star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val).trace := by
     rw [trace_commutator_sq]
-    simp only [Y₁, Y₂, Matrix.mul_assoc, ← Matrix.piProd_mul, trace_swap_mul_piProd,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.one_mul]
-  have hint (Y : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
-      Integrable (fun UA : Matrix.unitaryGroup (Fin d) ℂ =>
-        (Y * Matrix.piProd fun _ : Fin 2 =>
-          star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val).trace) (haarProb d) := by
-    have h := integrable_linearMap_momentChannel 2 (haarProb d)
-      ((Matrix.traceLinearMap (Fin 2 → Fin d) ℂ ℂ).comp (LinearMap.mulLeft ℂ Y))
-      (Matrix.piProd fun _ : Fin 2 => O)
-    simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply, Matrix.traceLinearMap_apply,
-      ← Matrix.piProd_mul] using h
+    simp only [Y, Matrix.smul_mul, Matrix.sub_mul, Matrix.trace_smul, Matrix.trace_sub,
+      Matrix.mul_assoc, ← Matrix.piProd_mul, trace_swap_mul_piProd, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.one_mul, smul_eq_mul, mul_sub]
+  have hYtrace : Y.trace = 0 := by
+    simp only [Y, Matrix.trace_smul, Matrix.trace_sub, trace_swap_mul_piProd,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.mul_one, sub_self, smul_zero]
+  have hYswap : (𝔽 d * Y).trace = 2 * (H.trace ^ 2 - d * (H * H).trace) := by
+    simp only [Y, Matrix.mul_smul, Matrix.mul_sub, ← Matrix.mul_assoc, swap_swap, Matrix.one_mul,
+      Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_piProd, Fin.prod_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.trace_one, Fintype.card_fin,
+      smul_eq_mul, sq]
+    ring
   simp_rw [hpt]
-  rw [integral_sub ((hint Y₁).const_mul 2) ((hint Y₂).const_mul 2),
-    integral_const_mul, integral_const_mul,
-    haar_integral_trace_piProd_two, haar_integral_trace_piProd_two]
-  have hY₁trace : Y₁.trace = (H * H).trace := by
-    exact trace_swap_mul_piProd _
-  have hY₁swap : (𝔽 d * Y₁).trace = H.trace ^ 2 := by
-    simp only [Y₁, ← Matrix.mul_assoc, swap_swap, Matrix.one_mul,
-      Matrix.trace_piProd, Fin.prod_univ_two, sq]
-  have hY₂trace : Y₂.trace = (H * H).trace := by
-    simp only [Y₂, trace_swap_mul_piProd, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.mul_one]
-  have hY₂swap : (𝔽 d * Y₂).trace = d * (H * H).trace := by
-    simp only [Y₂, ← Matrix.mul_assoc, swap_swap, Matrix.one_mul,
-      Matrix.trace_piProd, Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.trace_one, Fintype.card_fin, mul_comm]
-  rw [hY₁trace, hY₁swap, hY₂trace, hY₂swap]
+  rw [haar_integral_trace_piProd_two, hYtrace, hYswap]
   ring
 
 end SchurWeyl

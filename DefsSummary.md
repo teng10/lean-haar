@@ -152,6 +152,7 @@ basis, vectorization or channel structure is defined here.
 | [TensorPower/PiProd](LeanHaar/TensorPower/PiProd.lean) | Bridge used by `Moment`, identifying diagonal actions with Physlib matrix tensor products and transferring commutation with copy-permutation matrices. |
 | [ForPhyslib/PiProd](LeanHaar/ForPhyslib/PiProd.lean) | Generic multiplication, identity and conjugate-transpose laws for Physlib’s `Matrix.piProd`. |
 | [Commutation](LeanHaar/Commutation.lean) | Permutation operators commute with diagonal tensor actions. |
+| [PermutationCentralizer](LeanHaar/PermutationCentralizer.lean) | Polarization and tensor-map spanning show that the permutation centralizer lies in the diagonal span, for all dimensions and tensor degrees. |
 | [SchurWeyl](LeanHaar/SchurWeyl.lean) | Centralizer equality between diagonal actions and the span of permutations. |
 | [Weingarten](LeanHaar/Weingarten.lean) | Gram-system solvability and the permutation trace/inner-product bridge. |
 
@@ -217,7 +218,9 @@ real-valuedness and the corresponding integrability facts.
 
 Source: [SnapshotEnsemble.lean](LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean),
 namespace `ClassicalShadows`. Inputs are explicit weights `w`, snapshots `S`, and,
-where needed, bijectivity of the measurement map.
+where needed, bijectivity of the measurement map. The outcome type is finite;
+`V` is not assumed finite-dimensional. Mathlib’s algebraic trace is zero when
+`V` has no finite basis, so the physical interpretation concerns finite-dimensional spaces.
 
 | Name | Type or operation |
 | --- | --- |

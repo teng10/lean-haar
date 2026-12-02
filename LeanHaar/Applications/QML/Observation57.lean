@@ -6,9 +6,8 @@ import LeanHaar.Applications.QML.CommutatorMoments
 # Observation 57: barren plateaus
 
 For two independent Haar-random unitaries `U_A`, `U_B`, a state `ρ` and traceless `O` and `H`,
-the gradient `∂C = i Tr[U_B ρ U_B† [H, U_A† O U_A]]` of the cost function has vanishing mean and
-variance `2d ((Tr ρ² - d⁻¹)/(d² - 1)) (Tr O² / (d² - 1)) Tr H²`, which is exponentially small in
-the number of qubits.
+the gradient expression `∂C = i Tr[U_B ρ U_B† [H, U_A† O U_A]]` has vanishing mean and
+square-moment difference `2d ((Tr ρ² - d⁻¹)/(d² - 1)) (Tr O² / (d² - 1)) Tr H²`.
 
 The statements retain the iterated Haar integrals in the order `U_A`, then `U_B`.
 The variance formula is the algebraic square-moment difference `𝔼[∂C²] - 𝔼[∂C]²`
@@ -22,7 +21,7 @@ open Matrix MeasureTheory SchurWeyl
 
 namespace QML
 
-/-- **Observation 57 (expectation of the gradient of the cost function).**
+/-- **Observation 57 (expectation of the gradient expression).**
 
 For two independent Haar-random unitaries `U_A`, `U_B` and arbitrary matrices
 `ρ`, `O`, and `H`, the gradient expression has vanishing mean. No normalization or
@@ -38,10 +37,10 @@ theorem observation57_expectation (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin
       LieAlgebra.matrix_trace_commutator_zero, mul_zero, zero_div, mul_zero]
   simp [hmean_inner]
 
-/-- **Observation 57 (variance of the gradient of the cost function).**
+/-- **Observation 57 (square-moment difference of the gradient expression).**
 
 For two independent Haar-random unitaries `U_A`, `U_B`, a state `ρ` (`Tr ρ = 1`) and traceless
-`O` and `H`, the gradient of the cost function has variance
+`O` and `H`, the gradient expression has square-moment difference
 `2d ((Tr ρ² - d⁻¹)/(d² - 1)) (Tr O² / (d² - 1)) Tr H²`. -/
 theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d) (Fin d) ℂ)
     (hρ : ρ.trace = 1) (hO : O.trace = 0) (hH : H.trace = 0) :

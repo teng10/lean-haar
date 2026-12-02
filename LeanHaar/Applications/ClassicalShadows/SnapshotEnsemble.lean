@@ -28,6 +28,8 @@ These are algebraic identities over an arbitrary field. In a physical finite pro
 `wₓ Tr(ρ Sₓ)`. For settings `a` sampled with probability `q a` and basis outcomes `b`,
 use `w (a, b) = q a`; these coefficients need not sum to one over the combined index.
 Positivity and completeness are not hypotheses of the algebraic identities below.
+Only the outcome type is assumed finite. There is no finite-dimensionality assumption
+on `V`; Mathlib’s algebraic trace is zero when `V` has no finite basis.
 
 Physlib's `POVM.measure` supplies probabilities in the physical model; `Observation59`
 uses their trace formula in the Haar average. The finite tensor sums here live in tensor

@@ -107,7 +107,7 @@ Haar channel laws, including averages through unitary homomorphisms, live in `Mo
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [Moments/k1Moment](../LeanHaar/Moments/k1Moment.lean) | Proves the first-moment trace-over-dimension formula, with `[NeZero d]`. | Supplies first-moment corollaries in `TraceMoments`, hence QML. |
-| [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments, the shadow-channel calculation in Observation 59, and two-copy sector formulas. |
+| [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments and the shadow-channel calculation in Observation 59. |
 | [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Gives the explicit fourth-moment formula, including two-qubit gates with `d = 4`. |
 | [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages and contracted formulas, with identity/swap coefficients bound locally. | Public corollaries used by QML; uses k1/k2, Physlib tensor traces and the swap trick. |
 

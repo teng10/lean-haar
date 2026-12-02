@@ -10,6 +10,23 @@ See [ModuleMap](docs/ModuleMap.md) for dependencies and
 [ApplicationCleanupGuide](ApplicationCleanupGuide.md) for review criteria.
 Implementation history and proposed work belong in review records.
 
+For the core-definition review, exclude `Applications/` and `Examples/`, but include
+reusable moments, circuits and Physlib support: **23 modules, 15 definitions/abbreviations
+(11 public, 4 private), and 11 explicit instances**.
+
+| Scope | Public definitions | Private helpers |
+| --- | ---: | ---: |
+| Root modules and `TensorPower/` | 7 | 1 |
+| `Moments/` | 1 | 3 |
+| `Circuits/` | 2 | 0 |
+| `ForPhyslib/` | 1 | 0 |
+
+The public names below identify objects in theorem statements or provide a reusable
+interface. Some are deliberately named specializations of Mathlib, not new structure.
+The four private names are proof conveniences, not mathematical primitives. Bases,
+coordinate equivalences and circuit channels can remain local bindings where no
+separate interface is needed.
+
 ## Core algebra and Haar integration
 
 ### TensorPower — 2 definitions
@@ -18,8 +35,8 @@ Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWey
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `permOp` | Representation of copy permutations on `TensorPower ℂ k (Fin d → ℂ)`. | Bundles the factor-permutation maps and their identity/composition laws; also supplies the group-algebra action used by DCT. |
-| `diagAction` | Monoid homomorphism sending an endomorphism to its tensor power. | Applies the same map to all copies; generally not additive in that map. |
+| `permOp` | Representation `σ ↦ Pσ`, sending `⊗ᵢ vᵢ` to `⊗ᵢ v(σ⁻¹(i))` on `TensorPower ℂ k (Fin d → ℂ)`. | Public: its multiplication/identity laws feed commutation and trace proofs; DCT actually uses the bundled `.asAlgebraHom` and `.asModule` interfaces. |
+| `diagAction` | Monoid homomorphism `g ↦ g⊗k` on arbitrary endomorphisms. | Public: this is the diagonal family in Schur–Weyl and polarization. `→*` is appropriate because multiplication is preserved; addition generally is not, and scaling has degree `k`. |
 
 The tensor space is Mathlib’s `TensorPower ℂ k (Fin d → ℂ)`.
 The sets in the centralizer statements use `Set.range (permOp d)` and
@@ -42,12 +59,16 @@ Source: [Vectorization.lean](LeanHaar/TensorPower/Vectorization.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `endVec` | Linear equivalence `Matrix m n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (m × n)` for finite row and column types. | Supplies vectorization, its inverse, and the trace/inner-product bridge. |
+| `endVec` | Linear equivalence `Matrix m n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (m × n)` for finite row and column types. | Public shared coordinate bridge: the inverse and linearity serve matrix/vector conversion, while the Euclidean inner product lets Gram and adjoint proofs use Hilbert–Schmidt geometry. |
 
 The coordinates satisfy `endVec X (i,j) = X i j`, with inner product `Tr(X† Y)`.
 Abstract operators are converted to matrices explicitly before vectorization. Mathlib's `Matrix.vec` uses a
 different ordering, so substitution requires the appropriate reindexing.
 `endVec.symm`, `map_sum` and `map_smul` provide the inverse and linearity interface.
+This composes existing Mathlib equivalences; keeping its name fixes the shared
+row–column convention. It vectorizes a matrix, not a channel. In `Moment`,
+`transfer_endVec` proves `T(Φ) vec(X) = vec(Φ(X))`, and `choi_conj_endVec` proves
+`J(X ↦ K X K†) = vec(K) vec(K)†` in Physlib's Choi convention.
 
 ### TensorPower/Swap — 1 definition
 
@@ -56,10 +77,10 @@ laws are in the root namespace; the tensor-product trace identity is under `Schu
 
 | Name | Role |
 | --- | --- |
-| `𝔽` | Matrix of the coordinate swap on `Fin 2 → Fin d`, defined by Mathlib's permutation matrix. Its laws support the second moment and its trace contractions. |
+| `𝔽` | Two-copy swap: `v ⊗ w ↦ w ⊗ v`, represented on configurations `Fin 2 → Fin d`. A named specialization of Mathlib's permutation matrix, kept public because identity/swap formulas and their trace contractions use this standard mathematical object. |
 
 Tensor products of matrices use Physlib's `Matrix.piProd`; its trace is the product
-of the factor traces. The swap trick is `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`.
+of the factor traces. The swap trick is `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`. The name adds no structure; its justification is readable shared formulas and a focused set of laws.
 
 ### DCT — 1 private abbreviation
 
@@ -67,11 +88,14 @@ Source: [DCT.lean](LeanHaar/DCT.lean).
 
 | Name | Role |
 | --- | --- |
-| `PermModule` | Abbreviation for the group-algebra module supplied by `(permOp d).asModule`. |
+| `PermModule` | Private abbreviation for `(permOp d).asModule`, Mathlib's tensor space carrying the induced `ℂ[Sₖ]`-module structure. |
 
 The proof uses `Representation.asAlgebraHom` for the group-algebra action.
 Its semisimplicity and density helpers are private theorems. The final proof locally
 constructs the endomorphism over the commutant needed for density.
+`PermModule` is optional shorthand across these proof signatures, not a new
+construction. Its private `abbrev` keeps the underlying Mathlib structure visible
+to instance inference without exposing another public object.
 
 ### WeingartenInverse — 1 definition
 
@@ -79,11 +103,14 @@ Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `weingartenGram` | Matrix of trace pairings between permutation operators. | Its inverse gives the unique coefficient vector when `k ≤ d`. |
+| `weingartenGram` | `G[σ,π] = Tr(Pσ⁻¹ Pπ)`, indexed by pairs of permutations. | Public: solvability, invertibility, explicit fourth moments and covering-layer formulas all concern this matrix. Its inverse gives unique coefficients when `k ≤ d`. |
 
 The right-hand side of the coefficient system is the trace pairing
 `LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O)`. Vectorized formulas express
 the same pairing through `inner` and `endVec`.
+`weingartenGram_eq_gram` identifies this named matrix with Mathlib's `Matrix.gram`,
+so generic Gram theory is reused. The general entry-count theorem counts fixed
+configurations; the cycle-count power formula is proved separately for `k = 4`.
 
 ### Haar — 1 definition
 
@@ -91,10 +118,10 @@ Source: [Haar.lean](LeanHaar/Haar.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `haarProb` | `Measure` on the unitary group, normalized to total mass one. | The sampling law for Haar integrals. |
+| `haarProb` | Mathlib Haar measure on `U(d)`, normalized on the whole compact group. | Public named sampling law. `Measure` fits integration and pushforward APIs; separate instances certify probability normalization and invariance. |
 
-Haar also supplies regularity, right/inverse invariance and integrability of
-continuous functions. Its unitary-density argument extends commutation from
+Haar also supplies regularity, right/inverse invariance and a named integrability
+lemma for continuous complex-valued functions. Its unitary-density argument extends commutation from
 unitary tensor powers to all endomorphism tensor powers. It uses only Mathlib.
 
 ### Moment — 1 definition
@@ -104,6 +131,12 @@ Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
 | Name | Type or operation | Role |
 | --- | --- | --- |
 | `momentOp` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
+
+`MatrixMap` is Physlib's complex-linear-map interface, not a new channel type.
+Bundling linearity is used by channel products, trace duality, transfer/Choi views
+and complete-positivity statements. Complete positivity, unitality and trace preservation are proved separately.
+The measure parameter supports both Haar and circuit ensembles without another
+moment definition; the tensor-power matrix `V` stays a local `let`.
 
 Complete positivity needs only a finite measure. Probability normalization gives
 unitality, trace preservation and permutation fixation. Convolution reverses channel
@@ -146,15 +179,19 @@ Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4
 
 | Name | Role and scope |
 | --- | --- |
-| `ctIdx` (private) | Natural-number encoding of the five cycle types. |
-| `Pden` (private) | Polynomial denominator factor in the fourth-order rational formula. |
-| `wgNum` (private) | Numerator selected by a natural-number cycle tag; other tags use its default branch. |
-| `wgVal` | Explicit fourth-order Weingarten rational formula. |
+| `ctIdx` (private) | Encodes `(4)`, `(3,1)`, `(2,2)`, `(2,1,1)`, `(1,1,1,1)` as `0,…,4` for the finite inversion tables. A proof encoding, not a public notion of cycle type; `ctIdx_lt` supplies its bound. |
+| `Pden` (private) | `P(d) = (d−3)(d−2)(d−1)(d+1)(d+2)(d+3)`. Pure shorthand shared by the rational formula and denominator-nonvanishing proofs; no separate public meaning. |
+| `wgNum` (private) | Selects one of five numerator polynomials by the cycle tag, separating finite counting from polynomial algebra. The natural-number/default-branch implementation is private proof machinery. |
+| `wgVal` | Public formula `wgNum (ctIdx σ) d / (d² * Pden d)`. It is the object certified by `inv_weingartenGram_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
 
 Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients
 `∑σ wgVal d (π⁻¹σ) · Tr(Pσ⁻¹ X)`. Its proof uses the inverse-Gram formula.
-Lean division is total; the Haar identity is proved under `4 ≤ d`.
+The complex dimension argument permits polynomial/rational manipulation; natural
+dimensions enter the Haar theorem. Lean division is total; the Haar identity is
+proved under `4 ≤ d`. There are no other active library consumers of `wgVal`
+outside this module. The three private helpers organize this particular proof;
+their current usefulness does not make them indispensable to another proof route.
 
 | Module with no definitions | Main role |
 | --- | --- |
@@ -219,11 +256,13 @@ Source: [POVM.lean](LeanHaar/ForPhyslib/POVM.lean), namespace `POVM`.
 
 | Name | Role |
 | --- | --- |
-| `unitaryBasis` | POVM of a unitarily rotated orthonormal basis, for any finite index type. |
+| `unitaryBasis` | Public constructor for the existing Physlib `POVM` type, with effects `U† E_bb U` for computational-basis projectors `E_bb` and any finite basis index. It packages positivity and completeness, enabling the existing `POVM.measure` Born probabilities. |
 
 The module extends Physlib using only its APIs. Effect-matrix, continuity and
 Born trace lemmas support the shadow application. These are local contribution
-candidates, not upstream Physlib declarations.
+candidates, not upstream Physlib declarations. This measurement construction is
+independent of Haar averaging and belongs to the reusable Physlib-extension layer,
+not to the algebraic Schur–Weyl core; classical shadows is its current consumer.
 
 ### Observation59 — 1 definition
 
@@ -252,10 +291,17 @@ uniform gate arity.
 
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
-| [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
-| [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws for products of local `momentOp` channels, named with theorem-local `let` bindings. |
-| [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Matrix of site-wise copy permutations used in the layer formula and trace factorization. |
+| [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Public continuous homomorphism `U(qˢ) →ₜ* U(qⁿ)`: after regrouping coordinates, `U ↦ U ⊗ I`. Multiplication supports gate composition, and continuity supports measure pushforwards and Haar-image laws. |
+| [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws. Statements bind the per-gate channel as `Φ` and use `(List.ofFn fun i => Φ (sites i)).prod`; neither needs another public definition. |
+| [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Public matrix family: independently permute the `k` copies at each physical site `j` by `g j`. These are the operators in the layer formula; their adjoint, multiplication and factorized trace laws form the interface. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
+
+For configurations `x,y`, `localGate` has entry
+`U[x restricted to sites, y restricted to sites]` when their complementary coordinates
+agree, and zero otherwise. `sitePerm` instead has entry one exactly when
+`I[c,j] = J[(g j)⁻¹(c),j]` for every copy `c` and physical site `j`.
+The first embeds a physical gate; the second rearranges copies of individual sites.
+A constant `g` recovers the global copy-permutation matrix (`sitePerm_const`).
 
 Coordinate regrouping stays local to `localGate` and `sitePerm`. Placement uses
 Mathlib's `Unitary.map` to inherit the unitary-group laws. Site-permutation overlaps

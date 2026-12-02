@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-12-02: **33 library modules**, plus the library
+Current working-tree structure, 2026-12-02: **32 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -82,7 +82,7 @@ flowchart TD
 | Module | What it does | Why it is needed / where it is used |
 | --- | --- | --- |
 | [TensorPower](../LeanHaar/TensorPower.lean) | Defines `TensV`, factor permutations (`permAction`, `permOp`) and tensor powers of maps (`diagAction`). | Supplies the operators used throughout the library. Operator sets use Mathlib’s `Set.range` directly. |
-| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries and the trace of the identity. Proves the entries of Mathlib’s `PiTensorProduct.map` for different factor maps. | Identifies abstract operators with matrices, including copy permutations, using only Mathlib. |
+| [TensorPower/Matrix](../LeanHaar/TensorPower/Matrix.lean) | Defines the tensor basis, uses Mathlib’s `LinearMap.toMatrix` / `Matrix.toLin` for coordinates, and proves action entries. | Identifies abstract operators with matrices, including copy permutations, using only Mathlib. |
 | [TensorPower/PiProd](../LeanHaar/TensorPower/PiProd.lean) | Identifies diagonal tensor actions with `Matrix.piProd` and transfers their commutation with copy-permutation matrices. | Physlib bridge used by Moment; imports Matrix and Commutation, while the abstract core remains Mathlib-only. |
 | [TensorPower/Vectorization](../LeanHaar/TensorPower/Vectorization.lean) | Defines matrix row–column `endVec` for arbitrary finite row and column types, with its entry/inner-product laws. | Uses only Mathlib; supports Weingarten and the optional transfer/Choi views of circuit channels. |
 | [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-copy swap matrix and proves its entries, involution, trace, swap trick and partial-trace contraction. | Supports `k2Moment`, QML and shadows directly on matrices. It uses Physlib’s `Matrix.piProd` through `ForPhyslib/PiProd`, plus Mathlib. |
@@ -191,16 +191,14 @@ probabilistic interpretation is additional work.
 ```mermaid
 flowchart TD
   T["Mathlib tensor maps + trace"] --> F["SnapshotEnsemble<br/>finite algebra / Observation 58"]
-  P["ForPhyslib/POVM"] --> U["UnitarySnapshots<br/>physical Haar protocol"]
-  U --> O["Observation59<br/>expected snapshot and unbiasedness"]
+  P["ForPhyslib/POVM"] --> O["Observation59<br/>Haar shadow, expected snapshot and unbiasedness"]
   K["k2Moment"] --> O
 ```
 
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
 | [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities using Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
-| [UnitarySnapshots](../LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean) | Defines `haarShadow` from Physlib’s existing POVM effects. | Provides the reconstructed sample; the POVM API supplies the snapshot and Born probability directly. |
-| [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Contracts the matrix `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and show reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
+| [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Defines `haarShadow` from Physlib’s existing POVM effects, contracts the matrix `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and shows reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
 
 There is intentionally no arrow from Observation 58's finite tensor model to the Haar
 proof: no formal identification between these two models is asserted. The finite
@@ -220,7 +218,7 @@ has not been evaluated. Generic circuit tests remain active.
 | Module | What it does | Why it is kept |
 | --- | --- | --- |
 | [ForPhyslib/PiProd](../LeanHaar/ForPhyslib/PiProd.lean) | Proves factorwise multiplication, identity and conjugate-transpose laws for Physlib’s `Matrix.piProd`. | Depends only on Physlib/Mathlib; used by the tensor-coordinate bridge and Moment and intended for Physlib contribution. |
-| [ForPhyslib/POVM](../LeanHaar/ForPhyslib/POVM.lean) | Extends Physlib's existing POVM with unitary-basis measurement, the continuity of its effects and its Born trace formula. | Shared physical measurement support for `UnitarySnapshots` and `Observation59`; intended for Physlib, but not yet upstream. |
+| [ForPhyslib/POVM](../LeanHaar/ForPhyslib/POVM.lean) | Extends Physlib's existing POVM with unitary-basis measurement, the continuity of its effects and its Born trace formula. | Physical measurement support for `Observation59`; intended for Physlib, but not yet upstream. |
 | [Examples/UnitaryCommutant](../LeanHaar/Examples/UnitaryCommutant.lean) | Proves the two-dimensional unitary commutant result through an irreducible representation. | Retains a distinct elementary Schur-lemma example; not used by core `SchurWeyl`. |
 | [Examples/PauliTwirling](../LeanHaar/Examples/PauliTwirling.lean) | Computes a finite Pauli average of a Bloch-form matrix. | Retains the standalone finite-twirling example. It is neither the Haar theorem nor a Pauli-shadow protocol. |
 | [Examples/EulerAngleIntegral](../LeanHaar/Examples/EulerAngleIntegral.lean) | Evaluates an unnormalized sine-weighted coordinate integral. | Retains the explicit integration example. Its measure is not proved equal to `haarProb`. |

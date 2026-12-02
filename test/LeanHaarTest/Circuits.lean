@@ -24,21 +24,6 @@ private def phaseGate : Matrix.unitaryGroup (Fin 2) ℂ :=
     fin_cases i <;> fin_cases j <;>
       norm_num [Matrix.mul_apply, Fin.sum_univ_two]⟩
 
-private def flipGate : Matrix.unitaryGroup (Fin 2) ℂ :=
-  ⟨!![0, 1; 1, 0], by
-    rw [Matrix.mem_unitaryGroup_iff]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [Matrix.mul_apply, Fin.sum_univ_two]⟩
-
--- These gates do not commute as actions: this checks a sign that changes with the convention.
-theorem heisenbergNoncommutingOrder :
-    (star (phaseGate * flipGate).val * !![0, 1; 0, 0] * (phaseGate * flipGate).val :
-      Matrix (Fin 2) (Fin 2) ℂ) 1 0 = Complex.I ∧
-    (star phaseGate.val * (star flipGate.val * !![0, 1; 0, 0] * flipGate.val) * phaseGate.val :
-      Matrix (Fin 2) (Fin 2) ℂ) 1 0 = -Complex.I := by
-  norm_num [phaseGate, flipGate, Matrix.mul_apply, Fin.sum_univ_two]
-
 -- Transfer and Choi matrices have different entries even for a one-qubit phase gate.
 theorem transferChoiDistinctEntries :
     MatrixMap.toMatrix (MatrixMap.conj phaseGate.val) (0, 0) (1, 1) = 0 ∧

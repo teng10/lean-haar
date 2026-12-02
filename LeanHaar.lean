@@ -1,6 +1,5 @@
 import LeanHaar.Applications.ClassicalShadows.Observation59
 import LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble
-import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots
 import LeanHaar.Applications.QML.CommutatorMoments
 import LeanHaar.Applications.QML.CostFunction
 import LeanHaar.Applications.QML.Observation56

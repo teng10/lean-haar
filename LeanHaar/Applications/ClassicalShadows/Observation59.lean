@@ -3,7 +3,7 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Moments.k2Moment
-import LeanHaar.Applications.ClassicalShadows.UnitarySnapshots
+import LeanHaar.ForPhyslib.POVM
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
@@ -15,15 +15,20 @@ expected snapshot is `𝔼_U ∑_b p(b | U, ρ) U† |b⟩⟨b| U`, with Born pr
 `p(b | U, ρ) = Tr(ρ U† |b⟩⟨b| U)`. The project's **Observation 59** evaluates it as
 `(I + ρ)/(d + 1)`, so the sample `(d + 1) U† |b⟩⟨b| U - I` has expectation `ρ`.
 
-`POVM.unitaryBasis` supplies the snapshots; `UnitarySnapshots` defines the `haarShadow` estimator. This file
+`POVM.unitaryBasis` supplies the snapshots and their Born probabilities. This file
 specializes `k2_moment` to the computational-basis projectors and evaluates the average for
-`d ≥ 2`. The final corollary `haarShadow_unbiased` combines that calculation with Physlib
-Born-probability normalization to recover the input state in expectation.
+`d ≥ 2`. It then defines the `haarShadow` estimator, and the final corollary
+`haarShadow_unbiased` combines the calculation with Physlib Born-probability normalization
+to recover the input state in expectation.
 
 For the protocol, see Huang, Kueng, and Preskill, *Predicting Many Properties of a Quantum
 System from Very Few Measurements*, *Nature Physics* 16, 1050–1057 (2020)
 ([arXiv:2002.08953](https://arxiv.org/abs/2002.08953)).
 The observation numbers are the project's labels.
+
+## Main definitions
+
+* `ClassicalShadows.haarShadow`: the reconstructed sample `(d + 1) U† |b⟩⟨b| U - I`.
 
 ## Main results
 
@@ -188,6 +193,12 @@ theorem integral_bornWeighted_snapshots [Fact (2 ≤ d)] (ρ : MState (Fin d)) :
     exact integrable_haarProb_of_continuous
       ((continuous_apply_apply i j).comp
         (HermitianMat.continuous_mat.comp (continuous_bornWeighted_snapshot ρ b)))
+
+/-- The reconstructed snapshot `(d + 1) U†|b⟩⟨b|U - I` for a global Haar basis measurement,
+where `U†|b⟩⟨b|U` is the POVM effect `(POVM.unitaryBasis U).mats b`. The setting and observed
+outcome determine the estimate; the unknown state does not. It need not be positive. -/
+def haarShadow (U : Matrix.unitaryGroup (Fin d) ℂ) (b : Fin d) : HermitianMat (Fin d) ℂ :=
+  ((d : ℝ) + 1) • (POVM.unitaryBasis U).mats b - 1
 
 /-- The Born-weighted expectation of the Haar shadow equals the unknown input state.
 The integral samples the basis with `haarProb`; the inner sum samples its Born outcome. -/

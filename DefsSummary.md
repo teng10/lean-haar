@@ -1,6 +1,6 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-02: **33 library modules,
+Verified against the working tree on 2026-12-02: **32 library modules,
 39 explicit definitions/abbreviations (33 public, 6 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
@@ -219,20 +219,6 @@ assert a probabilistic variance theorem.
 `sum_smul_invChannel_eq` and `sum_mul_observableEstimator_eq` provide algebraic
 reconstruction and observable-mean identities under bijectivity.
 
-### UnitarySnapshots — 1 definition
-
-Source: [UnitarySnapshots.lean](LeanHaar/Applications/ClassicalShadows/UnitarySnapshots.lean).
-
-| Name | Type or operation | Role |
-| --- | --- | --- |
-| `haarShadow` | Hermitian matrix `(d + 1) S(U,b) − I`. | Reconstructed sample; need not be positive and is not an `MState`. |
-
-`POVM.unitaryBasis U` supplies the conditional measurement for each setting.
-Physlib's `POVM.measure` supplies Born probabilities and `haarProb` supplies the
-setting distribution. The snapshots are the existing POVM effects;
-`POVM.measure_eq_trace` gives their Born trace formula directly. This module
-defines only the reconstruction and imports no computed moment formula.
-
 ### ForPhyslib/POVM — 1 definition
 
 Source: [POVM.lean](LeanHaar/ForPhyslib/POVM.lean), namespace `POVM`.
@@ -245,10 +231,18 @@ The module extends Physlib using only its APIs. Effect-matrix, continuity and
 Born trace lemmas support the shadow application. These are local contribution
 candidates, not upstream Physlib declarations.
 
-### Observation59 — no definitions
+### Observation59 — 1 definition
 
 Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation59.lean).
 
+| Name | Type or operation | Role |
+| --- | --- | --- |
+| `haarShadow` | Hermitian matrix `(d + 1) S(U,b) − I`. | Reconstructed sample; need not be positive and is not an `MState`. |
+
+`POVM.unitaryBasis U` supplies the conditional measurement for each setting.
+Physlib's `POVM.measure` supplies Born probabilities and `haarProb` supplies the
+setting distribution. The snapshots are the existing POVM effects;
+`POVM.measure_eq_trace` gives their Born trace formula directly.
 `unitarySnapshotMoment_two` applies `k2_moment` to projector tensor squares and sums
 over outcomes. The expected-snapshot formula `integral_bornWeighted_snapshots` and
 Born-weighted unbiasedness follow under `[Fact (2 ≤ d)]`, stated for physical states

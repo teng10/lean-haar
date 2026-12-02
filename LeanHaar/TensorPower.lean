@@ -68,11 +68,6 @@ multiplicative monoid `End(V)`. Given `g : End(V)`, it acts as `g` on each tenso
 noncomputable def diagAction (d k : ℕ) : Module.End ℂ (Fin d → ℂ) →* Module.End ℂ (TensV d k) :=
   PiTensorProduct.mapMonoidHom.comp (Pi.constMonoidHom (Fin k) _)
 
-/-- `diagAction g` is `PiTensorProduct.map` of the constant family at `g`. Deliberately not a
-`simp` lemma: unfolding the bundled homomorphism hides the `diagAction`-level rewrites. -/
-theorem diagAction_apply (g : Module.End ℂ (Fin d → ℂ)) :
-    diagAction d k g = PiTensorProduct.map (fun _ : Fin k ↦ g) := rfl
-
 /-- Behavior of `diagAction` on elementary tensors. -/
 theorem diagAction_tprod (g : Module.End ℂ (Fin d → ℂ)) (v : Fin k → (Fin d → ℂ)) :
     diagAction d k g (PiTensorProduct.tprod ℂ v) =

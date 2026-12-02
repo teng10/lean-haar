@@ -660,7 +660,9 @@ theorem dual_momentChannel_map_haar (k : ℕ)
 /-! ### Weingarten coefficients on matrices -/
 
 /-- For every `d,k`, the Haar moment has permutation coefficients satisfying
-`Tr(P_{σ⁻¹} X) = ∑π cπ G[σ,π]`. No stable-range hypothesis is needed for existence. -/
+`Tr(P_{σ⁻¹} X) = ∑π cπ G[σ,π]`. No stable-range hypothesis is needed for existence.
+The coefficients come from P1 (`momentChannel_haar_mem_span`), and the equations from P2
+(`trace_permMatrix_mul_momentChannel`) and the Gram entries `G[σ,π] = Tr(P_{σ⁻¹} Pπ)`. -/
 theorem weingarten_momentChannel_haar (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
@@ -669,25 +671,12 @@ theorem weingarten_momentChannel_haar (k : ℕ)
       ∀ σ, ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * X).trace =
         ∑ π, c π * weingartenGram d k σ π := by
-  have htr (σ : Equiv.Perm (Fin k))
-      (Y : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-      LinearMap.trace ℂ (TensV d k)
-          (permOp d σ⁻¹ ∘ₗ Matrix.toLin (tensorBasis d k) (tensorBasis d k) Y) =
-        ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-          Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * Y).trace := by
-    rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k),
-      LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
-      LinearMap.toMatrix_toLin, toMatrix_permOp]
-  obtain ⟨c, hM, hc⟩ := weingarten_moment_decomposition_of_props
-    (Matrix.toLin (tensorBasis d k) (tensorBasis d k) X)
-    (Matrix.toLin (tensorBasis d k) (tensorBasis d k) (momentChannel k (haarProb d) X))
-    (toLin_momentChannel_haar_mem_span k X)
-    (fun σ => by rw [htr, htr, trace_permMatrix_mul_momentChannel])
-  refine ⟨c, ?_, fun σ => ?_⟩
-  · have h := congrArg (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)) hM
-    simpa only [LinearMap.toMatrix_toLin, map_sum, map_smul, toMatrix_permOp] using h
-  · rw [← htr]
-    exact hc σ
+  obtain ⟨c, hc⟩ :=
+    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentChannel_haar_mem_span k X)
+  refine ⟨c, hc.symm, fun σ => ?_⟩
+  rw [← trace_permMatrix_mul_momentChannel k (haarProb d) σ⁻¹ X, ← hc, Matrix.mul_sum,
+    Matrix.trace_sum]
+  simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, weingartenGram_eq_trace_permMatrix]
 
 /-- In the stable range `k ≤ d`, `M_H(X) = ∑π (G⁻¹ b)π Pπ`, where
 `G = weingartenGram d k` and `bσ = Tr(P_{σ⁻¹} X)`. -/

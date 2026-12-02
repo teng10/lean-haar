@@ -31,7 +31,7 @@ Positivity and completeness are not hypotheses of the algebraic identities below
 
 Physlib's `POVM.measure` supplies probabilities in the physical model; `Observation59`
 uses their trace formula in the Haar average. The finite tensor sums here live in tensor
-products of endomorphisms, whereas `SchurWeyl.momentChannel` averages matrices indexed
+products of endomorphisms, whereas `SchurWeyl.momentOp` averages matrices indexed
 by copy configurations. No identification between these tensor models is assumed.
 -/
 

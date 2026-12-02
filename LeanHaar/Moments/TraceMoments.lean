@@ -35,7 +35,7 @@ theorem haar_integral_trace_conj [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) 
       (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * U.val * O).trace := by
     simp only [← Matrix.piProd_mul, Matrix.trace_piProd, Fin.prod_univ_one]
     exact Matrix.trace_mul_comm _ _
-  have h := trace_mul_momentChannel 1 (haarProb d)
+  have h := trace_mul_momentOp 1 (haarProb d)
     (Matrix.piProd fun _ : Fin 1 => O) (Matrix.piProd fun _ : Fin 1 => ρ)
   simp_rw [hpt] at h
   rw [← h, k1_moment]
@@ -52,8 +52,8 @@ def cSwap (d : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
   ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
 
 /-- The tensor-square average is `𝔼_U [(U† M U)^{⊗2}] = cId · 1 + cSwap · 𝔽`. -/
-theorem momentChannel_piProd_two [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ) :
-    momentChannel 2 (haarProb d) (Matrix.piProd fun _ : Fin 2 => M) =
+theorem momentOp_piProd_two [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ) :
+    momentOp 2 (haarProb d) (Matrix.piProd fun _ : Fin 2 => M) =
       cId d M • 1 + cSwap d M • 𝔽 d := by
   rw [k2_moment]
   simp only [trace_swap_mul_piProd, Matrix.trace_piProd, Fin.prod_univ_two, cId, cSwap, sq]
@@ -66,9 +66,9 @@ theorem haar_integral_trace_piProd_two [Fact (2 ≤ d)]
     (∫ U, (Y * Matrix.piProd fun _ : Fin 2 =>
       star (U : Matrix (Fin d) (Fin d) ℂ) * M * U.val).trace ∂haarProb d) =
       cId d M * Y.trace + cSwap d M * (𝔽 d * Y).trace := by
-  have h := trace_mul_momentChannel 2 (haarProb d) Y (Matrix.piProd fun _ : Fin 2 => M)
+  have h := trace_mul_momentOp 2 (haarProb d) Y (Matrix.piProd fun _ : Fin 2 => M)
   simp only [← Matrix.piProd_mul] at h
-  rw [← h, momentChannel_piProd_two]
+  rw [← h, momentOp_piProd_two]
   simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_add,
     Matrix.trace_smul, smul_eq_mul]
   rw [Matrix.trace_mul_comm Y (𝔽 d)]

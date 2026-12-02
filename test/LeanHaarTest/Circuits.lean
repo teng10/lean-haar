@@ -41,15 +41,15 @@ theorem transferChoiDistinctEntries :
 
 -- Physical gates act in listed order; the Heisenberg channel composes in reverse order.
 theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
-    circuitChannel q k ![first, second] =
-      momentChannel k ((haarProb (q ^ s)).map (localGate q first)) *
-        momentChannel k ((haarProb (q ^ s)).map (localGate q second)) := by
-  simp [circuitChannel, List.ofFn_succ]
+    circuitMoment q k ![first, second] =
+      momentOp k ((haarProb (q ^ s)).map (localGate q first)) *
+        momentOp k ((haarProb (q ^ s)).map (localGate q second)) := by
+  simp [circuitMoment, List.ofFn_succ]
 
 -- Reversal holds without disjointness, including repeated or overlapping placements.
 theorem twoGateDual {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
-    (circuitChannel q k ![first, second]).dual = circuitChannel q k ![second, first] := by
-  rw [dual_circuitChannel]
+    (circuitMoment q k ![first, second]).dual = circuitMoment q k ![second, first] := by
+  rw [dual_circuitMoment]
   congr 1
   funext i
   fin_cases i <;> rfl
@@ -58,24 +58,24 @@ theorem twoGateDual {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
 theorem circuitTransferAdjoint {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
     (Matrix.toEuclideanCLM (𝕜 := ℂ)
-      (MatrixMap.toMatrix (circuitChannel q k sites))).adjoint =
+      (MatrixMap.toMatrix (circuitMoment q k sites))).adjoint =
       Matrix.toEuclideanCLM (𝕜 := ℂ)
-        (MatrixMap.toMatrix (circuitChannel q k (fun i => sites i.rev))) := by
+        (MatrixMap.toMatrix (circuitMoment q k (fun i => sites i.rev))) := by
   ext x
   obtain ⟨X, rfl⟩ := endVec.surjective x
-  rw [adjoint_transfer_endVec, dual_circuitChannel, transfer_endVec]
-  simp only [← momentChannel_circuit, momentChannel_conjTranspose,
+  rw [adjoint_transfer_endVec, dual_circuitMoment, transfer_endVec]
+  simp only [← momentOp_circuit, momentOp_conjTranspose,
     Matrix.conjTranspose_conjTranspose]
 
 -- Reusing one placement still samples two independent unitary variables.
 theorem repeatedIndependentGate {d D k : ℕ}
     (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
-    momentChannel k ((Measure.pi (fun _ : Fin 2 => haarProb d)).map
+    momentOp k ((Measure.pi (fun _ : Fin 2 => haarProb d)).map
       (fun samples => (List.ofFn (fun i => J (samples i))).reverse.prod)) =
-        momentChannel k ((haarProb d).map J) := by
-  rw [momentChannel_pi k _ (fun _ : Fin 2 => (J : _ → _))
+        momentOp k ((haarProb d).map J) := by
+  rw [momentOp_pi k _ (fun _ : Fin 2 => (J : _ → _))
     (fun _ => (show Continuous J from J.continuous).measurable)]
-  simpa [List.ofFn_succ] using momentChannel_map_haar_idempotent (k := k) J
+  simpa [List.ofFn_succ] using momentOp_map_haar_idempotent (k := k) J
 
 -- A one-qubit block in a three-qubit register admits the fifth moment.
 private def singleSite : (Fin 1 ↪ Fin 3) where
@@ -83,15 +83,15 @@ private def singleSite : (Fin 1 ↪ Fin 3) where
   inj' _ _ _ := Subsingleton.elim _ _
 
 theorem aboveLocalDimensionIdempotent :
-    momentChannel 5 ((haarProb 2).map (localGate 2 singleSite)) *
-      momentChannel 5 ((haarProb 2).map (localGate 2 singleSite)) =
-        momentChannel 5 ((haarProb 2).map (localGate 2 singleSite)) :=
-  momentChannel_map_haar_idempotent (k := 5) (localGate 2 singleSite)
+    momentOp 5 ((haarProb 2).map (localGate 2 singleSite)) *
+      momentOp 5 ((haarProb 2).map (localGate 2 singleSite)) =
+        momentOp 5 ((haarProb 2).map (localGate 2 singleSite)) :=
+  momentOp_map_haar_idempotent (k := 5) (localGate 2 singleSite)
 
 theorem aboveLocalDimensionDual :
-    (momentChannel 5 ((haarProb 2).map (localGate 2 singleSite))).dual =
-      momentChannel 5 ((haarProb 2).map (localGate 2 singleSite)) :=
-  dual_momentChannel_map_haar (k := 5) (localGate 2 singleSite)
+    (momentOp 5 ((haarProb 2).map (localGate 2 singleSite))).dual =
+      momentOp 5 ((haarProb 2).map (localGate 2 singleSite)) :=
+  dual_momentOp_map_haar (k := 5) (localGate 2 singleSite)
 
 -- Two one-site gates leave the third site uncovered.
 private def partialSites (g : Fin 2) : Fin 1 ↪ Fin 3 where
@@ -110,11 +110,11 @@ private theorem partialDisjoint :
 -- Self-duality and reordering need disjointness, not coverage or a dimension bound.
 theorem partialLayerLaws :
     ¬ (3 ≤ 2 ^ 1) ∧ (∀ g, (2 : Fin 3) ∉ Set.range (partialSites g)) ∧
-    circuitChannel 2 3 (fun g => partialSites (Fin.revPerm g)) = circuitChannel 2 3 partialSites ∧
-      (circuitChannel 2 3 partialSites).dual = circuitChannel 2 3 partialSites :=
+    circuitMoment 2 3 (fun g => partialSites (Fin.revPerm g)) = circuitMoment 2 3 partialSites ∧
+      (circuitMoment 2 3 partialSites).dual = circuitMoment 2 3 partialSites :=
   ⟨by decide, by decide,
-    circuitChannel_comp_perm_of_disjoint 2 partialSites partialDisjoint Fin.revPerm,
-    dual_circuitChannel_of_disjoint 2 partialSites partialDisjoint⟩
+    circuitMoment_comp_perm_of_disjoint 2 partialSites partialDisjoint Fin.revPerm,
+    dual_circuitMoment_of_disjoint 2 partialSites partialDisjoint⟩
 
 private def wrapSites : (Fin 2 ↪ Fin 4) := Function.Embedding.embFinTwo (a := 3) (b := 0) (by decide)
 
@@ -151,27 +151,27 @@ theorem registerDigitOrder :
 theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
-    circuitChannel q k sites X =
+    circuitMoment q k sites X =
       ∫ samples,
         let W := (List.ofFn (fun g => localGate q (sites g) (samples g))).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => W.val)
         Vᴴ * X * V
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
-  circuitChannel_apply q k sites X
+  circuitMoment_apply q k sites X
 
 -- The same independent ensemble is available directly at each matrix entry.
 theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
     (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
     (i j : Fin k → Fin (q ^ n)) :
-    circuitChannel q k sites X i j =
+    circuitMoment q k sites X i j =
       ∫ samples,
         let W := (List.ofFn (fun g => localGate q (sites g) (samples g))).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => W.val)
         (Vᴴ * X * V) i j
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   simpa only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose] using
-    circuitChannel_apply_entry q k sites X i j
+    circuitMoment_apply_entry q k sites X i j
 
 -- Gram entries are evaluated by counting index functions: for `d = 5` and `k = 2` the
 -- off-diagonal entry is `5`.
@@ -192,9 +192,9 @@ theorem crossMatchingTrace :
 -- Three independent two-qubit gates depolarize every input on the six-qubit register.
 theorem oneCopyMatching
     (X : Matrix (Fin 1 → Fin 64) (Fin 1 → Fin 64) ℂ) :
-    circuitChannel 2 1 (fun g : Fin 3 => (Function.Embedding.sectR g (Fin 2)).trans
+    circuitMoment 2 1 (fun g : Fin 3 => (Function.Embedding.sectR g (Fin 2)).trans
       (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).toEmbedding) X = (X.trace / 64) • 1 := by
-  rw [circuitChannel_eq_weingarten_sum 2 (by decide)
+  rw [circuitMoment_eq_weingarten_sum 2 (by decide)
     (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6), Fintype.sum_unique, Fintype.sum_unique]
   have hinv : (weingartenGram 4 1)⁻¹ (default : Equiv.Perm (Fin 1)) default = (1 / 4 : ℂ) := by
     rw [Matrix.inv_def, Matrix.det_unique, Matrix.adjugate_subsingleton, Matrix.smul_apply,
@@ -218,48 +218,48 @@ theorem sitePermUniform (σ : Equiv.Perm (Fin 4)) :
 
 -- Idempotence holds for a partial matching above the local stable range.
 theorem partialLayerIdempotent :
-    circuitChannel 2 3 partialSites * circuitChannel 2 3 partialSites =
-      circuitChannel 2 3 partialSites :=
-  circuitChannel_mul_self_of_disjoint 2 partialSites partialDisjoint
+    circuitMoment 2 3 partialSites * circuitMoment 2 3 partialSites =
+      circuitMoment 2 3 partialSites :=
+  circuitMoment_mul_self_of_disjoint 2 partialSites partialDisjoint
 
 -- Global averaging absorbs this partial layer on either side.
 theorem partialGlobalAbsorption :
-    circuitChannel 2 3 partialSites * momentChannel 3 (haarProb (2 ^ 3)) *
-      circuitChannel 2 3 partialSites = momentChannel 3 (haarProb (2 ^ 3)) := by
-  rw [circuitChannel_mul_haar, haar_mul_circuitChannel]
+    circuitMoment 2 3 partialSites * momentOp 3 (haarProb (2 ^ 3)) *
+      circuitMoment 2 3 partialSites = momentOp 3 (haarProb (2 ^ 3)) := by
+  rw [circuitMoment_mul_haar, haar_mul_circuitMoment]
 
 -- Empty schedules act as identity at every register dimension and copy count.
 theorem emptyCircuit {s n : ℕ} (q k : ℕ) :
-    circuitChannel (s := s) (n := n) q k (Fin.elim0 : Fin 0 → (Fin s ↪ Fin n)) = 1 := by
-  simp [circuitChannel]
+    circuitMoment (s := s) (n := n) q k (Fin.elim0 : Fin 0 → (Fin s ↪ Fin n)) = 1 := by
+  simp [circuitMoment]
 
 -- Zero copies give the scalar identity channel for any schedule and register dimension.
 theorem zeroCopyCircuit {s n length : ℕ} (q : ℕ)
-    (sites : Fin length → (Fin s ↪ Fin n)) : circuitChannel q 0 sites = 1 := by
-  rw [← momentChannel_circuit]
+    (sites : Fin length → (Fin s ↪ Fin n)) : circuitMoment q 0 sites = 1 := by
+  rw [← momentOp_circuit]
   ext X I J
-  simp [momentChannel_apply, Matrix.piProd, Matrix.mul_apply]
+  simp [momentOp_apply, Matrix.piProd, Matrix.mul_apply]
   exact congrArg₂ X (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
 /-- The Heisenberg CP lower bound is equivalent to Choi positivity in the Schrödinger picture. -/
 theorem circuitCPComparison {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) (ε : ℝ) :
-    (circuitChannel q k sites -
-      ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))).IsCompletelyPositive ↔
-      (circuitChannel q k (fun i => sites i.rev) -
-        ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))).choi_matrix.PosSemidef := by
+    (circuitMoment q k sites -
+      ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n))).IsCompletelyPositive ↔
+      (circuitMoment q k (fun i => sites i.rev) -
+        ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n))).choi_matrix.PosSemidef := by
   rw [← MatrixMap.choi_PSD_iff_CP_map]
   have hd :
-      (circuitChannel q k sites - ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n))).dual =
-        circuitChannel q k (fun i => sites i.rev) -
-          ((1 - ε : ℝ) : ℂ) • momentChannel k (haarProb (q ^ n)) := by
+      (circuitMoment q k sites - ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n))).dual =
+        circuitMoment q k (fun i => sites i.rev) -
+          ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb (q ^ n)) := by
     apply MatrixMap.dual_unique
     intro A B
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, Matrix.sub_mul,
       Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_sub, Matrix.trace_smul]
-    rw [MatrixMap.Dual.trace_eq (circuitChannel q k sites) A B,
-      MatrixMap.Dual.trace_eq (momentChannel k (haarProb (q ^ n))) A B,
-      dual_circuitChannel, dual_momentChannel_haar]
+    rw [MatrixMap.Dual.trace_eq (circuitMoment q k sites) A B,
+      MatrixMap.Dual.trace_eq (momentOp k (haarProb (q ^ n))) A B,
+      dual_circuitMoment, dual_momentOp_haar]
   constructor
   · intro h
     simpa only [hd] using h.dual
@@ -270,8 +270,8 @@ theorem circuitCPComparison {s n length : ℕ} (q k : ℕ)
 
 end LeanHaarTest
 
-/-- info: 'SchurWeyl.Circuits.momentChannel_circuit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.Circuits.momentChannel_circuit
+/-- info: 'SchurWeyl.Circuits.momentOp_circuit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms SchurWeyl.Circuits.momentOp_circuit
 
 /-- info: 'SchurWeyl.Circuits.localGate_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms SchurWeyl.Circuits.localGate_apply
@@ -279,14 +279,14 @@ end LeanHaarTest
 /-- info: 'LeanHaarTest.aboveLocalDimensionIdempotent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms LeanHaarTest.aboveLocalDimensionIdempotent
 
-/-- info: 'SchurWeyl.dual_momentChannel_map_haar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms SchurWeyl.dual_momentChannel_map_haar
+/-- info: 'SchurWeyl.dual_momentOp_map_haar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms SchurWeyl.dual_momentOp_map_haar
 
-/-- info: 'SchurWeyl.Circuits.circuitChannel_mul_self_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitChannel_mul_self_of_disjoint
+/-- info: 'SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitMoment_mul_self_of_disjoint
 
-/-- info: 'SchurWeyl.Circuits.circuitChannel_mul_haar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitChannel_mul_haar
+/-- info: 'SchurWeyl.Circuits.circuitMoment_mul_haar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.circuitMoment_mul_haar
 
-/-- info: 'SchurWeyl.Circuits.haar_mul_circuitChannel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.haar_mul_circuitChannel
+/-- info: 'SchurWeyl.Circuits.haar_mul_circuitMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.haar_mul_circuitMoment

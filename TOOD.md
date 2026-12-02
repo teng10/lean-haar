@@ -2,6 +2,13 @@
 
 Updated: 2026-10-02.
 
+**Current API, 2026-12-02:** `Moment.lean` defines the single matrix-valued
+`momentOp k μ`; its Haar specialization is `momentOp k (haarProb d)`.
+`Haar.lean` contains the Mathlib-only measure and unitary-density foundation.
+Circuits use `circuitMoment`; the old abstract averaging layer is retired.
+The dated checklist below is historical. See [DefsSummary](DefsSummary.md) and
+[ModuleMap](docs/ModuleMap.md) for the current definitions and module ownership.
+
 `TensorPower.lean` owns the tensor space, its permutation and diagonal actions,
 their images, and their elementary computation rules. Its six active definitions
 and five elementary lemmas form one mathematical API. The former `Defs.lean` and

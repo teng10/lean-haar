@@ -14,10 +14,10 @@ open SchurWeyl
 combination determined by `Tr(X)` and `Tr(𝔽 X)`. -/
 theorem k2_moment (d : ℕ) [Fact (2 ≤ d)]
     (X : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
-    momentChannel 2 (haarProb d) X =
+    momentOp 2 (haarProb d) X =
       ((X.trace - (d : ℂ)⁻¹ * (𝔽 d * X).trace) / ((d : ℂ)^2 - 1)) • 1 +
       (((𝔽 d * X).trace - (d : ℂ)⁻¹ * X.trace) / ((d : ℂ)^2 - 1)) • 𝔽 d := by
-  obtain ⟨c, hmoment, _⟩ := weingarten_momentChannel_haar 2 X
+  obtain ⟨c, hmoment, _⟩ := weingarten_moment_haar 2 X
   rw [sum_perm_k2_eq_set_id_swap, Finset.sum_insert (by decide), Finset.sum_singleton]
     at hmoment
   let c_id := c (Equiv.refl (Fin 2))
@@ -26,17 +26,17 @@ theorem k2_moment (d : ℕ) [Fact (2 ≤ d)]
       (Equiv.refl (Fin d))) = (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :=
     map_one Matrix.permMatrixHom
   rw [hP] at hmoment
-  change momentChannel 2 (haarProb d) X = c_id • 1 + c_swap • 𝔽 d at hmoment
+  change momentOp 2 (haarProb d) X = c_id • 1 + c_swap • 𝔽 d at hmoment
 
   have h_trace_id : X.trace = c_id * (d : ℂ)^2 + c_swap * (d : ℂ) := by
-    have h := momentChannel_isTracePreserving 2 (haarProb d) X
+    have h := momentOp_isTracePreserving 2 (haarProb d) X
     rw [hmoment, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul,
       Matrix.trace_one, trace_k2_swap] at h
     simpa only [smul_eq_mul, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow] using h.symm
   have h_trace_swap : (𝔽 d * X).trace = c_id * (d : ℂ) + c_swap * (d : ℂ)^2 := by
-    have h := trace_permMatrix_mul_momentChannel 2 (haarProb d)
+    have h := trace_permMatrix_mul_momentOp 2 (haarProb d)
       (Equiv.swap (0 : Fin 2) 1) X
-    change (𝔽 d * momentChannel 2 (haarProb d) X).trace = (𝔽 d * X).trace at h
+    change (𝔽 d * momentOp 2 (haarProb d) X).trace = (𝔽 d * X).trace at h
     rw [hmoment, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
       Matrix.mul_one, swap_swap, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul,
       trace_k2_swap, Matrix.trace_one] at h

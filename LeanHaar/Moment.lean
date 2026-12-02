@@ -3,6 +3,7 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import LeanHaar.Haar
+import LeanHaar.SchurWeyl
 import LeanHaar.TensorPower.PiProd
 import LeanHaar.WeingartenInverse
 import QuantumInfo.Channels.Unbundled
@@ -18,10 +19,10 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 /-!
 # Matrix moments of unitary ensembles
 
-For a finite measure `μ` on `U(d)`, `momentChannel k μ` sends a matrix `X` on
+For a finite measure `μ` on `U(d)`, `momentOp k μ` sends a matrix `X` on
 `k` copies of `ℂᵈ` to `∫ U, (U†)⊗k X U⊗k ∂μ`. Rows and columns are configurations
 `Fin k → Fin d`. This is a complex-linear `MatrixMap`, defined as an integral of matrices;
-`momentChannel_apply` gives its entries.
+`momentOp_apply` gives its entries.
 The measure need not be normalized. Taking `μ = haarProb d` gives the Haar moment.
 
 Writing `A_U = U⊗k`, Physlib's output-input Choi convention gives
@@ -31,9 +32,9 @@ the moment is unital and trace preserving. For independent gates in chronologica
 `U₀, …, Uₙ₋₁`, the total unitary is `Uₙ₋₁ ⋯ U₀` and its Heisenberg moment is
 `M₀ ⋯ Mₙ₋₁` (composition of linear maps).
 
-This module temporarily coexists with `momentOp` while consumers migrate.
-`momentChannel_eq_momentOp` proves agreement; the Haar span and coefficient theorems
-below follow directly from Schur-Weyl and the new channel's trace identities.
+Haar span membership follows from Schur–Weyl duality and unitary density.
+The coefficient theorem follows directly from this span membership and preservation
+of permutation trace pairings, without converting the average to an abstract operator.
 The final section relates matrix channels to transfer matrices, Choi matrices, and the
 Hilbert–Schmidt adjoint using the same row–column vectorization.
 -/
@@ -48,7 +49,7 @@ namespace SchurWeyl
 variable {d D : ℕ}
 
 /-- Each entry of `U ↦ (U†)⊗k X U⊗k` is continuous on the unitary group. -/
-private theorem continuous_momentChannel_entry (k : ℕ)
+private theorem continuous_momentOp_entry (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
     Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
@@ -61,13 +62,13 @@ private theorem continuous_momentChannel_entry (k : ℕ)
   exact h.comp continuous_subtype_val
 
 /-- Every entry of a conjugated matrix is integrable against a finite unitary ensemble. -/
-private theorem integrable_momentChannel_entry (k : ℕ)
+private theorem integrable_momentOp_entry (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J) μ :=
-  (continuous_momentChannel_entry k X I J).integrable_of_hasCompactSupport
+  (continuous_momentOp_entry k X I J).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 /-- The matrix `(U†)⊗k X U⊗k` depends continuously on `U`. -/
@@ -76,7 +77,7 @@ theorem continuous_conj_tensorPower (k : ℕ)
     Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) :=
-  continuous_pi fun I => continuous_pi fun J => continuous_momentChannel_entry k X I J
+  continuous_pi fun I => continuous_pi fun J => continuous_momentOp_entry k X I J
 
 open scoped Matrix.Norms.L2Operator in
 /-- The matrix `(U†)⊗k X U⊗k` is integrable against a finite unitary ensemble. -/
@@ -93,8 +94,8 @@ open scoped Matrix.Norms.L2Operator in
 /-- The `k`-copy Heisenberg moment of a finite measure `μ` on `U(d)`:
 `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`. Rows and columns are configurations `Fin k → Fin d`.
 The integral is Mathlib's integral of matrices, with the L2 operator norm switched on
-for this definition only; `momentChannel_apply` gives it entry by entry. -/
-def momentChannel (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
+for this definition only; `momentOp_apply` gives it entry by entry. -/
+def momentOp (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ where
   toFun X := ∫ U,
     let V := Matrix.piProd (fun _ : Fin k => U.val)
@@ -109,15 +110,15 @@ def momentChannel (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
 
 open scoped Matrix.Norms.L2Operator in
 /-- The `(I, J)` entry of the moment is the integral of that entry of `(U†)⊗k X U⊗k`. -/
-theorem momentChannel_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
+theorem momentOp_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (I J : Fin k → Fin d) :
-    momentChannel k μ X I J =
+    momentOp k μ X I J =
       ∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := by
   let L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →L[ℂ] ℂ :=
     LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ I J)
-  simp only [momentChannel, LinearMap.coe_mk, AddHom.coe_mk,
+  simp only [momentOp, LinearMap.coe_mk, AddHom.coe_mk,
     Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose]
   exact
@@ -125,12 +126,12 @@ theorem momentChannel_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d)
 
 /-- Every finite unitary-ensemble channel commutes with conjugate transpose,
 including on inputs that are not Hermitian. -/
-theorem momentChannel_conjTranspose (k : ℕ)
+theorem momentOp_conjTranspose (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentChannel k μ Xᴴ = (momentChannel k μ X)ᴴ := by
+    momentOp k μ Xᴴ = (momentOp k μ X)ᴴ := by
   ext I J
-  rw [momentChannel_apply, Matrix.conjTranspose_apply, momentChannel_apply]
+  rw [momentOp_apply, Matrix.conjTranspose_apply, momentOp_apply]
   calc
     _ = ∫ U, star (((Matrix.piProd fun _ : Fin k => star U.val) * X *
         Matrix.piProd fun _ : Fin k => U.val) J I) ∂μ := by
@@ -143,25 +144,25 @@ theorem momentChannel_conjTranspose (k : ℕ)
     _ = _ := integral_conj
 
 /-- A deterministic unitary ensemble gives its Heisenberg conjugation channel. -/
-theorem momentChannel_dirac (k : ℕ) (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    momentChannel k (Measure.dirac U) =
+theorem momentOp_dirac (k : ℕ) (U : Matrix.unitaryGroup (Fin d) ℂ) :
+    momentOp k (Measure.dirac U) =
       MatrixMap.conj ((Matrix.piProd fun _ : Fin k => U.val)ᴴ) := by
   ext X I J
-  rw [momentChannel_apply, integral_dirac, MatrixMap.conj_apply]
+  rw [momentOp_apply, integral_dirac, MatrixMap.conj_apply]
   simp only [Matrix.conjTranspose_piProd, Matrix.conjTranspose_conjTranspose,
     Matrix.star_eq_conjTranspose]
 
 /-- Equal ensemble measures give equal moments, independently of their finiteness witnesses. -/
-theorem momentChannel_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ)}
+theorem momentOp_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ)}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ = ν) :
-    momentChannel k μ = momentChannel k ν := by
+    momentOp k μ = momentOp k ν := by
   subst h
   rfl
 
 open scoped Matrix.Norms.L2Operator in
 /-- Every scalar linear functional of `U ↦ (U†)⊗k X U⊗k` is integrable for a finite
 unitary ensemble. This includes entries, traces, and quadratic forms with fixed vectors. -/
-theorem integrable_linearMap_momentChannel (k : ℕ)
+theorem integrable_linearMap_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →ₗ[ℂ] ℂ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
@@ -172,15 +173,15 @@ theorem integrable_linearMap_momentChannel (k : ℕ)
 
 open scoped Matrix.Norms.L2Operator in
 /-- Scalar linear functionals pass through the ensemble average:
-`L(momentChannel k μ X) = ∫ U, L((U†)⊗k X U⊗k) ∂μ`. -/
-theorem linearMap_momentChannel (k : ℕ)
+`L(momentOp k μ X) = ∫ U, L((U†)⊗k X U⊗k) ∂μ`. -/
+theorem linearMap_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →ₗ[ℂ] ℂ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    L (momentChannel k μ X) =
+    L (momentOp k μ X) =
       ∫ U, L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) ∂μ := by
-  simp only [momentChannel, LinearMap.coe_mk, AddHom.coe_mk,
+  simp only [momentOp, LinearMap.coe_mk, AddHom.coe_mk,
     Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose]
   exact
@@ -189,13 +190,13 @@ theorem linearMap_momentChannel (k : ℕ)
 
 /-- Contracting a moment with `Y` gives the corresponding scalar trace integral:
 `Tr(Y Φμ(X)) = ∫ U, Tr(Y (U†)⊗k X U⊗k) ∂μ`. -/
-theorem trace_mul_momentChannel (k : ℕ)
+theorem trace_mul_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (Y X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    (Y * momentChannel k μ X).trace =
+    (Y * momentOp k μ X).trace =
       ∫ U, (Y * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂μ :=
-  linearMap_momentChannel k μ
+  linearMap_momentOp k μ
     ((Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ).comp (LinearMap.mulLeft ℂ Y)) X
 
 /-! ## Positivity and normalization -/
@@ -229,9 +230,9 @@ private theorem posSemidef_integral_entries {Ω ι : Type*} [MeasurableSpace Ω]
 
 /-- Averaging unitary conjugations preserves complete positivity for every finite measure;
 normalization of the measure is not needed. -/
-theorem momentChannel_isCompletelyPositive (k : ℕ)
+theorem momentOp_isCompletelyPositive (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ] :
-    (momentChannel k μ).IsCompletelyPositive := by
+    (momentOp k μ).IsCompletelyPositive := by
   rw [MatrixMap.choi_PSD_iff_CP_map]
   have hconj (U : Matrix.unitaryGroup (Fin d) ℂ)
       (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
@@ -240,39 +241,39 @@ theorem momentChannel_isCompletelyPositive (k : ℕ)
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) := by
     rw [MatrixMap.conj_apply, Matrix.conjTranspose_piProd]
     simp only [← Matrix.star_eq_conjTranspose, star_star]
-  have hchoi : (momentChannel k μ).choi_matrix = Matrix.of fun i j =>
+  have hchoi : (momentOp k μ).choi_matrix = Matrix.of fun i j =>
       ∫ U, (MatrixMap.conj
         (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ))).choi_matrix i j ∂μ := by
     ext ⟨i, a⟩ ⟨j, b⟩
-    simp only [MatrixMap.choi_matrix, Matrix.of_apply, hconj, momentChannel_apply]
+    simp only [MatrixMap.choi_matrix, Matrix.of_apply, hconj, momentOp_apply]
   rw [hchoi]
   apply posSemidef_integral_entries
   · intro ⟨i, a⟩ ⟨j, b⟩
     simpa only [MatrixMap.choi_matrix, hconj] using
-      integrable_momentChannel_entry k μ (Matrix.single a b 1) i j
+      integrable_momentOp_entry k μ (Matrix.single a b 1) i j
   · intro U
     exact (MatrixMap.choi_PSD_iff_CP_map _).mp (MatrixMap.congruence_CP _)
 
 /-- A normalized unitary ensemble preserves the identity matrix. -/
-theorem momentChannel_one (k : ℕ)
+theorem momentOp_one (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
-    momentChannel k μ 1 = 1 := by
+    momentOp k μ 1 = 1 := by
   have h (U : Matrix.unitaryGroup (Fin d) ℂ) :
       (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * 1 *
         (Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) = 1 := by
     rw [Matrix.mul_one, ← Matrix.piProd_mul]
     simp only [Unitary.star_mul_self_of_mem U.prop, Matrix.piProd_one]
   ext I J
-  simp only [momentChannel_apply, h]
+  simp only [momentOp_apply, h]
   simp
 
 /-- The moment of a normalized unitary ensemble is trace preserving. -/
-theorem momentChannel_isTracePreserving (k : ℕ)
+theorem momentOp_isTracePreserving (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
-    (momentChannel k μ).IsTracePreserving := by
+    (momentOp k μ).IsTracePreserving := by
   intro X
-  change (Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ) (momentChannel k μ X) = _
-  rw [linearMap_momentChannel]
+  change (Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ) (momentOp k μ X) = _
+  rw [linearMap_momentOp]
   have h (U : Matrix.unitaryGroup (Fin d) ℂ) :
       ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)).trace = X.trace := by
@@ -284,10 +285,10 @@ theorem momentChannel_isTracePreserving (k : ℕ)
   simp
 
 /-- Copy permutation matrices are fixed by every normalized unitary ensemble. -/
-theorem momentChannel_permMatrix (k : ℕ)
+theorem momentOp_permMatrix (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (σ : Equiv.Perm (Fin k)) :
-    momentChannel k μ (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))) =
+    momentOp k μ (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))) =
       Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) := by
   have h (U : Matrix.unitaryGroup (Fin d) ℂ) :
       (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) *
@@ -298,16 +299,16 @@ theorem momentChannel_permMatrix (k : ℕ)
       ← Matrix.mul_assoc, ← Matrix.piProd_mul]
     simp only [Unitary.star_mul_self_of_mem U.prop, Matrix.piProd_one, Matrix.one_mul]
   ext I J
-  simp only [momentChannel_apply, h]
+  simp only [momentOp_apply, h]
   simp
 
 /-- The moment of a normalized ensemble preserves every trace against a copy permutation. -/
-theorem trace_permMatrix_mul_momentChannel (k : ℕ)
+theorem trace_permMatrix_mul_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (σ : Equiv.Perm (Fin k)) (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * momentChannel k μ X).trace =
+    (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * momentOp k μ X).trace =
       (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * X).trace := by
-  rw [trace_mul_momentChannel]
+  rw [trace_mul_momentOp]
   have h (U : Matrix.unitaryGroup (Fin d) ℂ) :
       (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) *
         ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
@@ -323,29 +324,29 @@ theorem trace_permMatrix_mul_momentChannel (k : ℕ)
 /-! ## Composition of ensemble laws -/
 
 /-- A change of sampling variables is the pushforward law of the unitary ensemble. -/
-theorem momentChannel_map {α : Type*} [MeasurableSpace α] (k : ℕ) (μ : Measure α)
+theorem momentOp_map {α : Type*} [MeasurableSpace α] (k : ℕ) (μ : Measure α)
     [IsFiniteMeasure μ] (f : α → Matrix.unitaryGroup (Fin d) ℂ) (hf : Measurable f)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
-    momentChannel k (μ.map f) X I J =
+    momentOp k (μ.map f) X I J =
       ∫ a, ((Matrix.piProd fun _ : Fin k => star (f a : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (f a : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := by
-  rw [momentChannel_apply, integral_map hf.aemeasurable
-    (continuous_momentChannel_entry k X I J).aestronglyMeasurable]
+  rw [momentOp_apply, integral_map hf.aemeasurable
+    (continuous_momentOp_entry k X I J).aestronglyMeasurable]
 
-private theorem mul_momentChannel_mul (k : ℕ)
+private theorem mul_momentOp_mul (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (A X B : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
-    (A * momentChannel k μ X * B) I J =
+    (A * momentOp k μ X * B) I J =
       ∫ U, (A * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) * B) I J ∂μ :=
-  linearMap_momentChannel k μ
+  linearMap_momentOp k μ
     (((LinearMap.proj J).comp (LinearMap.proj I)).comp
       ((LinearMap.mulRight ℂ B).comp (LinearMap.mulLeft ℂ A))) X
 
 /-- Heisenberg moments reverse convolution: the law of `U V` has moment `Φν ∘ Φμ`. -/
-theorem momentChannel_mconv (k : ℕ) (μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ))
+theorem momentOp_mconv (k : ℕ) (μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
-    momentChannel k (μ ∗ₘ ν) = momentChannel k ν * momentChannel k μ := by
+    momentOp k (μ ∗ₘ ν) = momentOp k ν * momentOp k μ := by
   refine LinearMap.ext fun X => ?_
   have hcomp : ∀ x y : Matrix.unitaryGroup (Fin d) ℂ,
       (Matrix.piProd fun _ : Fin k => star (y : Matrix (Fin d) (Fin d) ℂ)) *
@@ -367,11 +368,11 @@ theorem momentChannel_mconv (k : ℕ) (μ ν : Measure (Matrix.unitaryGroup (Fin
           Matrix.piProd fun _ : Fin k =>
             ((p.1 * p.2 : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) I J)
       (μ.prod ν) :=
-    ((continuous_momentChannel_entry k X I J).comp continuous_mul).integrable_of_hasCompactSupport
+    ((continuous_momentOp_entry k X I J).comp continuous_mul).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  rw [Module.End.mul_apply, momentChannel_apply k ν, momentChannel_apply k (μ ∗ₘ ν)]
-  simp_rw [mul_momentChannel_mul, hcomp]
-  rw [integral_mconv (integrable_momentChannel_entry k (μ ∗ₘ ν) X I J)]
+  rw [Module.End.mul_apply, momentOp_apply k ν, momentOp_apply k (μ ∗ₘ ν)]
+  simp_rw [mul_momentOp_mul, hcomp]
+  rw [integral_mconv (integrable_momentOp_entry k (μ ∗ₘ ν) X I J)]
   exact integral_integral_swap hint
 
 section IndependentSamples
@@ -417,11 +418,11 @@ private theorem map_pi_reverse_prod_succ {n : ℕ} (μ : Fin (n + 1) → Measure
 
 end IndependentSamples
 
-private theorem momentChannel_pi_id (k : ℕ) {n : ℕ}
+private theorem momentOp_pi_id (k : ℕ) {n : ℕ}
     (μ : Fin n → Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [∀ i, IsFiniteMeasure (μ i)] :
-    momentChannel k ((Measure.pi μ).map (fun samples => (List.ofFn samples).reverse.prod)) =
-      (List.ofFn (fun i => momentChannel k (μ i))).prod := by
+    momentOp k ((Measure.pi μ).map (fun samples => (List.ofFn samples).reverse.prod)) =
+      (List.ofFn (fun i => momentOp k (μ i))).prod := by
   induction n with
   | zero =>
     have hμ : (Measure.pi μ).map (fun samples => (List.ofFn samples).reverse.prod) =
@@ -429,25 +430,25 @@ private theorem momentChannel_pi_id (k : ℕ) {n : ℕ}
       rw [Measure.pi_of_empty μ, Measure.map_dirac'
         (measurable_reverse_prod 0)]
       simp
-    rw [momentChannel_congr k hμ]
+    rw [momentOp_congr k hμ]
     simp only [List.ofFn_zero, List.prod_nil]
     ext X I J
-    rw [momentChannel_apply, integral_dirac]
+    rw [momentOp_apply, integral_dirac]
     simp
   | succ n ih =>
-    rw [momentChannel_congr k (map_pi_reverse_prod_succ μ),
-      momentChannel_mconv, ih]
+    rw [momentOp_congr k (map_pi_reverse_prod_succ μ),
+      momentOp_mconv, ih]
     simp only [List.ofFn_succ, List.prod_cons]
 
 /-- Independent unitary gates act in chronological order: the law of `Uₙ₋₁⋯U₀`
 has moment `Φ₀⋯Φₙ₋₁`. Gate laws may be arbitrary finite measures; every occurrence
 has its own sample. The measurable maps can place local gates into a larger register. -/
-theorem momentChannel_pi {n : ℕ} {α : Fin n → Type*} [∀ i, MeasurableSpace (α i)]
+theorem momentOp_pi {n : ℕ} {α : Fin n → Type*} [∀ i, MeasurableSpace (α i)]
     (k : ℕ) (μ : ∀ i, Measure (α i)) [∀ i, IsFiniteMeasure (μ i)]
     (gates : ∀ i, α i → Matrix.unitaryGroup (Fin d) ℂ) (hgates : ∀ i, Measurable (gates i)) :
-    momentChannel k ((Measure.pi μ).map
+    momentOp k ((Measure.pi μ).map
       (fun samples => (List.ofFn fun i => gates i (samples i)).reverse.prod)) =
-      (List.ofFn fun i => momentChannel k ((μ i).map (gates i))).prod := by
+      (List.ofFn fun i => momentOp k ((μ i).map (gates i))).prod := by
   have hmap := Measure.pi_map_pi (μ := μ) (f := gates) (fun i => (hgates i).aemeasurable)
   have hprod : ((Measure.pi μ).map
         (fun samples => (List.ofFn fun i => gates i (samples i)).reverse.prod)) =
@@ -457,8 +458,8 @@ theorem momentChannel_pi {n : ℕ} {α : Fin n → Type*} [∀ i, MeasurableSpac
       Measurable.of_eval fun i => (hgates i).comp (measurable_pi_apply i)
     rw [← hmap, Measure.map_map (measurable_reverse_prod n) hmeas]
     rfl
-  rw [momentChannel_congr k hprod]
-  exact momentChannel_pi_id k _
+  rw [momentOp_congr k hprod]
+  exact momentOp_pi_id k _
 
 /-! ## Haar invariance and duality -/
 
@@ -479,107 +480,90 @@ private theorem haarProb_mconv (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
 
 /-- On observables, applying any probability-ensemble channel to a Haar-averaged
 input leaves that input unchanged. -/
-theorem momentChannel_mul_haar (k : ℕ)
+theorem momentOp_mul_haar (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
-    momentChannel k μ * momentChannel k (haarProb d) = momentChannel k (haarProb d) := by
-  rw [← momentChannel_mconv]
-  exact momentChannel_congr k (haarProb_mconv μ)
+    momentOp k μ * momentOp k (haarProb d) = momentOp k (haarProb d) := by
+  rw [← momentOp_mconv]
+  exact momentOp_congr k (haarProb_mconv μ)
 
 /-- On observables, Haar averaging absorbs any probability-ensemble channel on its input. -/
-theorem momentChannel_haar_mul (k : ℕ)
+theorem momentOp_haar_mul (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
-    momentChannel k (haarProb d) * momentChannel k μ = momentChannel k (haarProb d) := by
-  rw [← momentChannel_mconv]
-  exact momentChannel_congr k (mconv_haarProb μ)
+    momentOp k (haarProb d) * momentOp k μ = momentOp k (haarProb d) := by
+  rw [← momentOp_mconv]
+  exact momentOp_congr k (mconv_haarProb μ)
 
 /-- The normalized Haar moment is an idempotent channel. -/
-theorem momentChannel_haar_idempotent (k : ℕ) :
-    momentChannel k (haarProb d) * momentChannel k (haarProb d) =
-      momentChannel k (haarProb d) := momentChannel_mul_haar k (haarProb d)
+theorem momentOp_haar_idempotent (k : ℕ) :
+    momentOp k (haarProb d) * momentOp k (haarProb d) =
+      momentOp k (haarProb d) := momentOp_mul_haar k (haarProb d)
 
 /-- Haar conjugation invariance: `W^{†⊗k} M_H(X) W^{⊗k} = M_H(X)`. -/
-theorem momentChannel_haar_conj (k : ℕ)
+theorem momentOp_haar_conj (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
     (Matrix.piProd fun _ : Fin k => star (W : Matrix (Fin d) (Fin d) ℂ)) *
-        momentChannel k (haarProb d) X *
+        momentOp k (haarProb d) X *
         (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) =
-      momentChannel k (haarProb d) X := by
+      momentOp k (haarProb d) X := by
   have h := congrArg (fun Φ : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ => Φ X)
-    (momentChannel_mul_haar k (Measure.dirac W))
-  rw [momentChannel_dirac] at h
+    (momentOp_mul_haar k (Measure.dirac W))
+  rw [momentOp_dirac] at h
   simpa only [Module.End.mul_apply, MatrixMap.conj_apply, Matrix.conjTranspose_piProd,
     Matrix.conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose] using h
 
 /-- The Haar moment commutes with every unitary tensor power. -/
-theorem momentChannel_haar_comm (k : ℕ)
+theorem momentOp_haar_comm (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    momentChannel k (haarProb d) X *
+    momentOp k (haarProb d) X *
         (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) =
       (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) *
-        momentChannel k (haarProb d) X := by
+        momentOp k (haarProb d) X := by
   have hunit : (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) *
       (Matrix.piProd fun _ : Fin k => star (W : Matrix (Fin d) (Fin d) ℂ)) = 1 := by
     rw [← Matrix.piProd_mul]
     simp only [Matrix.mem_unitaryGroup_iff.mp W.2, Matrix.piProd_one]
-  conv_rhs => rw [← momentChannel_haar_conj k X W]
+  conv_rhs => rw [← momentOp_haar_conj k X W]
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hunit, Matrix.one_mul]
 
-private theorem toLin_momentChannel_haar_mem_span (k : ℕ)
+private theorem toLin_momentOp_haar_mem_span (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    Matrix.toLin (tensorBasis d k) (tensorBasis d k) (momentChannel k (haarProb d) X) ∈
+    Matrix.toLin (tensorBasis d k) (tensorBasis d k) (momentOp k (haarProb d) X) ∈
       Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   refine schur_weyl.le (mem_centralizer_of_comm_unitary _ fun W => ?_)
   apply (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).injective
   rw [LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
     LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
     LinearMap.toMatrix_toLin, toMatrix_diagAction_toLin']
-  exact momentChannel_haar_comm k X W
+  exact momentOp_haar_comm k X W
 
 /-- P1: the Haar moment lies in the span of the copy-permutation matrices, for all `d,k`. -/
-theorem momentChannel_haar_mem_span (k : ℕ)
+theorem momentOp_haar_mem_span (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentChannel k (haarProb d) X ∈ Submodule.span ℂ
+    momentOp k (haarProb d) X ∈ Submodule.span ℂ
       (Set.range fun σ : Equiv.Perm (Fin k) =>
         (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)) := by
   have h := Submodule.mem_map_of_mem
     (f := (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).toLinearMap)
-    (toLin_momentChannel_haar_mem_span k X)
+    (toLin_momentOp_haar_mem_span k X)
   rw [Submodule.map_span, ← Set.range_comp] at h
   simpa only [LinearEquiv.coe_toLinearMap, LinearMap.toMatrix_toLin,
     Function.comp_def, toMatrix_permOp] using h
 
-/-- The new matrix channel agrees with the original Haar moment after taking coordinates.
-This compatibility theorem is temporary during the consumer migration. -/
-theorem momentChannel_eq_momentOp (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentChannel k (haarProb d) X =
-      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)
-        (momentOp (Matrix.toLin (tensorBasis d k) (tensorBasis d k) X)) := by
-  rw [toMatrix_momentOp]
-  ext I J
-  change _ = ∫ U, LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)
-    (actOn (Matrix.toLin (tensorBasis d k) (tensorBasis d k) X) U) I J ∂haarProb d
-  rw [momentChannel_apply]
-  apply integral_congr_ae
-  filter_upwards [] with U
-  simp only [actOn, LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
-    toMatrix_diagAction_toLin', LinearMap.toMatrix_toLin, Matrix.mul_assoc]
-
 /-- The trace dual sends the ensemble law `μ` to the law of inverse gates: `M_μ.dual = M_{μ.map star}`. -/
-theorem dual_momentChannel (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
+theorem dual_momentOp (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] :
-    MatrixMap.dual (momentChannel k μ) = momentChannel k (μ.map star) := by
+    MatrixMap.dual (momentOp k μ) = momentOp k (μ.map star) := by
   apply MatrixMap.dual_unique
   intro A B
   have hc : Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
       (A * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * B *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
     (continuous_const.matrix_mul (continuous_pi fun I => continuous_pi fun J =>
-      continuous_momentChannel_entry k B I J)).matrix_trace
-  rw [Matrix.trace_mul_comm, trace_mul_momentChannel, trace_mul_momentChannel,
+      continuous_momentOp_entry k B I J)).matrix_trace
+  rw [Matrix.trace_mul_comm, trace_mul_momentOp, trace_mul_momentOp,
     integral_map continuous_star.measurable.aemeasurable hc.aestronglyMeasurable]
   refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
   simp only [Unitary.coe_star, star_star]
@@ -588,10 +572,10 @@ theorem dual_momentChannel (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) 
   simp only [Matrix.mul_assoc]
 
 /-- Inversion invariance makes the Haar channel self-dual for the trace pairing. -/
-theorem dual_momentChannel_haar (k : ℕ) :
-    MatrixMap.dual (momentChannel k (haarProb d)) = momentChannel k (haarProb d) := by
-  rw [dual_momentChannel]
-  apply momentChannel_congr
+theorem dual_momentOp_haar (k : ℕ) :
+    MatrixMap.dual (momentOp k (haarProb d)) = momentOp k (haarProb d) := by
+  rw [dual_momentOp]
+  apply momentOp_congr
   rw [Unitary.star_eq_inv']
   exact Measure.map_inv_eq_self (haarProb d)
 
@@ -602,13 +586,13 @@ These laws need neither injectivity nor surjectivity of `J`.
 -/
 
 /-- A Haar average along a continuous placement absorbs each placed gate on the left. -/
-theorem conj_mul_momentChannel_map_haar (k : ℕ)
+theorem conj_mul_momentOp_map_haar (k : ℕ)
     (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ)
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
     MatrixMap.conj ((Matrix.piProd fun _ : Fin k => (J U).val)ᴴ) *
-      momentChannel k ((haarProb d).map J) = momentChannel k ((haarProb d).map J) := by
-  rw [← momentChannel_dirac, ← momentChannel_mconv]
-  apply momentChannel_congr
+      momentOp k ((haarProb d).map J) = momentOp k ((haarProb d).map J) := by
+  rw [← momentOp_dirac, ← momentOp_mconv]
+  apply momentOp_congr
   rw [← Measure.map_dirac' (f := J) J.continuous.measurable U]
   calc
     _ = (haarProb d ∗ₘ Measure.dirac U).map J :=
@@ -616,14 +600,14 @@ theorem conj_mul_momentChannel_map_haar (k : ℕ)
     _ = _ := congrArg (fun μ => μ.map J) (haarProb_mconv _)
 
 /-- A Haar average along a continuous placement absorbs each placed gate on the right. -/
-theorem momentChannel_map_haar_mul_conj (k : ℕ)
+theorem momentOp_map_haar_mul_conj (k : ℕ)
     (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ)
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    momentChannel k ((haarProb d).map J) *
+    momentOp k ((haarProb d).map J) *
       MatrixMap.conj ((Matrix.piProd fun _ : Fin k => (J U).val)ᴴ) =
-        momentChannel k ((haarProb d).map J) := by
-  rw [← momentChannel_dirac, ← momentChannel_mconv]
-  apply momentChannel_congr
+        momentOp k ((haarProb d).map J) := by
+  rw [← momentOp_dirac, ← momentOp_mconv]
+  apply momentOp_congr
   rw [← Measure.map_dirac' (f := J) J.continuous.measurable U]
   calc
     _ = (Measure.dirac U ∗ₘ haarProb d).map J :=
@@ -631,24 +615,24 @@ theorem momentChannel_map_haar_mul_conj (k : ℕ)
     _ = _ := congrArg (fun μ => μ.map J) (mconv_haarProb _)
 
 /-- Averaging independent Haar gates from the same placement twice equals averaging once. -/
-theorem momentChannel_map_haar_idempotent (k : ℕ)
+theorem momentOp_map_haar_idempotent (k : ℕ)
     (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
-    momentChannel k ((haarProb d).map J) * momentChannel k ((haarProb d).map J) =
-      momentChannel k ((haarProb d).map J) := by
-  rw [← momentChannel_mconv]
-  apply momentChannel_congr
+    momentOp k ((haarProb d).map J) * momentOp k ((haarProb d).map J) =
+      momentOp k ((haarProb d).map J) := by
+  rw [← momentOp_mconv]
+  apply momentOp_congr
   calc
     _ = (haarProb d ∗ₘ haarProb d).map J :=
       (Measure.map_mconv_monoidHom J.toMonoidHom J.continuous.measurable).symm
     _ = _ := congrArg (fun μ => μ.map J) (mconv_haarProb _)
 
 /-- Inversion invariance makes every placed Haar channel self-dual for the trace pairing. -/
-theorem dual_momentChannel_map_haar (k : ℕ)
+theorem dual_momentOp_map_haar (k : ℕ)
     (J : Matrix.unitaryGroup (Fin d) ℂ →ₜ* Matrix.unitaryGroup (Fin D) ℂ) :
-    MatrixMap.dual (momentChannel k ((haarProb d).map J)) =
-      momentChannel k ((haarProb d).map J) := by
-  rw [dual_momentChannel]
-  apply momentChannel_congr
+    MatrixMap.dual (momentOp k ((haarProb d).map J)) =
+      momentOp k ((haarProb d).map J) := by
+  rw [dual_momentOp]
+  apply momentOp_congr
   have hJ : Measurable J := J.continuous.measurable
   rw [Measure.map_map continuous_star.measurable hJ]
   have h : star ∘ J = J ∘ Inv.inv := by
@@ -661,33 +645,33 @@ theorem dual_momentChannel_map_haar (k : ℕ)
 
 /-- For every `d,k`, the Haar moment has permutation coefficients satisfying
 `Tr(P_{σ⁻¹} X) = ∑π cπ G[σ,π]`. No stable-range hypothesis is needed for existence.
-The coefficients come from P1 (`momentChannel_haar_mem_span`), and the equations from P2
-(`trace_permMatrix_mul_momentChannel`) and the Gram entries `G[σ,π] = Tr(P_{σ⁻¹} Pπ)`. -/
-theorem weingarten_momentChannel_haar (k : ℕ)
+The coefficients come from P1 (`momentOp_haar_mem_span`), and the equations from P2
+(`trace_permMatrix_mul_momentOp`) and the Gram entries `G[σ,π] = Tr(P_{σ⁻¹} Pπ)`. -/
+theorem weingarten_moment_haar (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentChannel k (haarProb d) X =
+      momentOp k (haarProb d) X =
         ∑ π, c π • Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) ∧
       ∀ σ, ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * X).trace =
         ∑ π, c π * weingartenGram d k σ π := by
   obtain ⟨c, hc⟩ :=
-    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentChannel_haar_mem_span k X)
+    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentOp_haar_mem_span k X)
   refine ⟨c, hc.symm, fun σ => ?_⟩
-  rw [← trace_permMatrix_mul_momentChannel k (haarProb d) σ⁻¹ X, ← hc, Matrix.mul_sum,
+  rw [← trace_permMatrix_mul_momentOp k (haarProb d) σ⁻¹ X, ← hc, Matrix.mul_sum,
     Matrix.trace_sum]
   simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, weingartenGram_eq_trace_permMatrix]
 
 /-- In the stable range `k ≤ d`, `M_H(X) = ∑π (G⁻¹ b)π Pπ`, where
 `G = weingartenGram d k` and `bσ = Tr(P_{σ⁻¹} X)`. -/
-theorem momentChannel_haar_eq_sum {k : ℕ} (hk : k ≤ d)
+theorem momentOp_haar_eq_sum {k : ℕ} (hk : k ≤ d)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentChannel k (haarProb d) X =
+    momentOp k (haarProb d) X =
       ∑ π, ((weingartenGram d k)⁻¹ *ᵥ fun σ =>
         ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * X).trace) π •
         Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) := by
-  obtain ⟨c, hc, hsystem⟩ := weingarten_momentChannel_haar k X
+  obtain ⟨c, hc, hsystem⟩ := weingarten_moment_haar k X
   rw [(weingarten_solution_iff hk).mp hsystem] at hc
   exact hc
 

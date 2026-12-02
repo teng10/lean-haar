@@ -44,7 +44,7 @@ The observation numbers are the project's labels.
 The two results about states are `HermitianMat`-valued Bochner integrals in Physlib's types.
 Their proof works entrywise in the computational basis. The Born-weighted entry
 `Tr(ρ S) S i j` is the trace pairing of the snapshot's tensor square `S ⊗ S` with
-`ρ ⊗ E_ji`, so `trace_mul_momentChannel` reads it off the summed second moment. The entry
+`ρ ⊗ E_ji`, so `trace_mul_momentOp` reads it off the summed second moment. The entry
 formula holds for an arbitrary matrix in place of `ρ` and is kept as a private lemma.
 -/
 
@@ -63,7 +63,7 @@ across the `d` basis outcomes. Each projector has trace one and is idempotent, s
 trace contractions equal one. The result is `∑ᵦ 𝔼[(U†PᵦU)⊗(U†PᵦU)] = (I + 𝔽)/(d + 1)`.
 This sum contains no Born weights; the expectation uses the core Haar moment channel. -/
 theorem unitarySnapshotMoment_two (d : ℕ) [Fact (2 ≤ d)] :
-    (∑ b : Fin d, momentChannel 2 (haarProb d)
+    (∑ b : Fin d, momentOp 2 (haarProb d)
       (Matrix.piProd fun _ : Fin 2 => Matrix.single b b (1 : ℂ))) =
       ((d : ℂ) + 1)⁻¹ • ((1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) + 𝔽 d) := by
   let : NeZero d := ⟨by have := Fact.out (p := 2 ≤ d); omega⟩
@@ -113,9 +113,9 @@ private theorem sum_integral_bornWeighted_snapshot_eq [Fact (2 ≤ d)]
   have hb (b : Fin d) :
       ∫ U, (ρ * ((POVM.unitaryBasis U).mats b).mat).trace *
           ((POVM.unitaryBasis U).mats b).mat i j ∂(haarProb d) =
-        (Matrix.piProd ![ρ, Matrix.single j i (1 : ℂ)] * momentChannel 2 (haarProb d)
+        (Matrix.piProd ![ρ, Matrix.single j i (1 : ℂ)] * momentOp 2 (haarProb d)
           (Matrix.piProd fun _ : Fin 2 => Matrix.single b b (1 : ℂ))).trace := by
-    rw [trace_mul_momentChannel]
+    rw [trace_mul_momentOp]
     refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
     dsimp only
     rw [← Matrix.piProd_mul, ← Matrix.piProd_mul, ← POVM.unitaryBasis_mats_mat]

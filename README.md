@@ -13,7 +13,7 @@ reusable circuit tools. The magic-monotone application is temporarily preserved 
 | `LeanHaar/` and `LeanHaar/TensorPower/` | Core tensor actions, matrix coordinates, swap and tensor-trace identities, vectorization, commutation, double centralizers, Schur–Weyl duality, Weingarten systems, and Haar integration. |
 | [SchurWeyl.lean](LeanHaar/SchurWeyl.lean) | Assembly of the Schur–Weyl duality theorem, formerly `Main.lean`. |
 | [Moments](LeanHaar/Moments) | `k1Moment`, `k2Moment`, and `k4Moment`, with matrix/trace corollaries in `TraceMoments`. |
-| [Circuits](LeanHaar/Circuits) | Five modules for local gates, vectorized conjugation, independent circuit moments, site permutations and layer evaluation. |
+| [Circuits](LeanHaar/Circuits) | Four modules for local gates, independent circuit moments, site permutations and layer evaluation. |
 | [ForPhyslib](LeanHaar/ForPhyslib) | POVM and matrix tensor-product laws intended for Physlib; no LeanHaar mathematics dependencies and not yet upstream. |
 | [Applications](LeanHaar/Applications) | QML and ClassicalShadows, with their calculation-specific helpers. |
 | [Examples](LeanHaar/Examples) | Standalone `UnitaryCommutant`, `PauliTwirling`, and `EulerAngleIntegral` examples. |
@@ -39,7 +39,8 @@ Import everything with `import LeanHaar`, or select only the needed module:
 ```lean
 import LeanHaar.TensorPower.Vectorization -- endVec and its inverse
 import LeanHaar.SchurWeyl
-import LeanHaar.Haar
+import LeanHaar.Haar -- Haar measure and unitary density
+import LeanHaar.Moment -- momentOp: matrix moments of finite unitary ensembles
 import LeanHaar.Moments.k2Moment
 import LeanHaar.Circuits.Layer
 import LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble -- Observation 58
@@ -47,7 +48,7 @@ import LeanHaar.Applications.ClassicalShadows.Observation59
 ```
 
 The classical-shadow application has three calculation files. `SnapshotEnsemble` contains the
-finite algebra of Observation 58. `UnitarySnapshots` defines `haarShadow` from Physlib’s existing POVM effects; `Observation59` applies LeanHaar's `k2_moment` to evaluate
+finite algebra of Observation 58. `Observation59` defines `haarShadow` from Physlib’s existing POVM effects and applies LeanHaar's `k2_moment` to evaluate
 the channel, then proves the reconstructed shadow's Born-weighted Haar expectation
 is the input state. Import `Observation59` for this complete Haar result.
 The independent Pauli-shadow application is retired from the current scope and
@@ -65,18 +66,18 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.Register` | Use Mathlib's `finFunctionFinEquiv.symm` for register coordinates; `Circuits.SitePermutation` supplies the site-permutation entry laws. |
 | `LeanHaar.Circuits.Schedule` | Use `(List.ofFn gates).reverse.prod`; circuit integration and append laws live in `LeanHaar.Circuits.Circuit`. |
 | `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is preserved in [deferred/MagicMonotone](deferred/MagicMonotone/README.md). |
-| `LeanHaar.Circuits.HaarMoment` | `LeanHaar.Moment`; the placed-Haar theorem names and statements are unchanged. |
+| `LeanHaar.Circuits.HaarMoment` | `LeanHaar.Moment`; the placed-Haar statements are unchanged, with the `momentOp` names below. |
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `localGate` constructs the local gate directly using Mathlib tensor/reindexing operations. |
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Use `LeanHaar.Moment` for matrix channels and placed-Haar laws. |
 | `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. `endVec` takes a matrix; convert an abstract operator with `LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)` first. Use `map_sum`/`map_smul` for linearity. |
-| `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; `trace_id_tensV` is in `LeanHaar.TensorPower.Matrix`. Names and statements are unchanged. |
-| `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and contraction laws. |
+| `LeanHaar.SupportingDocs.TensorPowerBasics` | `permOp_one` and `permOp_mul` are in `LeanHaar.TensorPower`; use Mathlib’s `LinearMap.trace_id` and the tensor basis for dimension calculations. |
+| `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and swap-trick laws. |
 | `LeanHaar.SupportingDocs.TensorPowerTraces` | Use Mathlib’s `PiTensorProduct.map` for different factors and `diagAction` for repeated factors. Coordinate lemmas are in `LeanHaar.TensorPower.Matrix`; matrix tensor products/traces use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd`, with swap contractions in `LeanHaar.TensorPower.Swap`. |
 | `LeanHaar.SupportingDocs.HaarInvariance`, `LeanHaar.HaarInvariance` | Haar measure instances and continuous-function integrability are in `LeanHaar.Haar`; placed-Haar channel laws are in `LeanHaar.Moment`. |
 | `LeanHaar.SupportingDocs.TraceContractions`, `LeanHaar.Applications.ClassicalShadows.TraceContractions` | Observation 58 uses Mathlib tensor maps and trace functionals directly in `LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble`. |
 | `LeanHaar.SupportingDocs.DepolarizingChannel`, `LeanHaar.Applications.ClassicalShadows.DepolarizingChannel` | Removed. Observation 59 is stated for physical states and no longer needs the inverse calculation. |
-| `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Haar`; declaration names and statements are unchanged. |
+| `LeanHaar.SupportingDocs.HaarMomentBridge` | `LeanHaar.Moment`; `trace_mul_momentOp` gives trace/integral interchange on matrices. |
 | `LeanHaar.SupportingDocs.HaarMoments` | Matrix trace/integral bridge in `LeanHaar.Moment`; first/second matrix corollaries in `LeanHaar.Moments.TraceMoments`; commutator trace integrals in `LeanHaar.Applications.QML.CommutatorMoments`. |
 | `LeanHaar.SupportingDocs.RankOneCalculus` | Preserved with [deferred/MagicMonotone](deferred/MagicMonotone/README.md), outside the active library. |
 | `LeanHaar.SupportingDocs.POVM` | `LeanHaar.ForPhyslib.POVM`; retained declaration names are unchanged. |
@@ -91,12 +92,21 @@ The unused `HilbertSpace` wrapper, `Example` smoke test, original wrapper-based
 Schur example, and two duplicate Pauli-twirling implementations were retired.
 Their history remains in Git. No forwarding modules preserve the old imports.
 
-The circuit API has three constructions: `localGate`, `circuitChannel` and
-`sitePerm`. Circuits use the core `momentChannel` and Physlib's `MatrixMap` directly.
+The moment API is `SchurWeyl.momentOp k μ : MatrixMap …` in `LeanHaar.Moment`;
+its Haar specialization is `momentOp k (haarProb d)`. The temporary `momentChannel`
+and `circuitChannel` names (including their lemma names) are now `momentOp` and
+`circuitMoment`; `weingarten_momentChannel_haar` is `weingarten_moment_haar`.
+The old abstract `momentOp O`, `actOn`, `momentMatrix` and their coordinate bridge
+are retired. Convert an abstract input with `LinearMap.toMatrix b b O` when needed.
+Import `LeanHaar.Applications.ClassicalShadows.Observation59` in place of
+`UnitarySnapshots`.
+
+The circuit API has three constructions: `localGate`, `circuitMoment` and
+`sitePerm`. Circuits use the core `momentOp` and Physlib's `MatrixMap` directly.
 The Heisenberg convention is `U† X U`: a physical schedule A then B has channel
-`M_A * M_B`, and `circuitChannel_append` preserves this order.
-`momentChannel_circuit` identifies independent gate sampling with that product;
-`circuitChannel_apply` and `circuitChannel_apply_entry` give its integral on arbitrary
+`M_A * M_B`, and `circuitMoment_append` preserves this order.
+`momentOp_circuit` identifies independent gate sampling with that product;
+`circuitMoment_apply` and `circuitMoment_apply_entry` give its integral on arbitrary
 matrix inputs. The channel is completely positive, unital and trace preserving.
 See [the circuit guide](docs/Circuits.md) for sampling, layers and Choi/transfer views.
 

@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **32 library modules,
-39 explicit definitions/abbreviations (33 public, 6 private), and
+36 explicit definitions/abbreviations (30 public, 6 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -88,20 +88,17 @@ The right-hand side of the coefficient system is the trace pairing
 `LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O)`. Vectorized formulas express
 the same pairing through `inner` and `endVec`.
 
-### Haar — 4 definitions
+### Haar — 1 definition
 
 Source: [Haar.lean](LeanHaar/Haar.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
 | `haarProb` | `Measure` on the unitary group, normalized to total mass one. | The sampling law for Haar integrals. |
-| `actOn` | Heisenberg conjugation `(U†)⊗k O U⊗k`. | The integrand's operator action. |
-| `momentMatrix` | Entrywise integral of the conjugated operator's matrix. | Implements integration in finite-dimensional coordinates. |
-| `momentOp` | Ordinary function from operators to their Haar averages. | Abstract Haar average obtained from `momentMatrix` by the inverse coordinate equivalence; related to `momentChannel` by its coordinate bridge. |
 
 Haar also supplies regularity, right/inverse invariance and integrability of
-continuous functions. The action reverses products: applying `U`, then `W` to
-an observable gives `actOn O (U * W)`.
+continuous functions. Its unitary-density argument extends commutation from
+unitary tensor powers to all endomorphism tensor powers. It uses only Mathlib.
 
 ### Moment — 1 definition
 
@@ -109,19 +106,19 @@ Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `momentChannel` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
+| `momentOp` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
 
 Complete positivity needs only a finite measure. Probability normalization gives
 unitality, trace preservation and permutation fixation. Convolution reverses channel
-composition; `momentChannel_pi` identifies independent gate sampling with the product
+composition; `momentOp_pi` identifies independent gate sampling with the product
 of the gate moments. Haar specialization has permutation-span membership, inverse-Gram
 coefficients for `k ≤ d`, absorption, idempotence and trace self-duality.
 The same file proves absorption, idempotence and self-duality for Haar measures
 pushed through continuous unitary homomorphisms, including local-gate placements.
 
-`momentChannel_eq_momentOp` identifies the Haar specialization with the existing
-operator moment in tensor-basis coordinates. Evaluated moments, QML, Haar shadows
-and circuits all use the matrix channel.
+Evaluated moments, QML, Haar shadows and circuits all use this matrix moment.
+Only the proof of permutation-span membership transports the result of abstract
+Schur–Weyl duality into matrix coordinates.
 The transfer/Choi/adjoint view lemmas use the existing matrix `endVec`; no new
 basis, vectorization or channel structure is defined here.
 
@@ -258,7 +255,7 @@ local dimensions and copy counts; circuit schedules have uniform gate arity.
 | Module | Public definition | Mathematical role |
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Continuous homomorphism extending a local unitary by identity on the complementary configurations. |
-| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitChannel` | Physlib `MatrixMap`: product of local Heisenberg Haar channels in schedule order, proved equal to the independently sampled physical circuit channel. |
+| [Circuit](LeanHaar/Circuits/Circuit.lean) | `circuitMoment` | Physlib `MatrixMap`: product of local Heisenberg Haar channels in schedule order, proved equal to the independently sampled physical circuit channel. |
 | [SitePermutation](LeanHaar/Circuits/SitePermutation.lean) | `sitePerm` | Matrix of site-wise copy permutations used in the layer formula and trace factorization. |
 | [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
 
@@ -266,7 +263,7 @@ Coordinate regrouping stays local to `localGate` and `sitePerm`. Placement uses
 Mathlib's `Unitary.map` to inherit the unitary-group laws. Site-permutation overlaps
 follow from composition, adjoints and the trace formula. Coordinates use Mathlib's
 `finFunctionFinEquiv`; site zero is the least significant digit. Local/global Haar
-averages use `momentChannel`. Circuits are completely positive, unital and trace
+averages use `momentOp`. Circuits are completely positive, unital and trace
 preserving. `MatrixMap.toMatrix` and `MatrixMap.choi_matrix` give their transfer
 and Choi matrices directly; the channel itself needs no vectorization.
 

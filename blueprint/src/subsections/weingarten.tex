@@ -211,92 +211,76 @@ This conversion preserves multiplication and the identity matrix.
   The diagonal action is multiplicative: $g^{\otimes k} \circ h^{\otimes k} = (g \circ h)^{\otimes k}$.
 \end{theorem}
 
-{\chat
-Since \texttt{diagAction} is a monoid homomorphism, its identity law
-$\text{id}^{\otimes k}=\text{id}$ follows directly from Mathlib's
-\texttt{map\_one}. The following inverse identities use this law.
-} % end revision color
+Write $\mathcal I_{d,k}=[k]\to[d]$ for the configuration indices and
+$A_U=U^{\otimes k}$ for the matrix on these indices, represented by Physlib's
+\texttt{Matrix.piProd}. Let $P_\sigma$ be the computational-basis matrix of
+$V_d(\sigma)$, so $(P_\sigma)_{I,J}=1$ when $I=J\circ\sigma^{-1}$ and $0$ otherwise.
 
-\begin{definition}[Conjugation Action]\label{def:actOn}
-  \lean{SchurWeyl.actOn}\uses{def:diagAction}\leanok
-  For $O \in \text{End}(V^{\otimes k})$ and $U \in U(d)$, the conjugation action is:
-  \begin{equation}
-    {\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}
-  \end{equation}
+\begin{theorem}[Continuity of Tensor Conjugation]\label{thm:continuous_conj_tensorPower}
+  \lean{SchurWeyl.continuous_conj_tensorPower}\uses{thm:instCompactSpaceUnitaryGroup}\leanok
+  For every complex matrix $X$ on $\mathcal I_{d,k}$, the map
+  $U\mapsto A_U^\dagger X A_U$ is continuous. Compactness makes it integrable
+  against every finite measure on $U(d)$.
+\end{theorem}
+
+\begin{definition}[Moment Operator of a Finite Ensemble]\label{def:momentOp}
+  \lean{SchurWeyl.momentOp}\uses{thm:continuous_conj_tensorPower, thm:instCompactSpaceUnitaryGroup}\leanok
+  For a finite measure $\mu$ on $U(d)$, define the complex-linear map on matrices
+  \[
+    M_{k,\mu}(X)=\int_{U(d)} A_U^\dagger X A_U\,d\mu(U).
+  \]
+  In Lean, \texttt{momentOp k $\mu$} has type \texttt{MatrixMap}; its input and
+  output matrices are indexed by $\mathcal I_{d,k}$. The Haar moment is
+  $M_{k,\mu_H}$. Below, $k$ is fixed and we write $M_\mu$.
 \end{definition}
 
-{\chat
-\begin{theorem}[Unitary Diagonal Action Left Inverse]\label{thm:diagAction_unitary_left}
-  \lean{SchurWeyl.diagAction_unitary_left}\uses{def:diagAction, thm:diagAction_comp}\leanok
-  For any unitary matrix $U$, $(U^\dagger)^{\otimes k} \circ U^{\otimes k} = \text{id}$.
-\end{theorem}
-} % end revision color
-
-{\chat
-\begin{theorem}[Unitary Diagonal Action Right Inverse]\label{thm:diagAction_unitary_right}
-  \lean{SchurWeyl.diagAction_unitary_right}\uses{def:diagAction, thm:diagAction_comp}\leanok
-  For any unitary matrix $U$, $U^{\otimes k} \circ (U^\dagger)^{\otimes k} = \text{id}$.
-\end{theorem}
-} % end revision color
-
-\begin{theorem}[Continuity of Conjugation Action Entries]\label{thm:continuous_actOn_entry}
-  \lean{SchurWeyl.continuous_actOn_entry}\uses{def:actOn, def:toMatrix, def:diagAction, lem:toMatrix_diagAction}\leanok
-  For any operator $O \in \text{End}(V^{\otimes k})$, the matrix entries of the conjugation action $\text{actOn}(O, U)$ are continuous functions of $U \in U(d)$.
+\begin{theorem}[Entries of the Moment Operator]\label{thm:momentOp_apply}
+  \lean{SchurWeyl.momentOp_apply}\uses{def:momentOp}\leanok
+  For every finite $\mu$, $(M_\mu(X))_{I,J}=\int(A_U^\dagger X A_U)_{I,J}\,d\mu(U)$.
 \end{theorem}
 
-\begin{theorem}[Integrability of Conjugation Action Entries]\label{thm:integrable_actOn_entry}
-  \lean{SchurWeyl.integrable_actOn_entry}\uses{thm:continuous_actOn_entry, thm:instCompactSpaceUnitaryGroup, def:haarProb, def:toMatrix, def:actOn}\leanok
-  Each matrix entry of the conjugation action is integrable with respect to the Haar probability measure.
+\begin{theorem}[Positivity and Normalization]\label{thm:momentOp_normalization}
+  \lean{SchurWeyl.momentOp_isCompletelyPositive, SchurWeyl.momentOp_one, SchurWeyl.momentOp_isTracePreserving}\uses{def:momentOp, thm:momentOp_apply}\leanok
+  $M_\mu$ is completely positive for every finite measure $\mu$.
+  If $\mu$ is a probability measure, then $M_\mu(1)=1$ and
+  $\operatorname{Tr}(M_\mu(X))=\operatorname{Tr}(X)$.
 \end{theorem}
 
-\begin{definition}[Haar Moment Matrix]\label{def:momentMatrix}
-  \lean{SchurWeyl.momentMatrix}\uses{def:actOn, def:toMatrix, def:haarProb}\leanok
-  The matrix formed by integrating the entries of the conjugation action over the unitary group.
-\end{definition}
-
-\begin{definition}[Haar Moment Operator]\label{def:momentOp}
-  \lean{SchurWeyl.momentOp}\uses{def:momentMatrix, def:toMatrix}\leanok
-  The Haar moment operator $\mathbb{E}_{U \sim \mu_H}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}]$, defined as the operator whose matrix in the computational basis is the Haar average of the conjugation action.
-\end{definition}
-
-\begin{theorem}[Matrix of Haar Moment Operator]\label{thm:toMatrix_momentOp}
-  \lean{SchurWeyl.toMatrix_momentOp}\uses{def:momentOp, def:momentMatrix, def:toMatrix}\leanok
-  The matrix representation of the Haar moment operator matches the Haar moment matrix.
+\begin{theorem}[Permutation Trace Preservation (P2)]\label{thm:trace_permMatrix_mul_momentOp}
+  \lean{SchurWeyl.trace_permMatrix_mul_momentOp}\uses{def:momentOp, def:permOp, thm:permAction_diagAction_comm}\leanok
+  For every probability measure $\mu$ on $U(d)$ and every $\sigma\in S_k$,
+  \[
+    \operatorname{Tr}(P_\sigma M_\mu(X))=\operatorname{Tr}(P_\sigma X).
+  \]
 \end{theorem}
 
-\begin{theorem}[Pointwise Trace Invariance under Conjugation]\label{thm:trace_permOp_inv_actOn}
-  \lean{SchurWeyl.trace_permOp_inv_actOn}\uses{def:permOp, def:actOn, def:diagAction, thm:diagAction_unitary_right, thm:permAction_diagAction_comm}\leanok
-  The trace against $V_d^\dagger(\sigma)$ is invariant under unitary conjugation of the operator.
+\begin{theorem}[Composition of Ensemble Moments]\label{thm:momentOp_mconv}
+  \lean{SchurWeyl.momentOp_mconv}\uses{def:momentOp}\leanok
+  For finite measures $\mu,\nu$, let $\mu*\nu$ be their multiplicative convolution,
+  the pushforward of $\mu\otimes\nu$ by $(U,W)\mapsto UW$. Then
+  $M_{\mu*\nu}=M_\nu\circ M_\mu$.
 \end{theorem}
 
-\begin{theorem}[Trace Invariance of Moment Operator]\label{thm:momentOp_trace}
-  \lean{SchurWeyl.momentOp_trace}\uses{def:momentOp, def:permOp, def:toMatrix, def:actOn, thm:trace_permOp_inv_actOn, thm:toMatrix_momentOp, thm:integrable_actOn_entry, def:haarProb}\leanok
-  The moment operator preserves the traces:
-  \begin{equation}
-    \text{Tr}(V_d^\dagger(\sigma) \mathbb{E}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}]) = \text{Tr}(V_d^\dagger(\sigma) O)
-  \end{equation}
+\begin{theorem}[Trace Dual of an Ensemble Moment]\label{thm:dual_momentOp}
+  \lean{SchurWeyl.dual_momentOp, SchurWeyl.dual_momentOp_haar}\uses{def:momentOp, def:haarProb}\leanok
+  Let $\iota(U)=U^{-1}$. For every finite $\mu$, the dual for the bilinear pairing
+  $\operatorname{Tr}(XY)$ is $M_\mu^\vee=M_{\iota_*\mu}$.
+  Inversion invariance of Haar measure gives $M_{\mu_H}^\vee=M_{\mu_H}$.
+\end{theorem}
+
+\begin{theorem}[Unitary Invariance of the Haar Moment]\label{thm:momentOp_haar_conj}
+  \lean{SchurWeyl.momentOp_haar_conj}\uses{def:momentOp, def:haarProb, thm:momentOp_mconv}\leanok
+  For every $W\in U(d)$ and every $X$,
+  $A_W^\dagger M_{\mu_H}(X)A_W=M_{\mu_H}(X)$.
+\end{theorem}
+
+\begin{theorem}[Unitary Commutation of the Haar Moment]\label{thm:momentOp_haar_comm}
+  \lean{SchurWeyl.momentOp_haar_comm}\uses{thm:momentOp_haar_conj}\leanok
+  For every $W\in U(d)$, $M_{\mu_H}(X)A_W=A_WM_{\mu_H}(X)$.
 \end{theorem}
 
 {\chat
-\begin{theorem}[Translation of Conjugation Action]\label{thm:conj_actOn}
-  \lean{SchurWeyl.conj_actOn}\uses{def:diagAction, def:actOn, thm:diagAction_comp}\leanok
-  Conjugating by a unitary matrix $W$ corresponds to right translation:
-  \[(W^\dagger)^{\otimes k} (\text{actOn}(O, U)) W^{\otimes k} = \text{actOn}(O, U W).\]
-\end{theorem}
-} % end revision color
-
-\begin{theorem}[Unitary Invariance of Haar Moment Operator]\label{thm:momentOp_conj_unitary}
-  \lean{SchurWeyl.momentOp_conj_unitary}\uses{def:actOn, thm:diagAction_comp, def:diagAction, def:momentOp, def:momentMatrix, thm:toMatrix_momentOp, def:toMatrix, def:tensorBasis, def:haarProb, thm:integrable_actOn_entry, thm:conj_actOn}\leanok
-  The Haar moment operator is invariant under conjugation by any unitary matrix.
-\end{theorem}
-
-\begin{theorem}[Unitary Commutativity of Moment Operator]\label{thm:momentOp_comm_unitary}
-  \lean{SchurWeyl.momentOp_comm_unitary}\uses{def:momentOp, def:diagAction, thm:momentOp_conj_unitary, thm:diagAction_unitary_right}\leanok
-  The moment operator commutes with $W^{\otimes k}$ for any unitary matrix $W \in U(d)$.
-\end{theorem}
-
-{\chat
-We extend this commutation property to all matrices using a diagonal-torus argument and singular value decomposition.
+The following abstract argument extends commutation from unitary tensor powers to arbitrary tensor powers, using the diagonal torus and singular value decomposition. Applying it to the operator with computational-basis matrix $M_{\mu_H}(X)$ gives P1 via Schur--Weyl duality.
 } % end revision color
 
 {\chat
@@ -378,15 +362,35 @@ We extend this commutation property to all matrices using a diagonal-torus argum
   An operator that commutes with all unitary diagonal actions commutes with all diagonal actions.
 \end{theorem}
 
-\begin{theorem}[Moment Operator lies in Permutation Span]\label{thm:momentOp_mem_span}
-  \lean{SchurWeyl.momentOp_mem_span}\uses{def:momentOp, thm:momentOp_comm_unitary, thm:mem_centralizer_of_comm_unitary, thm:schur_weyl}\leanok
-  The Haar moment operator lies in the span of the permutation operators:
-  \begin{equation}
-    \mathbb{E}_{U}[{\chat (U^\dagger)^{\otimes k} O U^{\otimes k}}] \in \text{Span}(\mathcal{P}_{d,k})
-  \end{equation}
+\begin{theorem}[Haar Moment in the Permutation Span (P1)]\label{thm:momentOp_haar_mem_span}
+  \lean{SchurWeyl.momentOp_haar_mem_span}\uses{def:momentOp, thm:momentOp_haar_comm, thm:mem_centralizer_of_comm_unitary, thm:schur_weyl}\leanok
+  For all $d,k$ and every matrix $X$ on $\mathcal I_{d,k}$,
+  \[
+    M_{\mu_H}(X)\in\operatorname{Span}_{\mathbb C}\{P_\pi:\pi\in S_k\}.
+  \]
+\end{theorem}
+
+\begin{theorem}[Gram Entries as Matrix Trace Pairings]\label{thm:weingartenGram_eq_trace_permMatrix}
+  \lean{SchurWeyl.weingartenGram_eq_trace_permMatrix}\uses{def:weingartenGram, thm:permOp_inv_eq_conjTranspose, lem:toMatrix_permAction}\leanok
+  The same Weingarten Gram matrix satisfies
+  $G_{\sigma,\pi}=\operatorname{Tr}(P_{\sigma^{-1}}P_\pi)$.
 \end{theorem}
 
 \begin{theorem}[Weingarten Moments for Haar Integral]\label{thm:weingarten_moment_haar}
-  \lean{SchurWeyl.weingarten_moment_haar}\uses{def:momentOp, def:permOp, thm:momentOp_mem_span, thm:momentOp_trace, thm:weingarten_moment_decomposition_of_props}\leanok
-  The Haar moment operator is a linear combination of the permutation operators whose coefficients solve the Weingarten system.
+  \lean{SchurWeyl.weingarten_moment_haar}\uses{thm:momentOp_haar_mem_span, thm:trace_permMatrix_mul_momentOp, thm:weingartenGram_eq_trace_permMatrix}\leanok
+  For every $d,k$ and every matrix $X$, there are coefficients $c:S_k\to\mathbb C$ such that
+  \[
+    M_{\mu_H}(X)=\sum_{\pi\in S_k}c_\pi P_\pi,
+    \qquad
+    \operatorname{Tr}(P_{\sigma^{-1}}X)=\sum_{\pi\in S_k}c_\pi G_{\sigma,\pi}
+    \quad(\sigma\in S_k).
+  \]
+  Choose the coefficients from P1 and apply P2 with $\sigma^{-1}$ to obtain the equations.
+  No assumption $k\le d$ is needed.
+\end{theorem}
+
+\begin{theorem}[Haar Moment in the Stable Range]\label{thm:momentOp_haar_eq_sum}
+  \lean{SchurWeyl.momentOp_haar_eq_sum}\uses{thm:weingarten_moment_haar, thm:weingarten_solution_iff}\leanok
+  If $k\le d$, set $b_\sigma=\operatorname{Tr}(P_{\sigma^{-1}}X)$. Then
+  $M_{\mu_H}(X)=\sum_\pi(G^{-1}b)_\pi P_\pi$.
 \end{theorem}

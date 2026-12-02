@@ -178,21 +178,13 @@ theorem weingarten_moment_operator_spec (O : Module.End ℂ (TensV d k)) :
   refine ⟨c, sum_smul_permOp_mem_span c, fun σ => ?_⟩
   rw [trace_permOp_inv_comp_sum, ← hc σ]
 
-/-! ### Connection to the Haar moment operator
+/-! ### Abstract decomposition from span and trace properties
 
-`LeanHaar.Haar` constructs the moment operator `M = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`
-by integrating matrix entries against the Haar probability measure on `U(d)`.
-The theorem below derives its Weingarten decomposition from two properties,
-proved there for that integral:
-
-* **(P1)** `M ∈ span (Set.range (permOp (k := k) d))`. Right invariance of Haar measure gives
-  `W^{†⊗k} M W^{⊗k} = M` for every unitary `W`. The diagonal-torus argument and
-  singular value decomposition extend commutation to every `g^{⊗k}`.
-  Schur–Weyl duality then gives span membership (`SchurWeyl.momentOp_mem_span`).
-* **(P2)** `Tr(V_d^†(σ) M) = Tr(V_d^†(σ) O)` for all `σ`. For the Haar integral the
-  integrand `Tr(V_d^†(σ) U^{†⊗k} O U^{⊗k}) = Tr(U^{⊗k} V_d^†(σ) U^{†⊗k} O) = Tr(V_d^†(σ) O)`
-  is constant in `U` (since `V_d(σ)` commutes with `U^{⊗k}`), and the Haar measure is a
-  probability measure.
+The following result concerns arbitrary endomorphisms `O` and `M`; it requires
+no measure or inner product on their space. The matrix Haar average is defined in
+`LeanHaar.Moment`, where `momentOp_haar_mem_span` and
+`trace_permMatrix_mul_momentOp` give the corresponding span and trace-pairing
+properties. Its native matrix decomposition is `weingarten_moment_haar`.
 -/
 
 /-- **Computing moments (Theorem 10), full statement from the Haar properties.** If an

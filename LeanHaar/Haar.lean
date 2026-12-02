@@ -15,34 +15,20 @@ import Mathlib.Topology.UniformSpace.Matrix
 import Mathlib.Topology.UniformSpace.Uniformizable
 
 import LeanHaar.TensorPower
-import LeanHaar.Commutation
 import LeanHaar.TensorPower.Matrix
-import LeanHaar.SchurWeyl
-import LeanHaar.Weingarten
 
 /-!
-# The Haar layer for Weingarten calculus
+# Haar measure and unitary density
 
-This file builds the measure-theoretic foundation behind the Weingarten moment operator
-and constructs the genuine Haar moment operator
-`𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` as a (componentwise) integral over the unitary group.
+`haarProb d` is the normalized Haar measure on the compact unitary group `U(d)`.
+It is invariant under left and right translation and inversion; continuous scalar
+functions are integrable.
 
-## Main contents
-
-* **Compactness** of the unitary group `U(d) = Matrix.unitaryGroup (Fin d) ℂ`
-  (`SchurWeyl.isCompact_unitaryGroup`, `SchurWeyl.instCompactSpaceUnitaryGroup`).
-* The **Haar probability measure** `SchurWeyl.haarProb d` on `U(d)`: the normalized
-  (left-invariant, regular) Haar measure, with `IsProbabilityMeasure` and
-  `IsMulLeftInvariant` instances.
-* `SchurWeyl.actOn` — the conjugation action `O ↦ U^{†⊗k} O U^{⊗k}`.
-* `SchurWeyl.momentOp` — the Haar moment operator, defined componentwise as the
-  Haar average of `actOn O U`.
-* `SchurWeyl.momentOp_trace` — property **(P2)**: the moment operator has the same
-  `Tr(V_d^†(σ) · )` values as `O` (the constant-integrand identity).
-* `SchurWeyl.momentOp_conj_unitary` / `SchurWeyl.momentOp_comm_unitary` — the unitary
-  invariance of the moment operator.
-* `SchurWeyl.haar_integral_trace_comp_actOn` — scalar trace integrals as contractions
-  of `momentOp`, for any tensor order.
+The second part proves `mem_centralizer_of_comm_unitary`: an operator commuting
+with every unitary tensor power commutes with every endomorphism tensor power.
+The proof combines a diagonal-torus argument with singular value decomposition.
+`LeanHaar.Moment` uses this result with Schur–Weyl duality to characterize the
+matrix Haar average. This measure and density foundation uses only Mathlib.
 -/
 
 noncomputable section
@@ -123,195 +109,9 @@ theorem integrable_haarProb_of_continuous {d : ℕ}
     Integrable f (haarProb d) :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
 
-/-! ### The conjugation action and the moment operator -/
-
 variable {d k : ℕ}
 
-/-- The conjugation action `O ↦ U^{†⊗k} O U^{⊗k}` on operators, where `U†` is the
-conjugate transpose `star U`. -/
-def actOn (O : Module.End ℂ (TensV d k)) (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    Module.End ℂ (TensV d k) :=
-  diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ O ∘ₗ
-    diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))
-
-/-- For a unitary `U`, `(U†)^{⊗k} ∘ U^{⊗k} = id`. -/
-theorem diagAction_unitary_left (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
-      diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) = LinearMap.id := by
-  rw [diagAction_comp, ← Matrix.toLin'_mul, Matrix.mem_unitaryGroup_iff'.mp U.property, Matrix.toLin'_one]
-  exact map_one (diagAction d k)
-
-/-- For a unitary `U`, `U^{⊗k} ∘ (U†)^{⊗k} = id`. -/
-theorem diagAction_unitary_right (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ
-      diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) = LinearMap.id := by
-  rw [diagAction_comp, ← Matrix.toLin'_mul, Matrix.mem_unitaryGroup_iff.mp U.property, Matrix.toLin'_one]
-  exact map_one (diagAction d k)
-
-/-
-The matrix entry of the conjugation action is a continuous function of `U`.
--/
-theorem continuous_actOn_entry (O : Module.End ℂ (TensV d k))
-    (I J : Fin k → Fin d) :
-    Continuous (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J) := by
-  have h : Continuous (fun U : Matrix (Fin d) (Fin d) ℂ =>
-      (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (star U))) *
-        (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' U)))) I J) := by
-    simp only [Matrix.mul_apply, toMatrix_diagAction,
-      LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', Matrix.star_apply]
-    fun_prop
-  simpa only [actOn, (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), Function.comp_def] using
-    h.comp (continuous_subtype_val : Continuous
-      (fun U : Matrix.unitaryGroup (Fin d) ℂ => (U : Matrix (Fin d) (Fin d) ℂ)))
-
-/-- Each matrix entry of the conjugation action is `haarProb`-integrable. -/
-theorem integrable_actOn_entry (O : Module.End ℂ (TensV d k))
-    (I J : Fin k → Fin d) :
-    Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J) (haarProb d) :=
-  (continuous_actOn_entry O I J).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
-
-/-- The matrix of the Haar moment operator: the entrywise Haar average of `actOn O U`. -/
-def momentMatrix (O : Module.End ℂ (TensV d k)) :
-    Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
-  fun I J => ∫ U, LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J ∂(haarProb d)
-
-/-- The **Haar moment operator** `𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`.
-Its matrix in the computational basis is the entrywise Haar average of `actOn O U`. -/
-def momentOp (O : Module.End ℂ (TensV d k)) : Module.End ℂ (TensV d k) :=
-  Matrix.toLin (tensorBasis d k) (tensorBasis d k) (momentMatrix O)
-
-/-- The matrix of `momentOp O` is `momentMatrix O`. -/
-theorem toMatrix_momentOp (O : Module.End ℂ (TensV d k)) :
-    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (momentOp O) = momentMatrix O := by
-  simp [momentOp]
-
-/-! ### Trace integrals and the moment operator -/
-
-/-- The trace of a composition on `(ℂ^d)^{⊗k}`, expanded in the tensor basis. -/
-theorem trace_comp_eq_sum_toMatrix (Y X : Module.End ℂ (TensV d k)) :
-    LinearMap.trace ℂ (TensV d k) (Y ∘ₗ X)
-      = ∑ I : Fin k → Fin d, ∑ J : Fin k → Fin d,
-          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) Y I J * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X J I := by
-  rw [LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k)]
-  have hcomp : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (Y ∘ₗ X)
-      = LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) Y * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X := LinearMap.toMatrix_comp _ _ _ _ _
-  rw [hcomp]
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
-
-/-- Each function `U ↦ Tr[Y · actOn P U]` is Haar integrable. -/
-theorem integrable_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
-    Integrable (fun U => LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U)) (haarProb d) := by
-  simp_rw [trace_comp_eq_sum_toMatrix]
-  exact integrable_finsetSum _ fun I _ =>
-    integrable_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _
-
-/-- **Bridge to the moment operator**: averaging a trace against the conjugation action is the
-same as contracting with the Haar moment operator. -/
-theorem haar_integral_trace_comp_actOn (Y P : Module.End ℂ (TensV d k)) :
-    (∫ U, LinearMap.trace ℂ (TensV d k) (Y ∘ₗ actOn P U) ∂(haarProb d))
-      = LinearMap.trace ℂ (TensV d k) (Y ∘ₗ momentOp P) := by
-  simp_rw [trace_comp_eq_sum_toMatrix]
-  refine (integral_finsetSum _ fun I _ => integrable_finsetSum _ fun J _ =>
-    (integrable_actOn_entry P J I).const_mul _).trans (Finset.sum_congr rfl fun I _ => ?_)
-  refine (integral_finsetSum _ fun J _ => (integrable_actOn_entry P J I).const_mul _).trans
-    (Finset.sum_congr rfl fun J _ => ?_)
-  refine (integral_const_mul _ _).trans ?_
-  rw [toMatrix_momentOp]
-  rfl
-
-/-! ### Property (P2): the trace identity -/
-
-/-
-**Pointwise (P2).** Since `V_d^†(σ)` commutes with `U^{⊗k}` and
-`U^{⊗k} ∘ (U†)^{⊗k} = id`, conjugating `O` by `U` does not change the value
-`Tr(V_d^†(σ) · )`.
--/
-theorem trace_permOp_inv_actOn (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k))
-    (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U) =
-      LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-  have hPD : permOp d σ⁻¹ ∘ₗ diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) =
-      diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ permOp d σ⁻¹ :=
-    SchurWeyl.permAction_diagAction_comm σ⁻¹ _
-  calc LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ actOn O U)
-      = LinearMap.trace ℂ (TensV d k)
-          (diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
-            (permOp d σ⁻¹ ∘ₗ O ∘ₗ
-              diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ)))) := by
-        rw [actOn, ← LinearMap.comp_assoc, hPD, LinearMap.comp_assoc]
-    _ = LinearMap.trace ℂ (TensV d k)
-          ((permOp d σ⁻¹ ∘ₗ O ∘ₗ
-              diagAction d k (Matrix.toLin' (U : Matrix (Fin d) (Fin d) ℂ))) ∘ₗ
-            diagAction d k (Matrix.toLin' (star (U : Matrix (Fin d) (Fin d) ℂ)))) :=
-        LinearMap.trace_comp_comm' _ _
-    _ = LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-        rw [LinearMap.comp_assoc, LinearMap.comp_assoc, diagAction_unitary_right, LinearMap.comp_id]
-
-/-
-**Property (P2).** The Haar moment operator has the same `Tr(V_d^†(σ) · )` values
-as `O` for every permutation `σ`.
--/
-theorem momentOp_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensV d k)) :
-    LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ momentOp O) =
-      LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) := by
-  rw [← haar_integral_trace_comp_actOn]
-  simp_rw [trace_permOp_inv_actOn]
-  simp
-
-/-! ### Unitary invariance of the moment operator -/
-
-/-- Heisenberg conjugation reverses composition: acting first by `U`, then by `W`,
-is conjugation by `U * W`. -/
-theorem conj_actOn (O : Module.End ℂ (TensV d k)) (W U : Matrix.unitaryGroup (Fin d) ℂ) :
-    actOn (actOn O U) W = actOn O (U * W) := by
-  simp [actOn, Matrix.toLin'_mul, ← diagAction_comp, LinearMap.comp_assoc]
-
-/-- **Unitary invariance (P1).** The Haar moment is fixed by Heisenberg conjugation.
-This follows by right translation of the Haar variable. -/
-theorem momentOp_conj_unitary (O : Module.End ℂ (TensV d k))
-    (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    actOn (momentOp O) W = momentOp O := by
-  apply (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).injective
-  ext I J
-  have h_integral :
-      (∫ U, LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O (U * W)) I J ∂haarProb d) =
-        LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (momentOp O) I J := by
-    simpa only [toMatrix_momentOp, momentMatrix] using
-      (integral_mul_right_eq_self (μ := haarProb d)
-        (fun U => LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn O U) I J) W)
-  rw [← h_integral]
-  simp_rw [← conj_actOn O W]
-  have h_conj (X : Module.End ℂ (TensV d k)) :
-      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (actOn X W) =
-        LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (star (W : Matrix (Fin d) (Fin d) ℂ)))) *
-          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X *
-          LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ))) := by
-    rw [actOn, (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), Matrix.mul_assoc]
-  simp_rw [h_conj, Matrix.mul_apply, Finset.sum_mul]
-  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
-    ((integrable_actOn_entry O j i).const_mul _).mul_const _]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [integral_finsetSum _ fun j _ =>
-    ((integrable_actOn_entry O j i).const_mul _).mul_const _]
-  simp only [integral_mul_const, integral_const_mul, toMatrix_momentOp, momentMatrix]
-
-
-/-- The Haar moment operator commutes with `W^{⊗k}` for every unitary `W`. -/
-theorem momentOp_comm_unitary (O : Module.End ℂ (TensV d k))
-    (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    momentOp O ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
-      diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ momentOp O := by
-  have h := congrArg
-    (fun X => diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
-    (momentOp_conj_unitary O W)
-  simpa only [actOn, ← LinearMap.comp_assoc, diagAction_unitary_right,
-    LinearMap.id_comp] using h
-
-/-! ### Property (P1) and Theorem 10 for the genuine Haar moment operator
+/-! ### From unitary commutation to the full diagonal centralizer
 
 To put the moment operator in the span of the permutation operators, we extend its
 commutation with unitary tensor powers to every `g^{⊗k}`. The diagonal case follows from
@@ -562,25 +362,6 @@ theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensV d k))
     · simp +decide;
   convert h_comm.symm using 1; all_goals exact hg ▸ rfl
 
-/-- **Property (P1).** The Haar moment operator lies in the span of the permutation
-operators. -/
-theorem momentOp_mem_span (O : Module.End ℂ (TensV d k)) :
-    momentOp O ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)) :=
-  schur_weyl.le (mem_centralizer_of_comm_unitary (momentOp O) (momentOp_comm_unitary O))
-
-/-- **Computing moments (Theorem 10), for the genuine Haar moment operator.** The Haar
-moment operator `momentOp O = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` is a linear combination of the
-permutation operators `V_d(π)` whose coefficients `c_π` solve the Weingarten linear
-system. -/
-theorem weingarten_moment_haar (O : Module.End ℂ (TensV d k)) :
-    ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp O = ∑ π : Equiv.Perm (Fin k), c π • permOp d π ∧
-      ∀ σ : Equiv.Perm (Fin k),
-        LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) =
-          ∑ π : Equiv.Perm (Fin k),
-            c π * LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ permOp d π) :=
-  weingarten_moment_decomposition_of_props O (momentOp O) (momentOp_mem_span O)
-    (fun σ => momentOp_trace σ O)
 
 end SchurWeyl
 

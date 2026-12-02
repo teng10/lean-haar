@@ -17,7 +17,7 @@ It provides:
   property of the Weingarten coefficients, so this validates the numbers used in the notebook.
 
 * **(Part 2)** the fourth moment operator itself (`k4_moment`): for `4 ≤ d`,
-  `momentChannel 4 (haarProb d) X = ∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ X)) Pπ`.
+  `momentOp 4 (haarProb d) X = ∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ X)) Pπ`.
   The input is an arbitrary matrix on four copies; the coefficients are written directly
   in the statement, using the inverse-Gram formula.
 
@@ -456,12 +456,12 @@ theorem inv_weingartenGram_four (d : ℕ) (hd : 4 ≤ d) (σ π : Equiv.Perm (Fi
 no tensor-factorization or conjugacy-class symmetry of its trace pairings is assumed. -/
 theorem k4_moment (d : ℕ) (hd : 4 ≤ d)
     (X : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) :
-    momentChannel 4 (haarProb d) X = ∑ π : Equiv.Perm (Fin 4),
+    momentOp 4 (haarProb d) X = ∑ π : Equiv.Perm (Fin 4),
       (∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) *
         ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) * X).trace) •
         Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) := by
-  rw [momentChannel_haar_eq_sum hd]
+  rw [momentOp_haar_eq_sum hd]
   simp only [Matrix.mulVec, dotProduct, inv_weingartenGram_four d hd]
 
 end SchurWeyl.K4

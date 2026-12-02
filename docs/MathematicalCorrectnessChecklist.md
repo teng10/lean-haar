@@ -1,6 +1,7 @@
 # Mathematical correctness checklist
 
-Source baseline: `dda03ec` (2026-12-02). This is an author-review checklist for
+Core checklist baseline: `dda03ec` (2026-12-02); stabilizer-purity check added
+2026-12-03. This is an author-review checklist for
 whether LeanHaar expresses the mathematics you intend. The boxes are deliberately
 unchecked: a successful build or an agent review is not your approval of the model.
 Use [DefsSummary](../DefsSummary.md) for the declaration inventory and
@@ -189,6 +190,15 @@ proofs of compactness or finite dimensionality.
   `∫U ∑b p(b|U) haarShadow(U,b) = ρ`. Check that this is the desired global-Haar
   protocol. The finite model in Observation58 is not formally instantiated by this
   continuous setting space; neither theorem supplies a Pauli-shadow guarantee.
+
+- [ ] **A7 — Stabilizer purity and the four-qubit circuit.** In
+  [StabilizerPurity](../LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean),
+  `S(ρ)=2⁻ⁿ ∑ₚ |Tr(Pρ)|⁴` uses phase-free Pauli words. The extension accepts
+  arbitrary matrices; its fourth-moment identity assumes Hermitian `ρ`.
+  [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) starts from
+  `|0000⟩`, samples four independent Haar `U(4)` gates, and applies `(01)(23)`
+  then `(12)(30)`. Confirm this circuit and the conclusion `E[S]=27401/120050`.
+  This is neither `E[−log S]` nor a convergence theorem.
 
 ## 6. Standalone examples, if cited
 

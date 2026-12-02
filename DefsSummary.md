@@ -1,7 +1,7 @@
 # Definition summary
 
-Verified against the working tree on 2026-12-02: **31 library modules,
-19 explicit definitions (18 `def`, one `abbrev`, all public), and
+Verified against the working tree on 2026-12-03: **33 library modules,
+20 explicit definitions (19 `def`, one `abbrev`, all public), and
 6 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -187,8 +187,8 @@ Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `∑σ wgVal d (π⁻¹σ) · Tr(Pσ⁻¹ X)`. Its proof uses the inverse-Gram formula.
 The complex dimension argument permits polynomial/rational manipulation; natural
 dimensions enter the Haar theorem. Lean division is total; the Haar identity is
-proved under `4 ≤ d`. There are no other active library consumers of `wgVal`
-outside this module. The inversion proof groups permutations by their Mathlib
+proved under `4 ≤ d`. `Applications/MagicMonotone/FourQubit` uses `wgVal 4`
+to expand two layers of independent two-qubit Haar gates. The inversion proof groups permutations by their Mathlib
 cycle type and number of cycles, using five concrete representatives bound locally.
 One kernel-checked count table supplies the five representative identities.
 `cycleType` omits fixed points; `partition.parts.card` includes them.
@@ -316,6 +316,31 @@ its gate permutation matrices, using `Matrix.piProd` and the restriction of
 register configurations to each gate. General circuits need no covering or stable-range assumption:
 partial, overlapping, repeated-support and empty schedules are allowed.
 
+## Stabilizer purity
+
+Source: [StabilizerPurity.lean](LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean),
+namespace `MagicMonotone`.
+
+| Name | Type or operation | Role |
+| --- | --- | --- |
+| `stabilizerPurity` | Real-valued `S(ρ) = 2⁻ⁿ ∑ₚ ‖Tr(Pₚρ)‖⁴` on `2ⁿ × 2ⁿ` complex matrices. | The physical observable being averaged. The sum uses the `4ⁿ` phase-free Pauli words built from Physlib's identity, X, Y and Z. |
+
+For pure density matrices this is stabilizer purity; the definition extends to
+arbitrary matrices. It is nonnegative and continuous. For Hermitian `ρ`, Pauli
+expectations are real and `integral_stabilizerPurity` proves
+`∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)`, where `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4`.
+The theorem needs a finite measure, not probability normalization; an expectation
+interpretation additionally requires a probability measure.
+
+[FourQubit.lean](LeanHaar/Applications/MagicMonotone/FourQubit.lean) introduces no
+definitions or instances. It specializes to `|0000⟩`, four independent Haar `U(4)`
+gates, and layers `(0,1)(2,3)` followed by `(1,2)(3,0)`. One theorem identifies
+the sample integral with the composed fourth-moment channels; another expands
+those channels using `K4.wgVal 4`. Placements, permutations and the Pauli observable
+are local bindings. The four independent Haar gates send `|0000⟩` to a state with
+expected stabilizer purity **27401/120050**, proved by trace factorization and
+kernel-checked permutation sums. No logarithmic entropy or convergence theorem is asserted.
+
 ## Standalone examples
 
 | Module | Definitions | Role and limits |
@@ -340,8 +365,8 @@ that need them.
 | Haar | `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 2 | Right invariance and inversion invariance. Mathlib infers the Haar property, left invariance and regularity from the measure abbreviation. |
 | Examples/UnitaryCommutant | Unnamed `Representation.IsIrreducible stdRep` instance — 1 | Supports the example's Schur-lemma argument. |
 
-## Deferred application
+## Archived application sources
 
-The [MagicMonotone sources and application tests](deferred/MagicMonotone/README.md)
-are preserved outside the active library while the core interfaces are reviewed.
-They are excluded from the counts and active build/audit above.
+The [older MagicMonotone sources and tests](deferred/MagicMonotone/README.md)
+remain outside the active library. They are excluded from these counts and from
+the build/audit; the two active modules above use the current matrix-channel API.

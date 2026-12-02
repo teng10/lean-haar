@@ -1,10 +1,10 @@
 # Schur–Weyl duality and Haar integration in Lean
 
 This library formalizes Schur–Weyl duality, Haar averaging, and Weingarten calculus,
-with computed moments, quantum-learning and classical-shadow applications, and
-reusable circuit tools. The magic-monotone application is temporarily preserved in
-[deferred/MagicMonotone](deferred/MagicMonotone/README.md). The library uses the dependencies pinned in
-`lean-toolchain` and `lake-manifest.json`.
+with computed moments, quantum-learning, classical-shadow and stabilizer-purity
+applications, and reusable circuit tools. The older vectorized magic-monotone
+prototype is archived in [deferred/MagicMonotone](deferred/MagicMonotone/README.md).
+The library uses the dependencies pinned in `lean-toolchain` and `lake-manifest.json`.
 
 ## Layout
 
@@ -13,9 +13,9 @@ reusable circuit tools. The magic-monotone application is temporarily preserved 
 | `LeanHaar/` and `LeanHaar/TensorPower/` | Core tensor actions, matrix coordinates, swap and tensor-trace identities, vectorization, commutation, double centralizers, Schur–Weyl duality, Weingarten systems, and Haar integration. |
 | [SchurWeyl.lean](LeanHaar/SchurWeyl.lean) | Assembly of the Schur–Weyl duality theorem, formerly `Main.lean`. |
 | [Moments](LeanHaar/Moments) | `k1Moment`, `k2Moment`, and `k4Moment`, with matrix/trace corollaries in `TraceMoments`. |
-| [Circuits](LeanHaar/Circuits) | Four modules for local gates, independent circuit moments, site permutations and layer evaluation. |
+| [Circuits](LeanHaar/Circuits) | Three modules for local gates, independent circuit moments and layer evaluation. |
 | [ForPhyslib](LeanHaar/ForPhyslib) | POVM and matrix tensor-product laws intended for Physlib; no LeanHaar mathematics dependencies and not yet upstream. |
-| [Applications](LeanHaar/Applications) | QML and ClassicalShadows, with their calculation-specific helpers. |
+| [Applications](LeanHaar/Applications) | QML, ClassicalShadows and fourth-moment stabilizer purity, with their calculation-specific proofs. |
 | [Examples](LeanHaar/Examples) | Standalone `UnitaryCommutant`, `PauliTwirling`, and `EulerAngleIntegral` examples. |
 | [notebooks](notebooks) | The symbolic fourth-moment coefficient calculation. |
 | `blueprint/` | The current mathematical blueprint. `blueprintv1/` is historical. |
@@ -65,7 +65,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.PolyIndep` | `LeanHaar.PermutationCentralizer`; `monomial_coeff_zero_of_eval_zero` keeps its public global name. |
 | `LeanHaar.Circuits.Register` | Use Mathlib's `finFunctionFinEquiv.symm` for register coordinates; the covering-layer theorem binds its gate permutation matrices locally. |
 | `LeanHaar.Circuits.Schedule` | Use `(List.ofFn gates).reverse.prod`; circuit integration and append laws live in `LeanHaar.Circuits.Circuit`. |
-| `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the four-qubit calculation is preserved in [deferred/MagicMonotone](deferred/MagicMonotone/README.md). |
+| `LeanHaar.Circuits.Brickwork` | The periodic brickwork application is developed separately. Shared layer evaluation is in `LeanHaar.Circuits.Layer`; the active four-qubit calculation is in [Applications/MagicMonotone](LeanHaar/Applications/MagicMonotone). The older vectorized prototype is [archived](deferred/MagicMonotone/README.md). |
 | `LeanHaar.Circuits.HaarMoment` | `LeanHaar.Moment`; the placed-Haar statements are unchanged, with the `momentOp` names below. |
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `localGate` constructs the local gate directly using Mathlib tensor/reindexing operations. |
@@ -87,7 +87,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.ForMathlib.*` | `LeanHaar.*`; `Main` becomes `SchurWeyl`. |
 | `LeanHaar.ForMathlib.ForMathlibExamples.k1Moment/k2Moment/k4Moment` | `LeanHaar.Moments.k1Moment/k2Moment/k4Moment`. |
 | `LeanHaar.ForMathlib.ForMathlibExamples.SupportingDocs.*` | `LeanHaar.SupportingDocs.*`, then onward as the `LeanHaar.SupportingDocs.*` rows above say. |
-| `LeanHaar.ForMathlib.ForMathlibExamples.QML/ClassicalShadows/MagicMonotone.*` | `LeanHaar.Applications.QML/ClassicalShadows.*`; MagicMonotone is deferred. |
+| `LeanHaar.ForMathlib.ForMathlibExamples.QML/ClassicalShadows/MagicMonotone.*` | `LeanHaar.Applications.QML/ClassicalShadows.*`; the fresh `LeanHaar.Applications.MagicMonotone` modules use matrix channels rather than the archived vectorized API. |
 
 The unused `HilbertSpace` wrapper, `Example` smoke test, original wrapper-based
 Schur example, and two duplicate Pauli-twirling implementations were retired.

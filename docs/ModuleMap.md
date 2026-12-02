@@ -1,6 +1,6 @@
 # LeanHaar module map
 
-Current working-tree structure, 2026-12-02: **31 library modules**, plus the library
+Current working-tree structure, 2026-12-03: **33 library modules**, plus the library
 umbrella and test suite. The library proves Haar integration, supplies a small
 circuit interface, and applies it to concrete calculations.
 
@@ -10,8 +10,9 @@ dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
 The library includes **three circuit modules**. ClassicalShadows uses Mathlib trace
-functionals directly; Haar invariance lives beside Haar. MagicMonotone is
-[deferred](../deferred/MagicMonotone/README.md), outside the active build.
+functionals directly; Haar invariance lives beside Haar. Two MagicMonotone modules
+connect stabilizer purity to fourth moments and independent Haar gate layers;
+the [older implementation](../deferred/MagicMonotone/README.md) remains archived.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 The [mathematical correctness checklist](MathematicalCorrectnessChecklist.md)
 lists the author decisions to verify against these modules.
@@ -31,6 +32,8 @@ flowchart TD
   M -->|"k = 1, 2"| TM["Matrix/trace corollaries: TraceMoments"]
   TM --> Q["QML calculations"]
   M --> CS["Haar classical shadows"]
+  M -->|"k = 4"| SP["Stabilizer purity application"]
+  C --> SP
 ```
 
 The shared tensor, trace and integration tools support these paths. Mathlib supplies
@@ -40,7 +43,7 @@ for the physical shadow model and quantum objects used by some standalone exampl
 using `TensorPower/PiProd` to connect matrix tensor products to Schur–Weyl.
 The abstract Schur–Weyl core and the Haar measure/density foundation remain
 Mathlib-only. Evaluated moments, QML, Haar shadows and circuits all use the
-same matrix moment operator.
+same matrix moment operator, as does the stabilizer-purity application.
 
 | Part | Owns | Boundary |
 | --- | --- | --- |
@@ -110,7 +113,7 @@ Haar channel laws, including averages through unitary homomorphisms, live in `Mo
 | --- | --- | --- |
 | [Moments/k1Moment](../LeanHaar/Moments/k1Moment.lean) | Proves the first-moment trace-over-dimension formula, with `[NeZero d]`. | Supplies first-moment corollaries in `TraceMoments`, hence QML. |
 | [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments and the shadow-channel calculation in Observation 59. |
-| [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Gives the explicit fourth-moment formula, including two-qubit gates with `d = 4`. |
+| [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Supplies `wgVal 4` for the two-qubit gates in the four-qubit stabilizer-purity calculation. |
 | [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages and contracted formulas, with identity/swap coefficients bound locally. | Public corollaries used by QML; uses k1/k2, Physlib tensor traces and the swap trick. |
 
 `k2Moment` and `Moments/TraceMoments` use the matrix swap identities of
@@ -208,13 +211,28 @@ proof: no formal identification between these two models is asserted. The finite
 identities alone do not require positive normalized probabilities. The physical Haar
 branch uses Physlib's `POVM.measure` and density states.
 
-### Deferred MagicMonotone application
+### Stabilizer purity (MagicMonotone)
 
-The [five source files and application tests](../deferred/MagicMonotone/README.md)
-are preserved outside the active library. They contain the four-qubit layer sums,
-rank-one contractions, and their connection to independent Haar gates. They need
-revalidation against the core before restoration; the final scalar magic monotone
-has not been evaluated. Generic circuit tests remain active.
+```mermaid
+flowchart LR
+  M["Moment: trace duality"] --> S["StabilizerPurity: Pauli observable and average"]
+  S --> F["FourQubit: independent Haar layers"]
+  L["Circuits/Layer"] --> F
+  K["k4Moment: wgVal 4"] --> F
+```
+
+| Module in `Applications/MagicMonotone` | What it does | Why it is needed / connection |
+| --- | --- | --- |
+| [StabilizerPurity](../LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean) | Defines `S(ρ) = 2⁻ⁿ ∑ₚ ‖Tr(Pₚρ)‖⁴` over phase-free Pauli words; proves nonnegativity, continuity and `∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)` for Hermitian `ρ` and finite `μ`. | Gives the physical observable and connects it to the existing fourth moment, with `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4` bound locally. |
+| [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) | Proves the purity integral for four independent Haar gates acting on `|0000⟩` and expands the two layer channels using `wgVal 4`. | Specializes shared circuit and moment results to `(0,1)(2,3)` followed by `(1,2)(3,0)`, with no new definitions. |
+
+The Pauli matrices come from Physlib. `stabilizerPurity` is one definition and
+introduces no instances. For pure density matrices it is the stabilizer purity;
+the same formula also makes sense on arbitrary matrices. The exact
+two-layer scalar is **27401/120050**, proved for the actual four-gate Haar integral.
+No logarithmic entropy or convergence theorem is proved.
+The [five archived source files and older tests](../deferred/MagicMonotone/README.md)
+remain outside the active build; their vectorized layer infrastructure is not required here.
 
 ## Physlib extensions, examples and checks
 
@@ -229,6 +247,7 @@ has not been evaluated. Generic circuit tests remain active.
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
 | [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples and layer laws. | Checks the circuit user interface and its semantics. |
 | [test/LeanHaarTest/Moment](../test/LeanHaarTest/Moment.lean) | Tests matrix-channel chronology, independent sampling, degenerate cases, normalization and native CP comparisons; guards the new theorem axioms. | Checks the Physlib-facing channel interface used by evaluated moments and applications. |
+| [test/LeanHaarTest/MagicMonotone](../test/LeanHaarTest/MagicMonotone.lean) | Checks phase-free Pauli counts, one-qubit examples, a Bell state, the endpoint with literal ordered gates, and theorem axioms. | Guards purity normalization, the absolute-power convention and circuit geometry. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
 
 The channel-mixture and depolarizing-channel contribution is deferred in the local Git

@@ -30,14 +30,14 @@ theorem transferChoiDistinctEntries :
       (MatrixMap.conj phaseGate.val).choi_matrix (0, 0) (1, 1) = -Complex.I := by
   constructor
   · have h := congrArg (fun v : EuclideanSpace ℂ (Fin 2 × Fin 2) => v (0, 0))
-      (transfer_endVec (MatrixMap.conj phaseGate.val) (Matrix.single 1 1 (1 : ℂ)))
+      (transfer_matrixVec (MatrixMap.conj phaseGate.val) (Matrix.single 1 1 (1 : ℂ)))
     change (MatrixMap.toMatrix (MatrixMap.conj phaseGate.val) *ᵥ
       (fun p : Fin 2 × Fin 2 => Matrix.single 1 1 (1 : ℂ) p.1 p.2)) (0, 0) =
       (MatrixMap.conj phaseGate.val (Matrix.single 1 1 (1 : ℂ))) 0 0 at h
     simpa [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
       Matrix.single_apply, MatrixMap.conj_apply, phaseGate, Matrix.mul_apply, Matrix.vecMul] using h
-  · rw [choi_conj_endVec]
-    simp [endVec_apply, phaseGate]
+  · rw [choi_conj_matrixVec]
+    simp [matrixVec_apply, phaseGate]
 
 -- Physical gates act in listed order; the Heisenberg channel composes in reverse order.
 theorem scheduleChronology {s n : ℕ} (q k : ℕ) (first second : Fin s ↪ Fin n) :
@@ -63,8 +63,8 @@ theorem circuitTransferAdjoint {s n length : ℕ} (q k : ℕ)
         (MatrixMap.toMatrix (List.ofFn fun i => Φ (sites i.rev)).prod) := by
   dsimp only
   ext x
-  obtain ⟨X, rfl⟩ := endVec.surjective x
-  rw [adjoint_transfer_endVec, dual_prod_momentOp, transfer_endVec]
+  obtain ⟨X, rfl⟩ := matrixVec.surjective x
+  rw [adjoint_transfer_matrixVec, dual_prod_momentOp, transfer_matrixVec]
   simp only [← momentOp_circuit, momentOp_conjTranspose,
     Matrix.conjTranspose_conjTranspose]
 

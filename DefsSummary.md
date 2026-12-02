@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **32 library modules,
-26 explicit definitions/abbreviations (22 public, 4 private), and
+24 explicit definitions/abbreviations (22 public, 2 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -11,19 +11,19 @@ See [ModuleMap](docs/ModuleMap.md) for dependencies and
 Implementation history and proposed work belong in review records.
 
 For the core-definition review, exclude `Applications/` and `Examples/`, but include
-reusable moments, circuits and Physlib support: **23 modules, 15 definitions/abbreviations
-(11 public, 4 private), and 11 explicit instances**.
+reusable moments, circuits and Physlib support: **23 modules, 13 definitions/abbreviations
+(11 public, 2 private), and 11 explicit instances**.
 
 | Scope | Public definitions | Private helpers |
 | --- | ---: | ---: |
-| Root modules and `TensorPower/` | 7 | 1 |
-| `Moments/` | 1 | 3 |
+| Root modules and `TensorPower/` | 7 | 0 |
+| `Moments/` | 1 | 2 |
 | `Circuits/` | 2 | 0 |
 | `ForPhyslib/` | 1 | 0 |
 
 The public names below identify objects in theorem statements or provide a reusable
 interface. Some are deliberately named specializations of Mathlib, not new structure.
-The four private names are proof conveniences, not mathematical primitives. Bases,
+The two private names organize the fourth-moment computation, rather than add mathematical primitives. Bases,
 coordinate equivalences and circuit channels can remain local bindings where no
 separate interface is needed.
 
@@ -59,15 +59,15 @@ Source: [Vectorization.lean](LeanHaar/TensorPower/Vectorization.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `endVec` | Linear equivalence `Matrix m n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (m × n)` for finite row and column types. | Public shared coordinate bridge: the inverse and linearity serve matrix/vector conversion, while the Euclidean inner product lets Gram and adjoint proofs use Hilbert–Schmidt geometry. |
+| `matrixVec` | Linear equivalence `Matrix m n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (m × n)` for finite row and column types. | Public shared coordinate bridge: the inverse and linearity serve matrix/vector conversion, while the Euclidean inner product lets Gram and adjoint proofs use Hilbert–Schmidt geometry. |
 
-The coordinates satisfy `endVec X (i,j) = X i j`, with inner product `Tr(X† Y)`.
+The coordinates satisfy `matrixVec X (i,j) = X i j`, with inner product `Tr(X† Y)`.
 Abstract operators are converted to matrices explicitly before vectorization. Mathlib's `Matrix.vec` uses a
 different ordering, so substitution requires the appropriate reindexing.
-`endVec.symm`, `map_sum` and `map_smul` provide the inverse and linearity interface.
+`matrixVec.symm`, `map_sum` and `map_smul` provide the inverse and linearity interface.
 This composes existing Mathlib equivalences; keeping its name fixes the shared
 row–column convention. It vectorizes a matrix, not a channel. In `Moment`,
-`transfer_endVec` proves `T(Φ) vec(X) = vec(Φ(X))`, and `choi_conj_endVec` proves
+`transfer_matrixVec` proves `T(Φ) vec(X) = vec(Φ(X))`, and `choi_conj_matrixVec` proves
 `J(X ↦ K X K†) = vec(K) vec(K)†` in Physlib's Choi convention.
 
 ### TensorPower/Swap — 1 definition
@@ -82,20 +82,14 @@ laws are in the root namespace; the tensor-product trace identity is under `Schu
 Tensor products of matrices use Physlib's `Matrix.piProd`; its trace is the product
 of the factor traces. The swap trick is `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`. The name adds no structure; its justification is readable shared formulas and a focused set of laws.
 
-### DCT — 1 private abbreviation
+### DCT — no definitions
 
 Source: [DCT.lean](LeanHaar/DCT.lean).
 
-| Name | Role |
-| --- | --- |
-| `PermModule` | Private abbreviation for `(permOp d).asModule`, Mathlib's tensor space carrying the induced `ℂ[Sₖ]`-module structure. |
-
-The proof uses `Representation.asAlgebraHom` for the group-algebra action.
+The proof uses `(permOp d).asModule`, Mathlib's tensor space carrying the induced
+`ℂ[Sₖ]`-module structure, and `Representation.asAlgebraHom` for the group-algebra action.
 Its semisimplicity and density helpers are private theorems. The final proof locally
 constructs the endomorphism over the commutant needed for density.
-`PermModule` is optional shorthand across these proof signatures, not a new
-construction. Its private `abbrev` keeps the underlying Mathlib structure visible
-to instance inference without exposing another public object.
 
 ### WeingartenInverse — 1 definition
 
@@ -107,7 +101,7 @@ Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
 The right-hand side of the coefficient system is the trace pairing
 `LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O)`. Vectorized formulas express
-the same pairing through `inner` and `endVec`.
+the same pairing through `inner` and `matrixVec`.
 `weingartenGram_eq_gram` identifies this named matrix with Mathlib's `Matrix.gram`,
 so generic Gram theory is reused. The general entry-count theorem counts fixed
 configurations; the cycle-count power formula is proved separately for `k = 4`.
@@ -149,7 +143,7 @@ pushed through continuous unitary homomorphisms, including local-gate placements
 Evaluated moments, QML, Haar shadows and circuits all use this matrix moment.
 Only the proof of permutation-span membership transports the result of abstract
 Schur–Weyl duality into matrix coordinates.
-The transfer/Choi/adjoint view lemmas use the existing matrix `endVec`; no new
+The transfer/Choi/adjoint view lemmas use the existing matrix `matrixVec`; no new
 basis, vectorization or channel structure is defined here.
 
 ### Core modules with no definitions
@@ -173,16 +167,15 @@ theorems. The identity and swap coefficients of the tensor-square average are
 theorem-local scalar bindings `a` and `b`. The first moment requires `[NeZero d]`;
 the second-moment corollaries require only `[Fact (2 ≤ d)]`.
 
-### Moments/k4Moment — 1 public and 3 private definitions
+### Moments/k4Moment — 1 public and 2 private definitions
 
 Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4`.
 
 | Name | Role and scope |
 | --- | --- |
 | `ctIdx` (private) | Encodes `(4)`, `(3,1)`, `(2,2)`, `(2,1,1)`, `(1,1,1,1)` as `0,…,4` for the finite inversion tables. A proof encoding, not a public notion of cycle type; `ctIdx_lt` supplies its bound. |
-| `Pden` (private) | `P(d) = (d−3)(d−2)(d−1)(d+1)(d+2)(d+3)`. Pure shorthand shared by the rational formula and denominator-nonvanishing proofs; no separate public meaning. |
 | `wgNum` (private) | Selects one of five numerator polynomials by the cycle tag, separating finite counting from polynomial algebra. The natural-number/default-branch implementation is private proof machinery. |
-| `wgVal` | Public formula `wgNum (ctIdx σ) d / (d² * Pden d)`. It is the object certified by `inv_weingartenGram_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
+| `wgVal` | Public rational formula with numerator `wgNum (ctIdx σ) d` and denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_weingartenGram_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
 
 Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients
@@ -190,7 +183,7 @@ Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 The complex dimension argument permits polynomial/rational manipulation; natural
 dimensions enter the Haar theorem. Lean division is total; the Haar identity is
 proved under `4 ≤ d`. There are no other active library consumers of `wgVal`
-outside this module. The three private helpers organize this particular proof;
+outside this module. The two private helpers organize this particular proof;
 their current usefulness does not make them indispensable to another proof route.
 
 | Module with no definitions | Main role |

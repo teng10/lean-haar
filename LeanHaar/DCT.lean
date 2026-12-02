@@ -20,8 +20,7 @@ Jacobson density theorem.
 
 The public tensor permutation operators are defined in `TensorPower`. Their representation
 defines the group-algebra module used by Mathlib's semisimplicity and density results.
-This private module abbreviation and the
-auxiliary density constructions are implementation details of this file.
+The auxiliary density constructions are implementation details of this file.
 -/
 
 noncomputable section
@@ -31,11 +30,6 @@ open scoped TensorProduct MonoidAlgebra
 namespace SchurWeyl
 
 variable (d k : ℕ)
-
-/-! ### The group-algebra module -/
-
-/-- Abbreviation for the `ℂ[S_k]`-module structure on `V^{⊗k}`. -/
-private abbrev PermModule := (permOp (k := k) d).asModule
 
 /-! ### Range of the algebra homomorphism equals the permutation span -/
 
@@ -70,18 +64,18 @@ local instance neZero_card_perm : NeZero (Nat.card (Equiv.Perm (Fin k)) : ℂ) :
 /-! ### Module.Finite condition for the density theorem -/
 
 local instance permModule_finite_over_endRing :
-    Module.Finite (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
-      (PermModule d k) :=
+    Module.Finite (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule)
+      (permOp (k := k) d).asModule :=
   Module.Finite.of_restrictScalars_finite ℂ _ _
 
 /-! ### Connecting centralizers -/
 
 /-
-A `ℂ[S_k]`-linear endomorphism of `PermModule`, restricted to a `ℂ`-linear map,
+A `ℂ[S_k]`-linear endomorphism of `(permOp d).asModule`, restricted to a `ℂ`-linear map,
 lies in the centralizer of the permutation span.
 -/
 private theorem endModule_mem_centralizer
-    (f : Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :
+    (f : Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule) :
     (f.restrictScalars ℂ : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) ∈
     (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
       Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))).centralizer := by
@@ -102,7 +96,7 @@ private theorem endModule_mem_centralizer
 
 /-! ### The Double Commutant Theorem -/
 
-/-- `PermModule` is a semisimple `ℂ[S_k]`-module (Maschke's theorem).
+/-- `(permOp d).asModule` is a semisimple `ℂ[S_k]`-module (Maschke's theorem).
 
 We pin down the `AddCommGroup`/`Module` instances explicitly: in current Mathlib
 the generic `Representation.asModule` carries an `AddCommMonoid` derived directly
@@ -111,21 +105,21 @@ and typeclass search does not always reconcile the two when the `AddCommGroup`
 variant is forced first (as happens inside `IsSemisimpleModule`). Supplying the
 instances by hand avoids that resolution gap. -/
 private theorem permModule_isSemisimple :
-    @IsSemisimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (PermModule d k)
+    @IsSemisimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (permOp (k := k) d).asModule
       (Representation.instAddCommGroupAsModule (permOp (k := k) d))
       (Representation.instModuleMonoidAlgebraAsModule (permOp (k := k) d)) :=
   inferInstance
 
-/-- Surjectivity of `Module.toModuleEnd : ℂ[S_k] → End_{End}(PermModule)`.
+/-- Surjectivity of `Module.toModuleEnd : ℂ[S_k] → End_{End}((permOp d).asModule)`.
 This is the Jacobson density input to the double commutant theorem. The instance
 arguments are supplied explicitly for the same reason as in
 `permModule_isSemisimple`. -/
 private theorem permModule_toModuleEnd_surjective :
     Function.Surjective (Module.toModuleEnd
-      (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
-      (S := MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :=
+      (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule)
+      (S := MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule) :=
   @Module.Finite.toModuleEnd_moduleEnd_surjective
-    (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (PermModule d k)
+    (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (permOp (k := k) d).asModule
     (Representation.instAddCommGroupAsModule (permOp (k := k) d))
     (Representation.instModuleMonoidAlgebraAsModule (permOp (k := k) d))
     (permModule_isSemisimple d k)
@@ -138,8 +132,8 @@ theorem double_centralizer_permImage {d k : ℕ} :
     (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
       Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) := by
   intro T hT
-  let F : Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
-      (PermModule d k) := {
+  let F : Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule)
+      (permOp (k := k) d).asModule := {
     toFun m := T m
     map_add' := T.map_add
     map_smul' f m := by

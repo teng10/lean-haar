@@ -37,7 +37,7 @@ silently omitted from the build. The existing CI runs this target.
 Import everything with `import LeanHaar`, or select only the needed module:
 
 ```lean
-import LeanHaar.TensorPower.Vectorization -- endVec and its inverse
+import LeanHaar.TensorPower.Vectorization -- matrixVec and its inverse
 import LeanHaar.SchurWeyl
 import LeanHaar.Haar -- Haar measure and unitary density
 import LeanHaar.Moment -- momentOp: matrix moments of finite unitary ensembles
@@ -70,7 +70,7 @@ The later classical-shadow consolidation and retirements are listed below.
 | `LeanHaar.Circuits.IndependentMoments` | `LeanHaar.Circuits.Circuit`; independence is stated on ordinary List products. |
 | `LeanHaar.Circuits.UnitaryTensor` / `LeanHaar.SupportingDocs.UnitaryTensor` | `LeanHaar.Circuits.LocalGate`; `localGate` constructs the local gate directly using Mathlib tensor/reindexing operations. |
 | `LeanHaar.SupportingDocs.VectorizedHaar` | Use `LeanHaar.Moment` for matrix channels and placed-Haar laws. |
-| `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. `endVec` takes a matrix; first convert an abstract operator with `LinearMap.toMatrix b b`, where `b` is the standard tensor-product basis. Use `map_sum`/`map_smul` for linearity. |
+| `LeanHaar.SupportingDocs.Vectorization` | Vectorization and its entry/inner-product laws are in `LeanHaar.TensorPower.Vectorization`. `matrixVec` takes a matrix; first convert an abstract operator with `LinearMap.toMatrix b b`, where `b` is the standard tensor-product basis. Use `map_sum`/`map_smul` for linearity. |
 | `LeanHaar.SupportingDocs.TensorPowerBasics` | Use Mathlib’s `map_one (permOp d)` and `permOp_mul` from `LeanHaar.TensorPower`; use Mathlib’s `LinearMap.trace_id` and the tensor basis for dimension calculations. |
 | `LeanHaar.SupportingDocs.Swap` | `LeanHaar.TensorPower.Swap`; `𝔽` is a matrix, with entry, involution, trace and swap-trick laws. |
 | `LeanHaar.TensorPower.Trace` | Use Physlib’s `Matrix.piProd` / `Matrix.trace_piProd` for matrix tensor products and traces, `LeanHaar.TensorPower.Swap` for swap contractions, and `LeanHaar.Moment` for matrix Haar averages. |

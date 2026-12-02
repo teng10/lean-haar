@@ -684,32 +684,32 @@ open scoped InnerProductSpace Matrix.Norms.L2Operator
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The transfer matrix acts on row–column vectorization: `vec(Φ X) = T(Φ) vec(X)`. -/
-theorem transfer_endVec (Φ : MatrixMap ι ι ℂ) (X : Matrix ι ι ℂ) :
-    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ) (endVec X) = endVec (Φ X) := by
+theorem transfer_matrixVec (Φ : MatrixMap ι ι ℂ) (X : Matrix ι ι ℂ) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ) (matrixVec X) = matrixVec (Φ X) := by
   ext p
   change (LinearMap.toMatrix (Matrix.stdBasis ℂ ι ι) (Matrix.stdBasis ℂ ι ι) Φ *ᵥ
       ((Matrix.stdBasis ℂ ι ι).equivFun X)) p = (Matrix.stdBasis ℂ ι ι).equivFun (Φ X) p
   exact congrFun (LinearMap.toMatrix_mulVec_repr _ _ Φ X) p
 
 /-- With Physlib's output–input Choi indices, `J(X ↦ K X K†) = |vec K⟩⟨vec K|`. -/
-theorem choi_conj_endVec (K : Matrix ι ι ℂ) (p r : ι × ι) :
-    (MatrixMap.conj K).choi_matrix p r = endVec K p * star (endVec K r) := by
+theorem choi_conj_matrixVec (K : Matrix ι ι ℂ) (p r : ι × ι) :
+    (MatrixMap.conj K).choi_matrix p r = matrixVec K p * star (matrixVec K r) := by
   rcases p with ⟨i,a⟩
   rcases r with ⟨j,b⟩
   simp [MatrixMap.choi_matrix, MatrixMap.conj_apply, Matrix.mul_apply,
-    Matrix.single_apply, Matrix.conjTranspose_apply, endVec_apply, ite_and]
+    Matrix.single_apply, Matrix.conjTranspose_apply, matrixVec_apply, ite_and]
 
 
 /-- The Hilbert–Schmidt adjoint is `B ↦ (Φ.dual B†)†`. The trace dual uses
 the bilinear pairing `Tr(A B)`, whereas the inner product is `Tr(A† B)`. -/
-theorem adjoint_transfer_endVec (Φ : MatrixMap ι ι ℂ) (B : Matrix ι ι ℂ) :
-    (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ)).adjoint (endVec B) =
-      endVec ((Φ.dual Bᴴ)ᴴ) := by
+theorem adjoint_transfer_matrixVec (Φ : MatrixMap ι ι ℂ) (B : Matrix ι ι ℂ) :
+    (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ)).adjoint (matrixVec B) =
+      matrixVec ((Φ.dual Bᴴ)ᴴ) := by
   apply ext_inner_right ℂ
   intro x
-  obtain ⟨X, rfl⟩ := endVec.surjective x
-  rw [ContinuousLinearMap.adjoint_inner_left, transfer_endVec,
-    inner_endVec_endVec, inner_endVec_endVec, Matrix.conjTranspose_conjTranspose]
+  obtain ⟨X, rfl⟩ := matrixVec.surjective x
+  rw [ContinuousLinearMap.adjoint_inner_left, transfer_matrixVec,
+    inner_matrixVec_matrixVec, inner_matrixVec_matrixVec, Matrix.conjTranspose_conjTranspose]
   rw [Matrix.trace_mul_comm, MatrixMap.Dual.trace_eq, Matrix.trace_mul_comm]
 
 end MatrixViews

@@ -98,14 +98,14 @@ For a channel `M`, Physlib supplies two different matrix views:
 - `M.choi_matrix` has entries `J(M)_(i,a),(j,b) = M(E_ab)_(i,j)`.
   The indices are output–input pairs; no dimension normalization is included.
 
-Our matrix vectorization is `endVec X (i,j) = X i j`. The theorems in `LeanHaar.Moment`
-`transfer_endVec` and `choi_conj_endVec` prove the transfer identity and
+Our matrix vectorization is `matrixVec X (i,j) = X i j`. The theorems in `LeanHaar.Moment`
+`transfer_matrixVec` and `choi_conj_matrixVec` prove the transfer identity and
 `J(X ↦ K X K†) = vec(K) vec(K)†`. Transfer and Choi matrices arrange the same
 channel coefficients differently; they are not the same matrix.
 
 Physlib's `M.dual` uses the bilinear pairing `Tr(A B)`. The Hilbert–Schmidt
 inner product is `Tr(A† B)`, so its adjoint sends `B` to `(M.dual B†)†`
-(`adjoint_transfer_endVec`). For circuits, `dual_prod_momentOp` identifies
+(`adjoint_transfer_matrixVec`). For circuits, `dual_prod_momentOp` identifies
 the trace dual with the reversed schedule, using Haar inversion invariance.
 
 ## Covering layers

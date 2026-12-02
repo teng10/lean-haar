@@ -61,8 +61,6 @@ private def ctIdx (σ : Equiv.Perm (Fin 4)) : ℕ :=
 
 /-! ### Part 1: the Weingarten function values for `S₄` -/
 
-/-- The common denominator factor `P d = (d-3)(d-2)(d-1)(d+1)(d+2)(d+3)`. -/
-private noncomputable def Pden (d : ℂ) : ℂ := (d - 3) * (d - 2) * (d - 1) * (d + 1) * (d + 2) * (d + 3)
 /-- The numerator of the Weingarten value, as a function of the cycle-type index. -/
 
 private noncomputable def wgNum (i : ℕ) (d : ℂ) : ℂ :=
@@ -77,7 +75,8 @@ These are exactly the values computed in `notebooks/kCoefficients.ipynb`.
 The rational expression is defined for all complex `d`; `k4_moment` proves its Haar
 interpretation for natural dimensions with `4 ≤ d`. -/
 noncomputable def wgVal (d : ℂ) (σ : Equiv.Perm (Fin 4)) : ℂ :=
-  wgNum (ctIdx σ) d / (d ^ 2 * Pden d)
+  wgNum (ctIdx σ) d /
+    (d ^ 2 * ((d - 3) * (d - 2) * (d - 1) * (d + 1) * (d + 2) * (d + 3)))
 
 /-! ### Basic operator lemmas -/
 
@@ -262,7 +261,9 @@ private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
           (Finset.univ.filter
               (fun i : Equiv.Perm (Fin 4) =>
                 5 * i.partition.parts.card + ctIdx (i⁻¹ * ν0) = j)).card
-            • (wgNum (j % 5) (d : ℂ) / ((d : ℂ) ^ 2 * Pden (d : ℂ)) * (d : ℂ) ^ (j / 5)) := by
+            • (wgNum (j % 5) (d : ℂ) /
+                ((d : ℂ) ^ 2 * ((d - 3) * (d - 2) * (d - 1) *
+                  (d + 1) * (d + 2) * (d + 3))) * (d : ℂ) ^ (j / 5)) := by
   have hkey : ∀ μ : Equiv.Perm (Fin 4),
       5 * μ.partition.parts.card + ctIdx (μ⁻¹ * ν0) ∈ Finset.range 25 := by
     intro μ
@@ -283,14 +284,15 @@ private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
   rw [wgVal, hci, hnc]
 
 /-- Nonzero denominator facts for `4 ≤ d`. -/
-private lemma denom_facts (d : ℕ) (hd : 4 ≤ d) : (d : ℂ) ≠ 0 ∧ Pden (d : ℂ) ≠ 0 := by
+private lemma denom_facts (d : ℕ) (hd : 4 ≤ d) :
+    (d : ℂ) ≠ 0 ∧
+      ((d : ℂ) - 3) * (d - 2) * (d - 1) * (d + 1) * (d + 2) * (d + 3) ≠ 0 := by
   have hne : ∀ m : ℕ, m < 4 → (d : ℂ) - m ≠ 0 := by
     intro m hm h
     have : d = m := by exact_mod_cast (sub_eq_zero.mp h)
     omega
   have hd0 : (d : ℂ) ≠ 0 := by have := hne 0 (by norm_num); simpa using this
   refine ⟨hd0, ?_⟩
-  unfold Pden
   have h1 : (d : ℂ) - 1 ≠ 0 := by have := hne 1 (by norm_num); simpa using this
   have h2 : (d : ℂ) - 2 ≠ 0 := by have := hne 2 (by norm_num); simpa using this
   have h3 : (d : ℂ) - 3 ≠ 0 := by have := hne 3 (by norm_num); simpa using this
@@ -310,8 +312,8 @@ lemma wg_rep_id (d : ℕ) (hd : 4 ≤ d) :
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   norm_num [wgNum]
+  simp only [mul_ne_zero_iff] at hP
   field_simp [hd0, hP]
-  unfold Pden
   ring
 
 lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
@@ -327,8 +329,8 @@ lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   norm_num [wgNum]
+  simp only [mul_ne_zero_iff] at hP
   field_simp [hd0, hP]
-  unfold Pden
   ring
 
 lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
@@ -344,8 +346,8 @@ lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   norm_num [wgNum]
+  simp only [mul_ne_zero_iff] at hP
   field_simp [hd0, hP]
-  unfold Pden
   ring
 
 lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
@@ -361,8 +363,8 @@ lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   norm_num [wgNum]
+  simp only [mul_ne_zero_iff] at hP
   field_simp [hd0, hP]
-  unfold Pden
   ring
 
 lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
@@ -378,8 +380,8 @@ lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   norm_num [wgNum]
+  simp only [mul_ne_zero_iff] at hP
   field_simp [hd0, hP]
-  unfold Pden
   ring
 
 private lemma ctIdx_conj (g κ : Equiv.Perm (Fin 4)) : ctIdx (g * κ * g⁻¹) = ctIdx κ := by

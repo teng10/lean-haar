@@ -8,6 +8,8 @@ tests, dependencies, commented code, local notation, local `let` bindings and ge
 This is an inventory of the current interfaces and their mathematical roles.
 See [ModuleMap](docs/ModuleMap.md) for dependencies and
 [ApplicationCleanupGuide](ApplicationCleanupGuide.md) for review criteria.
+Use the [mathematical correctness checklist](docs/MathematicalCorrectnessChecklist.md)
+to review conventions, inferred structures, assumptions and the paper's claims.
 Implementation history and proposed work belong in review records.
 
 For the core-definition review, exclude `Applications/` and `Examples/`, but include

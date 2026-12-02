@@ -13,6 +13,8 @@ The library includes **three circuit modules**. ClassicalShadows uses Mathlib tr
 functionals directly; Haar invariance lives beside Haar. MagicMonotone is
 [deferred](../deferred/MagicMonotone/README.md), outside the active build.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
+The [mathematical correctness checklist](MathematicalCorrectnessChecklist.md)
+lists the author decisions to verify against these modules.
 
 ## The overall picture
 

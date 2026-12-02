@@ -36,19 +36,19 @@ variable {d k : ℕ}
 /-- The standard tensor basis, indexed by `I : Fin k → Fin d`. Its vector at `I` is
 the elementary tensor whose factor at `m` is the standard basis vector at `I m`. -/
 def tensorBasis (d k : ℕ) :
-    Module.Basis ((i : Fin k) → Fin d) ℂ (TensV d k) :=
+    Module.Basis ((i : Fin k) → Fin d) ℂ (TensorPower ℂ k (Fin d → ℂ)) :=
   Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
 
 /-- `W_σ(e_I) = e_{I ∘ σ⁻¹}`. -/
-theorem permAction_tensorBasis (σ : Equiv.Perm (Fin k)) (I : Fin k → Fin d) :
-    (permAction d k σ) (tensorBasis d k I) = tensorBasis d k (I ∘ σ.symm) := by
-  unfold permAction; simp +decide [tensorBasis]
+theorem permOp_tensorBasis (σ : Equiv.Perm (Fin k)) (I : Fin k → Fin d) :
+    (permOp d σ) (tensorBasis d k I) = tensorBasis d k (I ∘ σ.symm) := by
+  simp only [tensorBasis, Basis.piTensorProduct_apply, permOp_tprod, Function.comp_apply]
 
 /-- Matrix of `W_σ`. -/
-theorem toMatrix_permAction (σ : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
-    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) ((permAction d k σ).toLinearMap) I J =
+theorem toMatrix_permOp_apply (σ : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
+    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ) I J =
     if I = J ∘ σ.symm then 1 else 0 := by
-  simp [LinearMap.toMatrix_apply, permAction_tensorBasis, Finsupp.single_apply, eq_comm]
+  simp [LinearMap.toMatrix_apply, permOp_tensorBasis, Finsupp.single_apply, eq_comm]
 
 /-- `permOp d σ` sends the tensor-basis vector indexed by `J` to that indexed by
 `J ∘ σ⁻¹`. Its matrix has entry `1` exactly when the output index `I` equals `J ∘ σ⁻¹`. -/
@@ -59,7 +59,7 @@ theorem toMatrix_permOp (σ : Equiv.Perm (Fin k)) :
   have h : (σ.arrowCongr (Equiv.refl (Fin d)))⁻¹ I = J ↔ I = J ∘ σ.symm := by
     rw [Equiv.Perm.inv_def, Equiv.symm_apply_eq]
     rfl
-  rw [permOp, toMatrix_permAction]
+  rw [toMatrix_permOp_apply]
   simp only [Matrix.permMatrixHom_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
     Option.mem_def, Option.some.injEq, h]
 

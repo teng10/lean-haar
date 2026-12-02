@@ -42,6 +42,6 @@ theorem permMatrix_commute_piProd (σ : Equiv.Perm (Fin k))
         (diagAction d k (Matrix.toLin' M)) = _
   rw [← LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
     ← LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)]
-  exact congrArg _ (permAction_diagAction_comm σ (Matrix.toLin' M))
+  exact congrArg _ (permOp_diagAction_comm σ (Matrix.toLin' M))
 
 end SchurWeyl

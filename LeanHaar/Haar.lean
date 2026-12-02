@@ -295,7 +295,7 @@ theorem prod_eq_of_torus (I J : Fin k → Fin d)
 tensor basis, a matrix entry of `X` can be nonzero only if the index-monomials
 `∏ z (I m)` and `∏ z (J m)` agree.
 -/
-theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensV d k))
+theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
@@ -313,7 +313,7 @@ theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensV d k))
 If `X` commutes with `g^{⊗k}` for every unitary `g`, then it commutes with the diagonal
 action of *every* diagonal matrix.
 -/
-theorem comm_diagAction_diagonal (X : Module.End ℂ (TensV d k))
+theorem comm_diagAction_diagonal (X : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
@@ -335,7 +335,7 @@ theorem comm_diagAction_diagonal (X : Module.End ℂ (TensV d k))
 `g`, then it commutes with `g^{⊗k}` for *every* `g`, i.e. it lies in the centralizer of
 the diagonal image. Proved from `svd_exists` together with `comm_diagAction_diagonal`.
 -/
-theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensV d k))
+theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X) :

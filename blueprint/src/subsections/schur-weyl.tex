@@ -3,15 +3,15 @@
 Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (modeled as \texttt{Fin d $\to$ $\mathbb{C}$}). We study the $k$-fold tensor power of $V$ and the actions of the symmetric group $S_k$ and the endomorphism algebra $\text{End}(V)$ on it.
 
 \begin{definition}[Tensor Power Space]\label{def:TensV}
-  \lean{SchurWeyl.TensV}\leanok
-  The $k$-fold tensor power of $V$ is defined as:
+  \lean{TensorPower}\leanok
+  {\chat The $k$-fold tensor power of $V$ uses Mathlib's \texttt{TensorPower}:}
   \begin{equation}
     V^{\otimes k} = \bigotimes_{i=1}^k V
   \end{equation}
 \end{definition}
 
 \begin{definition}[Permutation Action]\label{def:permAction}
-  \lean{SchurWeyl.permAction}\uses{def:TensV}\leanok
+  \lean{SchurWeyl.permOp}\uses{def:TensV}\leanok
   Given a permutation $\sigma \in S_k$, the permutation operator $W_\sigma$ on $V^{\otimes k}$ acts by permuting the tensor factors:
   \begin{equation}
     W_\sigma(v_1 \otimes \dots \otimes v_k) = v_{\sigma^{-1}(1)} \otimes \dots \otimes v_{\sigma^{-1}(k)}
@@ -45,7 +45,7 @@ Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (model
 \end{definition}
 
 \begin{lemma}[Permutation Action on Simple Tensors]\label{lem:permAction_tprod}
-  \lean{SchurWeyl.permAction_tprod}\uses{def:permAction}\leanok
+  \lean{SchurWeyl.permOp_tprod}\uses{def:permAction}\leanok
   For any simple tensor $\bigotimes_{i} v_i$, we have:
   \begin{equation}
     W_\sigma(\bigotimes_{i} v_i) = \bigotimes_{i} v_{\sigma^{-1}(i)}
@@ -61,7 +61,7 @@ Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (model
 \end{lemma}
 
 \begin{lemma}[Action Commutativity on Simple Tensors]\label{lem:permAction_diagAction_tprod}
-  \lean{SchurWeyl.permAction_diagAction_tprod}\uses{lem:permAction_tprod, lem:diagAction_tprod, def:diagAction, def:permAction}\leanok
+  \lean{SchurWeyl.permOp_diagAction_tprod}\uses{lem:permAction_tprod, lem:diagAction_tprod, def:diagAction, def:permAction}\leanok
   For any permutation $\sigma \in S_k$, operator $g \in \text{End}(V)$, and vector family $v$:
   \begin{equation}
     W_\sigma(g^{\otimes k}(v_1 \otimes \dots \otimes v_k)) = g^{\otimes k}(W_\sigma(v_1 \otimes \dots \otimes v_k))
@@ -69,7 +69,7 @@ Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (model
 \end{lemma}
 
 \begin{theorem}[Permutation-Diagonal Commutativity]\label{thm:permAction_diagAction_comm}
-  \lean{SchurWeyl.permAction_diagAction_comm}\uses{lem:permAction_diagAction_tprod, def:diagAction, def:permAction}\leanok
+  \lean{SchurWeyl.permOp_diagAction_comm}\uses{lem:permAction_diagAction_tprod, def:diagAction, def:permAction}\leanok
   For any $\sigma \in S_k$ and $g \in \text{End}(V)$, the permutation action and diagonal action commute as endomorphisms:
   \begin{equation}
     W_\sigma \circ g^{\otimes k} = g^{\otimes k} \circ W_\sigma
@@ -116,7 +116,7 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
 \end{definition}
 
 \begin{lemma}[Permutation Action on Tensor Basis]\label{lem:permAction_tensorBasis}
-  \lean{SchurWeyl.permAction_tensorBasis}\uses{def:tensorBasis, def:permAction}\leanok
+  \lean{SchurWeyl.permOp_tensorBasis}\uses{def:tensorBasis, def:permAction}\leanok
   The permutation action of $W_\sigma$ on a basis element $e_I$ permutes the indices:
   \begin{equation}
     W_\sigma(e_I) = e_{I \circ \sigma^{-1}}
@@ -124,7 +124,7 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
 \end{lemma}
 
 \begin{lemma}[Matrix of Permutation Action]\label{lem:toMatrix_permAction}
-  \lean{SchurWeyl.toMatrix_permAction}\uses{def:toMatrix, lem:permAction_tensorBasis, def:permAction}\leanok
+  \lean{SchurWeyl.toMatrix_permOp_apply}\uses{def:toMatrix, lem:permAction_tensorBasis, def:permAction}\leanok
   The matrix entries of the permutation action $W_\sigma$ are:
   \begin{equation}
     (W_\sigma)_{I, J} = \delta_{I, J \circ \sigma^{-1}}
@@ -220,8 +220,10 @@ $\mathbb{C}[S_k]$-module. The induced algebra homomorphism
 \[
   \widetilde\rho:\mathbb{C}[S_k]\longrightarrow\text{End}_{\mathbb{C}}(M)
 \]
-sends each permutation to $W_\sigma$ and has image $A$. These group-algebra
-adapters are private to the Lean proof.
+sends each permutation to $W_\sigma$ and has image $A$. In Lean, the public
+representation \texttt{permOp} supplies this algebra homomorphism through
+Mathlib's \texttt{Representation.asAlgebraHom}; the group-algebra module
+abbreviation and auxiliary lemmas are private.
 
 By Maschke's theorem, $M$ is semisimple. It is finite-dimensional over
 $\mathbb{C}$ and therefore finitely generated over its

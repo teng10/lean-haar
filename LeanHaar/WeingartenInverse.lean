@@ -65,7 +65,7 @@ theorem endVec_permMatrix_apply (σ : Equiv.Perm (Fin k))
     endVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))) p =
       if p.1 = p.2 ∘ σ.symm then 1 else 0 := by
   rw [← toMatrix_permOp, endVec_apply]
-  exact toMatrix_permAction σ p.1 p.2
+  exact toMatrix_permOp_apply σ p.1 p.2
 
 /-- For `k ≤ d` the vectorized permutation operators `endVec (V_d(σ))` are linearly
 independent in the Euclidean space of matrix entries.
@@ -105,7 +105,7 @@ theorem linearIndependent_permOp (h : k ≤ d) :
 
 /-- The **Weingarten Gram matrix**: `weingartenGram d k σ π = Tr(V_d^†(σ) V_d(π))`. -/
 def weingartenGram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
-  fun σ π => LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ permOp d π)
+  fun σ π => LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ permOp d π)
 
 /-- The Gram entries are the matrix trace pairings `G[σ,π] = Tr(P_{σ⁻¹} P_π)`. -/
 theorem weingartenGram_eq_trace_permMatrix {k : ℕ} (σ π : Equiv.Perm (Fin k)) :
@@ -187,9 +187,9 @@ theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ}
 
 /-- For `k ≤ d` the Weingarten system has exactly one solution. By `weingarten_solution_iff`
 its solution is the inverse Gram matrix applied to `σ ↦ Tr(V_d^†(σ) O)`. -/
-theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (TensV d k)) :
+theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
     ∃! c : Equiv.Perm (Fin k) → ℂ, ∀ σ : Equiv.Perm (Fin k),
-      LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O) =
+      LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O) =
         ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π :=
   ⟨_, (weingarten_solution_iff h).mpr rfl, fun _ hc => (weingarten_solution_iff h).mp hc⟩
 

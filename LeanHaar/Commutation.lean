@@ -15,7 +15,7 @@ and the general linear group in `End(V^{⊗k})` mutually commute.
 
 ## Main results
 
-* `SchurWeyl.permAction_diagAction_comm` - `W_σ ∘ g^{⊗k} = g^{⊗k} ∘ W_σ`
+* `SchurWeyl.permOp_diagAction_comm` - `W_σ ∘ g^{⊗k} = g^{⊗k} ∘ W_σ`
 * `SchurWeyl.permImage_subset_centralizer_diagImage` - permutation operators commute with
   all diagonal operators
 * `SchurWeyl.diagImage_subset_centralizer_permImage` - diagonal operators commute with
@@ -31,22 +31,22 @@ namespace SchurWeyl
 variable {d k : ℕ}
 
 /-- The permutation action commutes with the diagonal action on elementary tensors. -/
-theorem permAction_diagAction_tprod (σ : Equiv.Perm (Fin k))
+theorem permOp_diagAction_tprod (σ : Equiv.Perm (Fin k))
     (g : Module.End ℂ (Fin d → ℂ)) (v : Fin k → (Fin d → ℂ)) :
-    (permAction d k σ) (diagAction d k g (PiTensorProduct.tprod ℂ v)) =
-    diagAction d k g ((permAction d k σ) (PiTensorProduct.tprod ℂ v)) := by
-  simp [permAction_tprod, diagAction_tprod]
+    (permOp d σ) (diagAction d k g (PiTensorProduct.tprod ℂ v)) =
+    diagAction d k g ((permOp d σ) (PiTensorProduct.tprod ℂ v)) := by
+  simp [permOp_tprod, diagAction_tprod]
 
 /-
 The permutation action commutes with the diagonal action:
 `W_σ ∘ g^{⊗k} = g^{⊗k} ∘ W_σ` as linear maps on `V^{⊗k}`.
 -/
-theorem permAction_diagAction_comm (σ : Equiv.Perm (Fin k))
+theorem permOp_diagAction_comm (σ : Equiv.Perm (Fin k))
     (g : Module.End ℂ (Fin d → ℂ)) :
-    (permAction d k σ).toLinearMap ∘ₗ diagAction d k g =
-    diagAction d k g ∘ₗ (permAction d k σ).toLinearMap := by
+    permOp d σ ∘ₗ diagAction d k g =
+    diagAction d k g ∘ₗ permOp d σ := by
   ext x
-  simpa using permAction_diagAction_tprod σ g (fun i => Pi.single (x i) 1)
+  simpa using permOp_diagAction_tprod σ g (fun i => Pi.single (x i) 1)
 
 /-- Every permutation operator lies in the centralizer of the diagonal image. -/
 theorem permImage_subset_centralizer_diagImage :
@@ -55,7 +55,7 @@ theorem permImage_subset_centralizer_diagImage :
   obtain ⟨σ, rfl⟩ := hx
   intro y hy
   obtain ⟨g, rfl⟩ := hy
-  exact (permAction_diagAction_comm σ g).symm
+  exact (permOp_diagAction_comm σ g).symm
 
 /-- Every diagonal operator lies in the centralizer of the permutation image. -/
 theorem diagImage_subset_centralizer_permImage :
@@ -64,7 +64,7 @@ theorem diagImage_subset_centralizer_permImage :
   obtain ⟨g, rfl⟩ := hx
   intro y hy
   obtain ⟨σ, rfl⟩ := hy
-  exact permAction_diagAction_comm σ g
+  exact permOp_diagAction_comm σ g
 
 end SchurWeyl
 

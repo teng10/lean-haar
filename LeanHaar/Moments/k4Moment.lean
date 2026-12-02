@@ -47,9 +47,7 @@ open scoped Matrix
 namespace SchurWeyl.K4
 
 /-! ### Combinatorial data on `S₄` -/
-/-- The number of cycles of a permutation of `Fin 4`, **including** fixed points.
-`Equiv.Perm.cycleType` lists only the non-trivial cycles, so we add back the fixed points. -/
-def numCyc (σ : Equiv.Perm (Fin 4)) : ℕ := σ.cycleType.card + (4 - σ.cycleType.sum)
+/- `σ.partition.parts.card` counts all cycles, including fixed points. -/
 /-- The index `0,…,4` of the cycle type of a permutation of `Fin 4`:
 `0 ↦ (4)`, `1 ↦ (3,1)`, `2 ↦ (2,2)`, `3 ↦ (2,1,1)`, `4 ↦ (1,1,1,1)`.
 This encoding also indexes the finite count tables in the inversion proof. -/
@@ -111,9 +109,11 @@ lemma card_inv_conj (d : ℕ) (g τ : Equiv.Perm (Fin 4)) :
     funext x
     simp [Function.comp_apply]
 
-/-- `numCyc` is a class function of `τ`. -/
-lemma numCyc_conj (g κ : Equiv.Perm (Fin 4)) : numCyc (g * κ * g⁻¹) = numCyc κ := by
-  simp only [numCyc, Equiv.Perm.cycleType_conj]
+/-- The number of cycles, including fixed points, is invariant under conjugation. -/
+lemma card_partition_conj (g κ : Equiv.Perm (Fin 4)) :
+    (g * κ * g⁻¹).partition.parts.card = κ.partition.parts.card := by
+  simp only [Equiv.Perm.parts_partition, ← Equiv.Perm.sum_cycleType,
+    Equiv.Perm.cycleType_conj]
 
 lemma card_rep_id (d : ℕ) :
     Fintype.card {J : Fin 4 → Fin d // J = J ∘ (1 : Equiv.Perm (Fin 4)).symm} = d ^ 4 := by
@@ -207,38 +207,38 @@ lemma card_rep_4cyc (d : ℕ) :
 /-- **Combinatorial core.** The number of index functions `J : Fin 4 → Fin d` that are
 invariant under `τ` (equivalently constant on the cycles of `τ`) is `d^{#cycles(τ)}`.
 Proved by reducing to the five conjugacy-class representatives of `S₄`. -/
-lemma card_invariant_eq_pow_numCyc (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
-    Fintype.card {J : Fin 4 → Fin d // J = J ∘ τ.symm} = d ^ numCyc τ := by
+lemma card_invariant_eq_pow_card_partition (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
+    Fintype.card {J : Fin 4 → Fin d // J = J ∘ τ.symm} = d ^ τ.partition.parts.card := by
   have hex : ∀ τ : Equiv.Perm (Fin 4),
       ∃ τ' ∈ ([1, Equiv.swap 0 1, Equiv.swap 0 1 * Equiv.swap 2 3,
                Equiv.swap 0 1 * Equiv.swap 1 2,
                Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3] : List _),
         ∃ g, τ = g * τ' * g⁻¹ := by decide
   obtain ⟨τ', hmem, g, rfl⟩ := hex τ
-  rw [card_inv_conj, numCyc_conj]
+  rw [card_inv_conj, card_partition_conj]
   fin_cases hmem
-  · rw [card_rep_id, show numCyc (1 : Equiv.Perm (Fin 4)) = 4 from by decide]
-  · rw [card_rep_swap, show numCyc (Equiv.swap (0 : Fin 4) 1) = 3 from by decide]
-  · rw [card_rep_dt, show numCyc (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3) = 2 from by decide]
-  · rw [card_rep_3cyc, show numCyc (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2) = 2 from by decide]
+  · rw [card_rep_id, show (1 : Equiv.Perm (Fin 4)).partition.parts.card = 4 from by decide]
+  · rw [card_rep_swap, show (Equiv.swap (0 : Fin 4) 1).partition.parts.card = 3 from by decide]
+  · rw [card_rep_dt, show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)).partition.parts.card = 2 from by decide]
+  · rw [card_rep_3cyc, show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)).partition.parts.card = 2 from by decide]
   · rw [card_rep_4cyc,
-      show numCyc (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 * Equiv.swap 2 3) = 1 from by decide]
+      show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)).partition.parts.card = 1 from by decide]
 
 /-- The trace of the permutation operator is `d^{#cycles}`. -/
 lemma trace_permOp (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
-    LinearMap.trace ℂ (TensV d 4) (permOp d τ) = (d : ℂ) ^ (numCyc τ) := by
-  have h : weingartenGram d 4 1 τ = LinearMap.trace ℂ (TensV d 4) (permOp d τ) := by
+    LinearMap.trace ℂ (TensorPower ℂ 4 (Fin d → ℂ)) (permOp d τ) = (d : ℂ) ^ (τ.partition.parts.card) := by
+  have h : weingartenGram d 4 1 τ = LinearMap.trace ℂ (TensorPower ℂ 4 (Fin d → ℂ)) (permOp d τ) := by
     unfold weingartenGram
     rw [← permOp_mul]
     simp
   rw [← h, weingartenGram_eq_card]
   simp only [Equiv.Perm.one_def, Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
-  exact_mod_cast card_invariant_eq_pow_numCyc d τ
+  exact_mod_cast card_invariant_eq_pow_card_partition d τ
 
 /-- **Closed form of the Weingarten Gram matrix entries** for `k = 4`:
 `Tr(V_d^†(σ) V_d(π)) = d^{#cycles(σ⁻¹π)}`. -/
 lemma weingartenGram_closed (d : ℕ) (σ π : Equiv.Perm (Fin 4)) :
-    weingartenGram d 4 σ π = (d : ℂ) ^ (numCyc (σ⁻¹ * π)) := by
+    weingartenGram d 4 σ π = (d : ℂ) ^ ((σ⁻¹ * π).partition.parts.card) := by
   unfold weingartenGram
   rw [← permOp_mul, trace_permOp]
 
@@ -246,23 +246,23 @@ lemma weingartenGram_closed (d : ℕ) (σ π : Equiv.Perm (Fin 4)) :
 The heart of the computation is the identity `∑_μ Wg(μ⁻¹ν) · d^{#cycles(μ)} = [ν = 1]`
 (`wg_class_sum`). We prove it by reducing to the five conjugacy-class representatives of `S₄`
 and, for each representative, grouping the 24 summands by the pair
-`(ctIdx (μ⁻¹ ν₀), numCyc μ)` and clearing denominators. -/
+`(ctIdx (μ⁻¹ ν₀), μ.partition.parts.card)` and clearing denominators. -/
 private lemma ctIdx_lt (x : Equiv.Perm (Fin 4)) : ctIdx x < 5 := by
   unfold ctIdx
   split_ifs <;> omega
 
 /-- Generic reduction of the class sum to a fibered sum over the 25 possible values of the
-key `5 * numCyc μ + ctIdx (μ⁻¹ ν0)`. -/
+key `5 * μ.partition.parts.card + ctIdx (μ⁻¹ ν0)`. -/
 private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
-    (∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν0) * (d : ℂ) ^ (numCyc μ))
+    (∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν0) * (d : ℂ) ^ (μ.partition.parts.card))
       = ∑ j ∈ Finset.range 25,
           (Finset.univ.filter
-              (fun i : Equiv.Perm (Fin 4) => 5 * numCyc i + ctIdx (i⁻¹ * ν0) = j)).card
+              (fun i : Equiv.Perm (Fin 4) => 5 * i.partition.parts.card + ctIdx (i⁻¹ * ν0) = j)).card
             • (wgNum (j % 5) (d : ℂ) / ((d : ℂ) ^ 2 * Pden (d : ℂ)) * (d : ℂ) ^ (j / 5)) := by
   have hkey : ∀ μ : Equiv.Perm (Fin 4),
-      5 * numCyc μ + ctIdx (μ⁻¹ * ν0) ∈ Finset.range 25 := by
+      5 * μ.partition.parts.card + ctIdx (μ⁻¹ * ν0) ∈ Finset.range 25 := by
     intro μ
-    have h1 : numCyc μ ≤ 4 := by decide +revert
+    have h1 : μ.partition.parts.card ≤ 4 := by decide +revert
     have h2 : ctIdx (μ⁻¹ * ν0) < 5 := ctIdx_lt _
     simp only [Finset.mem_range]; omega
   rw [← Finset.sum_fiberwise_of_maps_to (fun x _ => hkey x)]
@@ -274,7 +274,7 @@ private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
   rw [Finset.mem_filter] at hi
   obtain ⟨_, hij⟩ := hi
   have hlt : ctIdx (i⁻¹ * ν0) < 5 := ctIdx_lt _
-  have hnc : numCyc i = j / 5 := by omega
+  have hnc : i.partition.parts.card = j / 5 := by omega
   have hci : ctIdx (i⁻¹ * ν0) = j % 5 := by omega
   rw [wgVal, hci, hnc]
 
@@ -296,12 +296,12 @@ private lemma denom_facts (d : ℕ) (hd : 4 ≤ d) : (d : ℂ) ≠ 0 ∧ Pden (d
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero h3 h2) h1) h4) h5) h6
 
 lemma wg_rep_id (d : ℕ) (hd : 4 ≤ d) :
-    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * 1) * (d : ℂ) ^ (numCyc μ) = 1 := by
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * 1) * (d : ℂ) ^ (μ.partition.parts.card) = 1 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d 1]
   have hc : ∀ j ∈ Finset.range 25,
       (Finset.univ.filter
-          (fun i : Equiv.Perm (Fin 4) => 5 * numCyc i + ctIdx (i⁻¹ * 1) = j)).card
+          (fun i : Equiv.Perm (Fin 4) => 5 * i.partition.parts.card + ctIdx (i⁻¹ * 1) = j)).card
       = [0,0,0,0,0,6,0,0,0,0,0,8,3,0,0,0,0,0,6,0,0,0,0,0,1].getD j 0 := by decide
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -312,12 +312,12 @@ lemma wg_rep_id (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1)) * (d : ℂ) ^ (numCyc μ) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1)) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (Equiv.swap 0 1)]
   have hc : ∀ j ∈ Finset.range 25,
       (Finset.univ.filter
-          (fun i : Equiv.Perm (Fin 4) => 5 * numCyc i + ctIdx (i⁻¹ * (Equiv.swap 0 1)) = j)).card
+          (fun i : Equiv.Perm (Fin 4) => 5 * i.partition.parts.card + ctIdx (i⁻¹ * (Equiv.swap 0 1)) = j)).card
       = [0,0,0,0,0,0,4,2,0,0,6,0,0,5,0,0,4,1,0,1,0,0,0,1,0].getD j 0 := by decide
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -328,12 +328,12 @@ lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) * (d : ℂ) ^ (numCyc μ) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (Equiv.swap 0 1 * Equiv.swap 2 3)]
   have hc : ∀ j ∈ Finset.range 25,
       (Finset.univ.filter (fun i : Equiv.Perm (Fin 4) =>
-          5 * numCyc i + ctIdx (i⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) = j)).card
+          5 * i.partition.parts.card + ctIdx (i⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) = j)).card
       = [0,0,0,0,0,2,0,0,4,0,0,8,2,0,1,4,0,0,2,0,0,0,1,0,0].getD j 0 := by decide
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -344,12 +344,12 @@ lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) * (d : ℂ) ^ (numCyc μ) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (c[0,1,2] : Equiv.Perm (Fin 4))]
   have hc : ∀ j ∈ Finset.range 25,
       (Finset.univ.filter (fun i : Equiv.Perm (Fin 4) =>
-          5 * numCyc i + ctIdx (i⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) = j)).card
+          5 * i.partition.parts.card + ctIdx (i⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) = j)).card
       = [0,0,0,0,0,3,0,0,3,0,0,7,3,0,1,3,0,0,3,0,0,1,0,0,0].getD j 0 := by decide
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -360,12 +360,12 @@ lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) * (d : ℂ) ^ (numCyc μ) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (c[0,1,2,3] : Equiv.Perm (Fin 4))]
   have hc : ∀ j ∈ Finset.range 25,
       (Finset.univ.filter (fun i : Equiv.Perm (Fin 4) =>
-          5 * numCyc i + ctIdx (i⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) = j)).card
+          5 * i.partition.parts.card + ctIdx (i⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) = j)).card
       = [0,0,0,0,0,0,4,1,0,1,5,0,0,6,0,0,4,2,0,0,1,0,0,0,0].getD j 0 := by decide
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -385,8 +385,8 @@ lemma wgVal_conj (d : ℂ) (g τ : Equiv.Perm (Fin 4)) :
 /-- **Conjugation invariance of the class sum.** -/
 lemma wg_Hsum_conj (d : ℕ) (g κ : Equiv.Perm (Fin 4)) :
     (∑ μ : Equiv.Perm (Fin 4),
-        wgVal (d : ℂ) (μ⁻¹ * (g * κ * g⁻¹)) * (d : ℂ) ^ (numCyc μ))
-      = ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * κ) * (d : ℂ) ^ (numCyc μ) := by
+        wgVal (d : ℂ) (μ⁻¹ * (g * κ * g⁻¹)) * (d : ℂ) ^ (μ.partition.parts.card))
+      = ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * κ) * (d : ℂ) ^ (μ.partition.parts.card) := by
   symm
   refine Fintype.sum_equiv (MulAut.conj g).toEquiv _ _ (fun ρ => ?_)
   have e1 : ((MulAut.conj g).toEquiv ρ)⁻¹ * (g * κ * g⁻¹) = g * (ρ⁻¹ * κ) * g⁻¹ := by
@@ -395,11 +395,11 @@ lemma wg_Hsum_conj (d : ℕ) (g κ : Equiv.Perm (Fin 4)) :
   rw [e1, wgVal_conj]
   congr 1
   rw [show (MulAut.conj g).toEquiv ρ = g * ρ * g⁻¹ by
-    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply], numCyc_conj]
+    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply], card_partition_conj]
 
 /-- The key per-cycle-type sum: `∑_μ Wg(μ⁻¹ν) · d^{#cycles(μ)} = [ν = 1]`. -/
 lemma wg_class_sum (d : ℕ) (hd : 4 ≤ d) (ν : Equiv.Perm (Fin 4)) :
-    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν) * (d : ℂ) ^ (numCyc μ)
+    ∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν) * (d : ℂ) ^ (μ.partition.parts.card)
       = if ν = 1 then 1 else 0 := by
   have hex : ∀ ν : Equiv.Perm (Fin 4),
       ∃ ν' ∈ ([1, Equiv.swap 0 1, Equiv.swap 0 1 * Equiv.swap 2 3,
@@ -426,11 +426,11 @@ lemma wgVal_inverts_gram (d : ℕ) (hd : 4 ≤ d) (σ ρ : Equiv.Perm (Fin 4)) :
   simp only [weingartenGram_closed]
   -- reindex π = σ * μ
   rw [← Equiv.sum_comp (Equiv.mulLeft σ)
-      (fun π => wgVal (d : ℂ) (π⁻¹ * ρ) * (d : ℂ) ^ (numCyc (σ⁻¹ * π)))]
+      (fun π => wgVal (d : ℂ) (π⁻¹ * ρ) * (d : ℂ) ^ ((σ⁻¹ * π).partition.parts.card))]
   have hkey : ∀ μ : Equiv.Perm (Fin 4),
       wgVal (d : ℂ) (((Equiv.mulLeft σ) μ)⁻¹ * ρ)
-          * (d : ℂ) ^ (numCyc (σ⁻¹ * ((Equiv.mulLeft σ) μ)))
-        = wgVal (d : ℂ) (μ⁻¹ * (σ⁻¹ * ρ)) * (d : ℂ) ^ (numCyc μ) := by
+          * (d : ℂ) ^ ((σ⁻¹ * ((Equiv.mulLeft σ) μ)).partition.parts.card)
+        = wgVal (d : ℂ) (μ⁻¹ * (σ⁻¹ * ρ)) * (d : ℂ) ^ (μ.partition.parts.card) := by
     intro μ
     simp only [Equiv.coe_mulLeft]
     rw [show σ⁻¹ * (σ * μ) = μ by group, show (σ * μ)⁻¹ * ρ = μ⁻¹ * (σ⁻¹ * ρ) by group]

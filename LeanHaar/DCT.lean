@@ -18,9 +18,9 @@ The span of the permutation operators in `End(V^{⊗k})` equals its double centr
 This uses Maschke's theorem (semisimplicity of group algebra representations) and the
 Jacobson density theorem.
 
-The public tensor permutation operators are defined in `TensorPower`. This proof
-privately packages their action as a representation and a group-algebra module
-to apply Mathlib's semisimplicity and density results. These adapters and the
+The public tensor permutation operators are defined in `TensorPower`. Their representation
+defines the group-algebra module used by Mathlib's semisimplicity and density results.
+This private module abbreviation and the
 auxiliary density constructions are implementation details of this file.
 -/
 
@@ -32,15 +32,10 @@ namespace SchurWeyl
 
 variable (d k : ℕ)
 
-/-! ### Private group-algebra adapters -/
-
-/-- The permutation representation of `S_k` on the tensor power, obtained by
-forgetting the inverses in `permAction`. -/
-private def permRep : Representation ℂ (Equiv.Perm (Fin k)) (TensV d k) :=
-  LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp (permAction d k)
+/-! ### The group-algebra module -/
 
 /-- Abbreviation for the `ℂ[S_k]`-module structure on `V^{⊗k}`. -/
-private abbrev PermModule := (permRep d k).asModule
+private abbrev PermModule := (permOp (k := k) d).asModule
 
 /-! ### Range of the algebra homomorphism equals the permutation span -/
 
@@ -48,20 +43,20 @@ private abbrev PermModule := (permRep d k).asModule
 The image of `ℂ[S_k] →ₐ[ℂ] End(V^{⊗k})` as a submodule equals the permutation span.
 -/
 private theorem permAlgHom_range_eq :
-    ((permRep d k).asAlgebraHom).range.toSubmodule =
+    ((permOp (k := k) d).asAlgebraHom).range.toSubmodule =
       Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   refine' le_antisymm _ _ <;> intro x <;> simp_all +decide [ Submodule.mem_span ];
   · rintro x rfl p hp; exact (by
     induction' x using MonoidAlgebra.induction_on with x y hx hy;
-    · rw [(permRep d k).asAlgebraHom_of x]
+    · rw [(permOp (k := k) d).asAlgebraHom_of x]
       exact hp ⟨ x, rfl ⟩
     · simpa using p.add_mem hy ‹_›;
     · aesop);
   · intro hx;
     contrapose! hx;
-    refine' ⟨ Submodule.map ( (permRep d k).asAlgebraHom |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;> simp_all +decide [ Set.subset_def ];
+    refine' ⟨ Submodule.map ( (permOp (k := k) d).asAlgebraHom |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;> simp_all +decide [ Set.subset_def ];
     intro σ
-    exact ⟨MonoidAlgebra.of ℂ _ σ, (permRep d k).asAlgebraHom_of σ⟩
+    exact ⟨MonoidAlgebra.of ℂ _ σ, (permOp (k := k) d).asAlgebraHom_of σ⟩
 
 /-! ### Local hypotheses for Maschke and density -/
 
@@ -86,16 +81,16 @@ lies in the centralizer of the permutation span.
 -/
 private theorem endModule_mem_centralizer
     (f : Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :
-    (f.restrictScalars ℂ : Module.End ℂ (TensV d k)) ∈
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))).centralizer := by
-  set F : Module.End ℂ (TensV d k) := f.restrictScalars ℂ
+    (f.restrictScalars ℂ : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) ∈
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))).centralizer := by
+  set F : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) := f.restrictScalars ℂ
   intro g hg
   induction hg using Submodule.span_induction with
   | mem g hg =>
     obtain ⟨σ, rfl⟩ := hg
     refine LinearMap.ext fun x => ?_
-    have h := congr_arg (permRep d k).asModuleEquiv
-      (f.map_smul (MonoidAlgebra.of ℂ _ σ) ((permRep d k).asModuleEquiv.symm x))
+    have h := congr_arg (permOp (k := k) d).asModuleEquiv
+      (f.map_smul (MonoidAlgebra.of ℂ _ σ) ((permOp (k := k) d).asModuleEquiv.symm x))
     simp only [Representation.asModuleEquiv_map_smul, Representation.asAlgebraHom_of,
       ← Representation.asModuleEquiv_symm_map_rho] at h
     exact h.symm
@@ -115,8 +110,8 @@ variant is forced first (as happens inside `IsSemisimpleModule`). Supplying the
 instances by hand avoids that resolution gap. -/
 private theorem permModule_isSemisimple :
     @IsSemisimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (PermModule d k)
-      (Representation.instAddCommGroupAsModule (permRep d k))
-      (Representation.instModuleMonoidAlgebraAsModule (permRep d k)) :=
+      (Representation.instAddCommGroupAsModule (permOp (k := k) d))
+      (Representation.instModuleMonoidAlgebraAsModule (permOp (k := k) d)) :=
   inferInstance
 
 /-- Surjectivity of `Module.toModuleEnd : ℂ[S_k] → End_{End}(PermModule)`.
@@ -129,16 +124,16 @@ private theorem permModule_toModuleEnd_surjective :
       (S := MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :=
   @Module.Finite.toModuleEnd_moduleEnd_surjective
     (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (PermModule d k)
-    (Representation.instAddCommGroupAsModule (permRep d k))
-    (Representation.instModuleMonoidAlgebraAsModule (permRep d k))
+    (Representation.instAddCommGroupAsModule (permOp (k := k) d))
+    (Representation.instModuleMonoidAlgebraAsModule (permOp (k := k) d))
     (permModule_isSemisimple d k)
     (permModule_finite_over_endRing d k)
 
 /-- **Double Commutant Theorem** for the permutation algebra. -/
 theorem double_centralizer_permImage {d k : ℕ} :
     ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
-      Set (Module.End ℂ (TensV d k))).centralizer).centralizer ⊆
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))) := by
+      Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))).centralizer).centralizer ⊆
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))) := by
   intro T hT
   let F : Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
       (PermModule d k) := {
@@ -149,7 +144,7 @@ theorem double_centralizer_permImage {d k : ℕ} :
       have hf_cen := endModule_mem_centralizer d k f
       exact (congr_fun (congr_arg DFunLike.coe (hT _ hf_cen)) m).symm }
   obtain ⟨r, hr⟩ := permModule_toModuleEnd_surjective d k F
-  suffices h : T = (permRep d k).asAlgebraHom r by
+  suffices h : T = (permOp (k := k) d).asAlgebraHom r by
     rw [h, ← permAlgHom_range_eq d k]
     exact ⟨r, rfl⟩
   refine LinearMap.ext fun m => ?_

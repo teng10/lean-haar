@@ -11,15 +11,13 @@ We study the moment computations of operators under the Haar measure, which redu
   always has at least one solution $c \in \mathbb{C}^n$, which is given by the coefficients of the orthogonal projection of $w$ onto $\text{Span}(v_1, \dots, v_n)$.
 \end{theorem}
 
-To apply this to operators on $V^{\otimes k}$, we define permutation operators and their adjoints.
-
-\begin{definition}[Permutation Operators]\label{def:permOp}
-  \lean{SchurWeyl.permOp}\uses{def:permAction, def:TensV}\leanok
-  The permutation operator $V_d(\sigma) \in \text{End}(V^{\otimes k})$ is the linear map corresponding to $\sigma \in S_k$.
-\end{definition}
+{\chat To apply this to operators on $V^{\otimes k}$, write
+$V_d(\sigma)=W_\sigma$ for the permutation representation from
+Definition~\ref{def:permAction}. We use the same \texttt{permOp d $\sigma$}
+in the trace equations below.}
 
 \begin{theorem}[Hermitian Adjoint Agreement]\label{thm:permOp_inv_eq_conjTranspose}
-  \lean{SchurWeyl.permOp_inv_eq_conjTranspose}\uses{def:toMatrix, def:permOp, lem:toMatrix_permAction}\leanok
+  \lean{SchurWeyl.permOp_inv_eq_conjTranspose}\uses{def:toMatrix, def:permAction, lem:toMatrix_permAction}\leanok
   {\chat In the computational basis of $V^{\otimes k}$, the matrix of $V_d(\sigma^{-1})$ is the conjugate transpose of the matrix of $V_d(\sigma)$. We therefore write $V_d(\sigma)^\dagger$ mathematically and use \texttt{permOp d $\sigma^{-1}$} in Lean.}
 \end{theorem}
 
@@ -32,7 +30,7 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{definition}
 
 \begin{theorem}[The Trace Bridge]\label{thm:inner_endVec_perm_eq_trace}
-  \lean{SchurWeyl.inner_endVec_perm_eq_trace}\uses{def:permOp, def:tensorBasis, def:endVec, thm:permOp_inv_eq_conjTranspose}\leanok
+  \lean{SchurWeyl.inner_endVec_perm_eq_trace}\uses{def:permAction, def:tensorBasis, def:endVec, thm:permOp_inv_eq_conjTranspose}\leanok
   The Euclidean inner product of the vectorizations of $V_d(\sigma)$ and $O$ equals the trace of their product:
   \begin{equation}
     \langle \text{endVec}(V_d(\sigma)), \text{endVec}(O) \rangle = \text{Tr}(V_d^\dagger(\sigma) O)
@@ -40,7 +38,7 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{theorem}
 
 \begin{theorem}[Solvability of Weingarten Linear System]\label{thm:weingarten_linear_system_solvable}
-  \lean{SchurWeyl.weingarten_linear_system_solvable}\uses{thm:gram_system_solvable, thm:inner_endVec_perm_eq_trace, def:permOp, def:endVec}\leanok
+  \lean{SchurWeyl.weingarten_linear_system_solvable}\uses{thm:gram_system_solvable, thm:inner_endVec_perm_eq_trace, def:permAction, def:endVec}\leanok
   For any operator $O \in \text{End}(V^{\otimes k})$, the Weingarten system of $k!$ equations:
   \begin{equation}
     \text{Tr}(V_d^\dagger(\sigma) O) = \sum_{\pi \in S_k} c_\pi \text{Tr}(V_d^\dagger(\sigma) V_d(\pi)) \quad \text{for all } \sigma \in S_k
@@ -49,17 +47,17 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 \end{theorem}
 
 \begin{lemma}[Adjoint Trace Linearity]\label{lem:trace_permOp_inv_comp_sum}
-  \lean{SchurWeyl.trace_permOp_inv_comp_sum}\uses{def:permOp}\leanok
+  \lean{SchurWeyl.trace_permOp_inv_comp_sum}\uses{def:permAction}\leanok
   The trace against $V_d^\dagger(\sigma)$ is linear in combinations of permutation operators.
 \end{lemma}
 
 \begin{lemma}[Operator Span Inclusion]\label{lem:sum_smul_permOp_mem_span}
-  \lean{SchurWeyl.sum_smul_permOp_mem_span}\uses{def:permOp, def:permImage}\leanok
+  \lean{SchurWeyl.sum_smul_permOp_mem_span}\uses{def:permAction, def:permImage}\leanok
   A linear combination of permutation operators lies in their span.
 \end{lemma}
 
 \begin{theorem}[Existence of Moment Representation Operator]\label{thm:weingarten_moment_operator_spec}
-  \lean{SchurWeyl.weingarten_moment_operator_spec}\uses{thm:weingarten_linear_system_solvable, lem:sum_smul_permOp_mem_span, lem:trace_permOp_inv_comp_sum, def:permOp, def:permImage}\leanok
+  \lean{SchurWeyl.weingarten_moment_operator_spec}\uses{thm:weingarten_linear_system_solvable, lem:sum_smul_permOp_mem_span, lem:trace_permOp_inv_comp_sum, def:permAction, def:permImage}\leanok
   There exists a linear combination $M = \sum_{\pi} c_\pi V_d(\pi)$ lying in $\text{Span}(\mathcal{P}_{d,k})$ whose traces match $O$:
   \begin{equation}
     \text{Tr}(V_d^\dagger(\sigma) M) = \text{Tr}(V_d^\dagger(\sigma) O) \quad \text{for all } \sigma \in S_k
@@ -68,7 +66,7 @@ To apply this to operators on $V^{\otimes k}$, we define permutation operators a
 
 {\chat
 \begin{theorem}[Moment Operator Decomposition from Trace and Span Properties]\label{thm:weingarten_moment_decomposition_of_props}
-  \lean{SchurWeyl.weingarten_moment_decomposition_of_props}\uses{lem:trace_permOp_inv_comp_sum, def:permImage, def:permOp}\leanok
+  \lean{SchurWeyl.weingarten_moment_decomposition_of_props}\uses{lem:trace_permOp_inv_comp_sum, def:permImage, def:permAction}\leanok
   If $M$ lies in $\text{Span}(\mathcal{P}_{d,k})$ and has $\text{Tr}(V_d^\dagger(\sigma) M) = \text{Tr}(V_d^\dagger(\sigma) O)$ for all $\sigma$, then there exist coefficients $c$ such that $M=\sum_\pi c_\pi V_d(\pi)$ and $c$ solves the Weingarten system.
 \end{theorem}
 } % end revision color
@@ -84,23 +82,23 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 
 {\chat
 \begin{theorem}[Entries of a Vectorized Permutation Operator]\label{thm:endVec_permOp_apply}
-  \lean{SchurWeyl.endVec_permMatrix_apply}\uses{def:endVec, def:permOp, lem:toMatrix_permAction}\leanok
+  \lean{SchurWeyl.endVec_permMatrix_apply}\uses{def:endVec, def:permAction, lem:toMatrix_permAction}\leanok
   The entry of $\text{endVec}(V_d(\sigma))$ at the coordinate $(I, J)$ is $1$ if $I = J\circ\sigma^{-1}$ and $0$ otherwise.
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Linear Independence of Vectorized Permutations]\label{thm:linearIndependent_endVec_permOp}
-  \lean{SchurWeyl.linearIndependent_endVec_permMatrix}\uses{def:endVec, def:permOp, thm:endVec_permOp_apply}\leanok
+  \lean{SchurWeyl.linearIndependent_endVec_permMatrix}\uses{def:endVec, def:permAction, thm:endVec_permOp_apply}\leanok
   For $k \le d$, the vectorized permutation operators $\text{endVec}(V_d(\sigma))$ are linearly independent.
 \end{theorem}
 
 \begin{theorem}[Linear Independence of Permutation Operators]\label{thm:linearIndependent_permOp}
-  \lean{SchurWeyl.linearIndependent_permOp}\uses{def:permOp, thm:linearIndependent_endVec_permOp, def:endVec}\leanok
+  \lean{SchurWeyl.linearIndependent_permOp}\uses{def:permAction, thm:linearIndependent_endVec_permOp, def:endVec}\leanok
   For $k \le d$, the permutation operators $V_d(\sigma)$ are linearly independent in $\text{End}(V^{\otimes k})$.
 \end{theorem}
 
 \begin{definition}[Weingarten Gram Matrix]\label{def:weingartenGram}
-  \lean{SchurWeyl.weingartenGram}\uses{def:permOp, def:TensV}\leanok
+  \lean{SchurWeyl.weingartenGram}\uses{def:permAction, def:TensV}\leanok
   The Weingarten Gram matrix is defined by $G_{\sigma, \pi} = \text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$.
 \end{definition}
 
@@ -113,14 +111,14 @@ These trace pairings form the right-hand side of the Weingarten system.
 
 {\chat
 \begin{theorem}[Weingarten Gram as Vectorized Gram]\label{thm:weingartenGram_eq_gram}
-  \lean{SchurWeyl.weingartenGram_eq_gram}\uses{def:weingartenGram, thm:inner_endVec_perm_eq_trace, def:endVec, def:permOp}\leanok
+  \lean{SchurWeyl.weingartenGram_eq_gram}\uses{def:weingartenGram, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
   The Weingarten Gram matrix is the Gram matrix of vectorized permutation operators.
 \end{theorem}
 } % end revision color
 
 {\chat
 \begin{theorem}[Counting Formula for Gram Entries]\label{thm:weingartenGram_eq_card}
-  \lean{SchurWeyl.weingartenGram_eq_card}\uses{def:weingartenGram, thm:endVec_permOp_apply, thm:inner_endVec_perm_eq_trace, def:endVec, def:permOp}\leanok
+  \lean{SchurWeyl.weingartenGram_eq_card}\uses{def:weingartenGram, thm:endVec_permOp_apply, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
   The entry $\text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$ equals the number of index functions $J:[k]\to[d]$ satisfying $J\circ\sigma^{-1}=J\circ\pi^{-1}$.
 \end{theorem}
 } % end revision color
@@ -145,7 +143,7 @@ These trace pairings form the right-hand side of the Weingarten system.
 } % end revision color
 
 \begin{theorem}[Unique Weingarten Solution]\label{thm:weingarten_solution_unique}
-  \lean{SchurWeyl.weingarten_solution_unique}\uses{def:permOp, def:TensV, def:weingartenGram, thm:weingarten_solution_iff}\leanok
+  \lean{SchurWeyl.weingarten_solution_unique}\uses{def:permAction, def:TensV, def:weingartenGram, thm:weingarten_solution_iff}\leanok
   For $k \le d$, the Weingarten system has a unique solution.
 \end{theorem}
 
@@ -247,7 +245,7 @@ $V_d(\sigma)$, so $(P_\sigma)_{I,J}=1$ when $I=J\circ\sigma^{-1}$ and $0$ otherw
 \end{theorem}
 
 \begin{theorem}[Permutation Trace Preservation (P2)]\label{thm:trace_permMatrix_mul_momentOp}
-  \lean{SchurWeyl.trace_permMatrix_mul_momentOp}\uses{def:momentOp, def:permOp, thm:permAction_diagAction_comm}\leanok
+  \lean{SchurWeyl.trace_permMatrix_mul_momentOp}\uses{def:momentOp, def:permAction, thm:permAction_diagAction_comm}\leanok
   For every probability measure $\mu$ on $U(d)$ and every $\sigma\in S_k$,
   \[
     \operatorname{Tr}(P_\sigma M_\mu(X))=\operatorname{Tr}(P_\sigma X).

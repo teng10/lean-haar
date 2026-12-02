@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **32 library modules,
-31 explicit definitions/abbreviations (26 public, 5 private), and
+27 explicit definitions/abbreviations (23 public, 4 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -12,17 +12,16 @@ Implementation history and proposed work belong in review records.
 
 ## Core algebra and Haar integration
 
-### TensorPower — 4 definitions/abbreviations
+### TensorPower — 2 definitions
 
 Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWeyl`.
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `TensV` | Abbreviation for the `k`-fold tensor power of `Fin d → ℂ`. | Common state space for the core library. |
-| `permAction` | Monoid homomorphism from copy permutations to linear equivalences. | Bundles the permutation action and its laws. |
-| `permOp` | Underlying linear endomorphism of `permAction`. | Operator interface for spans, traces and moment formulas. |
+| `permOp` | Representation of copy permutations on `TensorPower ℂ k (Fin d → ℂ)`. | Bundles the factor-permutation maps and their identity/composition laws; also supplies the group-algebra action used by DCT. |
 | `diagAction` | Monoid homomorphism sending an endomorphism to its tensor power. | Applies the same map to all copies; generally not additive in that map. |
 
+The tensor space is Mathlib’s `TensorPower ℂ k (Fin d → ℂ)`.
 The sets in the centralizer statements use `Set.range (permOp d)` and
 `Set.range (diagAction d k)` directly.
 
@@ -63,14 +62,13 @@ laws are in the root namespace; the tensor-product trace identity is under `Schu
 Tensor products of matrices use Physlib's `Matrix.piProd`; its trace is the product
 of the factor traces. The swap trick is `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`.
 
-### DCT — 2 private definitions/abbreviations
+### DCT — 1 private abbreviation
 
 Source: [DCT.lean](LeanHaar/DCT.lean).
 
 | Name | Role |
 | --- | --- |
-| `permRep` | Converts `permAction` to Mathlib's representation interface for Maschke and density. |
-| `PermModule` | Abbreviation for the group-algebra module supplied by `permRep.asModule`. |
+| `PermModule` | Abbreviation for the group-algebra module supplied by `(permOp d).asModule`. |
 
 The proof uses `Representation.asAlgebraHom` for the group-algebra action.
 Its semisimplicity and density helpers are private theorems. The final proof locally
@@ -85,7 +83,7 @@ Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 | `weingartenGram` | Matrix of trace pairings between permutation operators. | Its inverse gives the unique coefficient vector when `k ≤ d`. |
 
 The right-hand side of the coefficient system is the trace pairing
-`LinearMap.trace ℂ (TensV d k) (permOp d σ⁻¹ ∘ₗ O)`. Vectorized formulas express
+`LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O)`. Vectorized formulas express
 the same pairing through `inner` and `endVec`.
 
 ### Haar — 1 definition
@@ -143,18 +141,18 @@ theorems. The identity and swap coefficients of the tensor-square average are
 theorem-local scalar bindings `a` and `b`. The first moment requires `[NeZero d]`;
 the second-moment corollaries require only `[Fact (2 ≤ d)]`.
 
-### Moments/k4Moment — 2 public and 3 private definitions
+### Moments/k4Moment — 1 public and 3 private definitions
 
 Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4`.
 
 | Name | Role and scope |
 | --- | --- |
-| `numCyc` | Number of cycles of a permutation of four elements, including fixed points; uses its cycle type. |
 | `ctIdx` (private) | Natural-number encoding of the five cycle types. |
 | `Pden` (private) | Polynomial denominator factor in the fourth-order rational formula. |
 | `wgNum` (private) | Numerator selected by a natural-number cycle tag; other tags use its default branch. |
 | `wgVal` | Explicit fourth-order Weingarten rational formula. |
 
+Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients
 `∑σ wgVal d (π⁻¹σ) · Tr(Pσ⁻¹ X)`. Its proof uses the inverse-Gram formula.
 Lean division is total; the Haar identity is proved under `4 ≤ d`.

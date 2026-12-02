@@ -21,10 +21,13 @@ namespace SchurWeyl
 
 variable {d k : ℕ}
 
+local notation "b[" d "," k "]" =>
+  Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
+
 /-- The computational-basis matrix of `M^{⊗k}` is `Matrix.piProd` of the constant family
 at `M`; its `(I, J)` entry is `∏ c, M (I c) (J c)`. -/
 theorem toMatrix_diagAction_toLin' (k : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) :
-    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)
+    LinearMap.toMatrix b[d, k] b[d, k]
       (diagAction d k (Matrix.toLin' M)) = Matrix.piProd fun _ : Fin k => M := by
   ext I J
   rw [toMatrix_diagAction]
@@ -37,11 +40,11 @@ theorem permMatrix_commute_piProd (σ : Equiv.Perm (Fin k))
     Commute (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))))
       (Matrix.piProd fun _ : Fin k => M) := by
   rw [← toMatrix_permOp, ← toMatrix_diagAction_toLin']
-  change LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ) *
-      LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)
+  change LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ) *
+      LinearMap.toMatrix b[d, k] b[d, k]
         (diagAction d k (Matrix.toLin' M)) = _
-  rw [← LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
-    ← LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)]
+  rw [← LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k],
+    ← LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k]]
   exact congrArg _ (permOp_diagAction_comm σ (Matrix.toLin' M))
 
 end SchurWeyl

@@ -89,6 +89,9 @@ theorem gram_system_solvable {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
     _ = ⟪v j, y⟫_ℂ := by rw [hzero, add_zero]
     _ = ∑ i, c i * ⟪v j, v i⟫_ℂ := by rw [← hc, inner_sum]; simp_rw [inner_smul_right]
 
+local notation "b[" d "," k "]" =>
+  Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
+
 /-! ### Permutation operators and their Hermitian adjoints -/
 
 /-- Notation for the Hilbert–Schmidt pairing `⟪V_d(σ), O⟫ = Tr(V_d^†(σ) O)`, which is the
@@ -101,7 +104,7 @@ local notation "⟪" σ ", " O "⟫_HS" => LinearMap.trace ℂ _ (permOp _ σ⁻
 /-- `V_d^†(σ)` is the conjugate transpose of `V_d(σ)` in the computational basis, i.e. it
 is the genuine Hermitian adjoint of the permutation operator. -/
 theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
-    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ⁻¹) = (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ))ᴴ := by
+    LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ⁻¹) = (LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ))ᴴ := by
   ext I J
   simp only [Matrix.conjTranspose_apply, toMatrix_permOp_apply]
   have e1 : ((σ⁻¹ : Equiv.Perm (Fin k)).symm) = σ := by simp [Equiv.Perm.inv_def]
@@ -119,10 +122,10 @@ theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
 /-- The trace bridge: the Euclidean inner product of the vectorizations of `V_d(σ)` and `O`
 in tensor-basis coordinates equals the Hilbert–Schmidt inner product `Tr(V_d^†(σ) O)`. -/
 theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
-    ⟪endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ)),
-      endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O)⟫_ℂ = ⟪σ, O⟫_HS := by
+    ⟪endVec (LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ)),
+      endVec (LinearMap.toMatrix b[d, k] b[d, k] O)⟫_ℂ = ⟪σ, O⟫_HS := by
   rw [inner_endVec_endVec, ← permOp_inv_eq_conjTranspose, ← LinearMap.toMatrix_comp]
-  exact (LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k) _).symm
+  exact (LinearMap.trace_eq_matrix_trace ℂ b[d, k] _).symm
 
 /-! ### The Weingarten moment system -/
 
@@ -136,8 +139,8 @@ theorem weingarten_linear_system_solvable (O : Module.End ℂ (TensorPower ℂ k
     ∃ c : Equiv.Perm (Fin k) → ℂ, ∀ σ, ⟪σ, O⟫_HS = ∑ π, c π * ⟪σ, permOp d π⟫_HS := by
   obtain ⟨c, hc⟩ := gram_system_solvable
     (fun σ : Equiv.Perm (Fin k) =>
-      endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (permOp d σ)))
-    (endVec (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) O))
+      endVec (LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ)))
+    (endVec (LinearMap.toMatrix b[d, k] b[d, k] O))
   refine ⟨c, fun σ => ?_⟩
   have h := hc σ
   rw [inner_endVec_perm_eq_trace] at h

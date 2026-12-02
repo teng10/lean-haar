@@ -95,10 +95,11 @@ theorem linearIndependent_endVec_permMatrix (h : k ≤ d) :
 `End((ℂ^d)^{⊗k})`, because their matrices have linearly independent vectorizations. -/
 theorem linearIndependent_permOp (h : k ≤ d) :
     LinearIndependent ℂ (fun σ : Equiv.Perm (Fin k) => permOp d σ) := by
+  let b := Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
   have hi := linearIndependent_endVec_permMatrix (d := d) h
   simp only [← toMatrix_permOp] at hi
   exact .of_comp
-    (endVec.toLinearMap.comp (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).toLinearMap)
+    (endVec.toLinearMap.comp (LinearMap.toMatrix b b).toLinearMap)
     hi
 
 /-! ### The Weingarten Gram matrix -/
@@ -113,8 +114,9 @@ theorem weingartenGram_eq_trace_permMatrix {k : ℕ} (σ π : Equiv.Perm (Fin k)
       ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
         Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) *
         Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d)))).trace := by
-  rw [weingartenGram, LinearMap.trace_eq_matrix_trace ℂ (tensorBasis d k),
-    LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
+  let b := Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
+  rw [weingartenGram, LinearMap.trace_eq_matrix_trace ℂ b,
+    LinearMap.toMatrix_comp b b b,
     toMatrix_permOp, toMatrix_permOp]
 
 /-- The Weingarten Gram matrix is the Gram matrix of the vectorized permutation operators.

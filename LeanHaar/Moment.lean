@@ -527,14 +527,17 @@ theorem momentOp_haar_comm (k : ℕ)
   conv_rhs => rw [← momentOp_haar_conj k X W]
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hunit, Matrix.one_mul]
 
+local notation "b[" d "," k "]" =>
+  Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
+
 private theorem toLin_momentOp_haar_mem_span (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    Matrix.toLin (tensorBasis d k) (tensorBasis d k) (momentOp k (haarProb d) X) ∈
+    Matrix.toLin b[d, k] b[d, k] (momentOp k (haarProb d) X) ∈
       Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   refine schur_weyl.le (mem_centralizer_of_comm_unitary _ fun W => ?_)
-  apply (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).injective
-  rw [LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
-    LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k),
+  apply (LinearMap.toMatrix b[d, k] b[d, k]).injective
+  rw [LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k],
+    LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k],
     LinearMap.toMatrix_toLin, toMatrix_diagAction_toLin']
   exact momentOp_haar_comm k X W
 
@@ -546,7 +549,7 @@ theorem momentOp_haar_mem_span (k : ℕ)
         (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)) := by
   have h := Submodule.mem_map_of_mem
-    (f := (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).toLinearMap)
+    (f := (LinearMap.toMatrix b[d, k] b[d, k]).toLinearMap)
     (toLin_momentOp_haar_mem_span k X)
   rw [Submodule.map_span, ← Set.range_comp] at h
   simpa only [LinearEquiv.coe_toLinearMap, LinearMap.toMatrix_toLin,

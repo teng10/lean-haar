@@ -8,7 +8,7 @@ SchurWeyl.permOp_diagAction_tprod
 SchurWeyl.permOp_diagAction_comm
 SchurWeyl.permImage_subset_centralizer_diagImage
 SchurWeyl.diagImage_subset_centralizer_permImage
-SchurWeyl.tensorBasis
+Basis.piTensorProduct
 LinearMap.toMatrix
 SchurWeyl.permOp_tensorBasis
 SchurWeyl.toMatrix_permOp_apply

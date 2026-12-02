@@ -232,12 +232,15 @@ theorem svd_exists (M : Matrix (Fin d) (Fin d) ℂ) :
   · show M = U₁ * Matrix.diagonal (fun i => (Real.sqrt (D i) : ℂ)) * Qᴴ
     rw [hdiag, Matrix.mul_assoc, hQinv, Matrix.mul_one]
 
+local notation "b[" d "," k "]" =>
+  Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
+
 /-
 The diagonal action of a diagonal matrix is diagonal in the tensor basis, with entry
 `∏ m, z (I m)` on the diagonal.
 -/
 theorem toMatrix_diagAction_diagonal (z : Fin d → ℂ) (I J : Fin k → Fin d) :
-    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) I J =
+    LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) I J =
       if I = J then ∏ m, z (I m) else 0 := by
   convert SchurWeyl.diagAction_diagonal ( fun i => z i ) I J using 1;
   congr! 2;
@@ -300,11 +303,11 @@ theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensorPower ℂ k (F
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
     (z : Fin d → ℂ) (I J : Fin k → Fin d) :
-    LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X I J * (∏ m, z (J m)) = (∏ m, z (I m)) * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X I J := by
-  by_cases hI : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X I J = 0;
+    LinearMap.toMatrix b[d, k] b[d, k] X I J * (∏ m, z (J m)) = (∏ m, z (I m)) * LinearMap.toMatrix b[d, k] b[d, k] X I J := by
+  by_cases hI : LinearMap.toMatrix b[d, k] b[d, k] X I J = 0;
   · simp +decide [ hI ];
   · have h_prod_eq : ∀ w : Fin d → ℂ, (∀ i, ‖w i‖ = 1) → ∏ m, w (I m) = ∏ m, w (J m) := by
-      intro w hw; specialize h ( ⟨ Matrix.diagonal w, diagonal_mem_unitaryGroup w hw ⟩ : Matrix.unitaryGroup ( Fin d ) ℂ ) ; replace h := congr_arg ( fun f => LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) f I J ) h ; simp_all +decide [ (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal ] ;
+      intro w hw; specialize h ( ⟨ Matrix.diagonal w, diagonal_mem_unitaryGroup w hw ⟩ : Matrix.unitaryGroup ( Fin d ) ℂ ) ; replace h := congr_arg ( fun f => LinearMap.toMatrix b[d, k] b[d, k] f I J ) h ; simp_all +decide [ (LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k]), Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal ] ;
       exact mul_left_cancel₀ hI <| by linear_combination h.symm;
     contrapose! h_prod_eq;
     exact not_forall_not.mp fun h => h_prod_eq <| by have := prod_eq_of_torus ( d := d ) ( k := k ) I J ( fun w hw => by aesop ) z; simp_all +decide [ mul_comm ] ;
@@ -320,14 +323,14 @@ theorem comm_diagAction_diagonal (X : Module.End ℂ (TensorPower ℂ k (Fin d �
     (z : Fin d → ℂ) :
     X ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal z)) =
       diagAction d k (Matrix.toLin' (Matrix.diagonal z)) ∘ₗ X := by
-  have hmat : LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (Matrix.diagonal z)))
-      = LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k) X := by
+  have hmat : LinearMap.toMatrix b[d, k] b[d, k] X * LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z)))
+      = LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * LinearMap.toMatrix b[d, k] b[d, k] X := by
     ext I J
     simp only [Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal, mul_ite, mul_zero,
       ite_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     exact comm_diagAction_diagonal_entry X h z I J
-  refine (LinearMap.toMatrix (tensorBasis d k) (tensorBasis d k)).injective ?_
-  rw [(LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k)), (LinearMap.toMatrix_comp (tensorBasis d k) (tensorBasis d k) (tensorBasis d k))]
+  refine (LinearMap.toMatrix b[d, k] b[d, k]).injective ?_
+  rw [(LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k]), (LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k])]
   exact hmat
 
 /-

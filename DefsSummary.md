@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **32 library modules,
-27 explicit definitions/abbreviations (23 public, 4 private), and
+26 explicit definitions/abbreviations (22 public, 4 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -25,17 +25,16 @@ The tensor space is Mathlib’s `TensorPower ℂ k (Fin d → ℂ)`.
 The sets in the centralizer statements use `Set.range (permOp d)` and
 `Set.range (diagAction d k)` directly.
 
-### TensorPower/Matrix — 1 definition
+### TensorPower/Matrix — no definitions
 
 Source: [Matrix.lean](LeanHaar/TensorPower/Matrix.lean).
 
-| Name | Type or operation | Role |
-| --- | --- | --- |
-| `tensorBasis` | Standard tensor-product basis. | Fixes coordinates for the core tensor space. |
-
-Coordinates use Mathlib’s `LinearMap.toMatrix` in `tensorBasis`; `Matrix.toLin`
-converts a matrix back to an endomorphism. Tensor products of different maps use
-Mathlib’s `PiTensorProduct.map`; repeated maps use `diagAction`.
+Coordinates use Mathlib’s standard tensor-product basis
+`Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))`.
+Writing this basis as `b`, `LinearMap.toMatrix b b` converts an endomorphism to
+its matrix, and `Matrix.toLin b b` gives the inverse. The module proves the
+coordinate formulas for `permOp` and `diagAction`. Tensor products of different
+maps use Mathlib’s `PiTensorProduct.map`; repeated maps use `diagAction`.
 
 ### TensorPower/Vectorization — 1 definition
 

@@ -126,8 +126,9 @@ C(X)=\sum_{\sigma,\pi}
 \operatorname{Tr}(P_\pi^\dagger X)\,P_\sigma,
 $$
 
-Here `G = weingartenGram (q ^ s) k`. The theorem binds `P` locally as the tensor
-product of the gate permutation matrices, read in register coordinates:
+Here `G` is Mathlib’s Gram matrix of the vectorized copy-permutation matrices
+for a single `q ^ s`-dimensional gate. The theorem binds `G` locally, and `P`
+as the tensor product of the gate permutation matrices, read in register coordinates:
 
 $$
 P_\sigma(I,J)=\prod_g P_{\sigma_g}(I|_g,J|_g).

@@ -13,26 +13,20 @@ import LeanHaar.Weingarten
 ```
   Tr(V_d^†(σ) O) = ∑_{π ∈ S_k} c_π · Tr(V_d^†(σ) V_d(π))   for all σ ∈ S_k
 ```
-has a solution for every `d` and `k`. This file names the matrix of that system and proves
-that it is invertible when `k ≤ d`. The solution is then unique: the inverse matrix applied
+has a solution for every `d` and `k`. This file uses Mathlib’s `Matrix.gram` for that
+system and proves that it is invertible when `k ≤ d`. The solution is then unique: the inverse matrix applied
 to the trace pairings on the right-hand side.
-
-## Main definitions
-
-* `SchurWeyl.weingartenGram`: the matrix of the system, with entries `Tr(V_d^†(σ) V_d(π))`.
 
 ## Main statements
 
 * `SchurWeyl.linearIndependent_permOp`: for `k ≤ d` the permutation operators are linearly
   independent.
-* `SchurWeyl.weingartenGram_eq_gram`: `weingartenGram d k` is the Gram matrix `Matrix.gram` of
-  the vectorized permutation operators.
 * `SchurWeyl.weingartenGram_eq_card`: the entry at `(σ, π)` is the number of index functions
   `J` with `J ∘ σ⁻¹ = J ∘ π⁻¹`.
-* `SchurWeyl.weingartenGram_det_ne_zero`: for `k ≤ d` the matrix `weingartenGram d k` is
+* `SchurWeyl.weingartenGram_det_ne_zero`: for `k ≤ d` the permutation Gram matrix is
   invertible.
 * `SchurWeyl.weingarten_solution_iff`: for `k ≤ d`, a vector `c` solves the system with
-  right-hand side `b` if and only if `c = (weingartenGram d k)⁻¹ *ᵥ b`.
+  right-hand side `b` if and only if `c = G⁻¹ *ᵥ b`.
 * `SchurWeyl.weingarten_solution_unique`: for `k ≤ d` the Weingarten system has exactly one
   solution.
 
@@ -44,8 +38,9 @@ the Hilbert-Schmidt pairing `Tr(A^† B)` is the standard inner product
 (`SchurWeyl.inner_matrixVec_matrixVec`, and `SchurWeyl.inner_matrixVec_perm_eq_trace` for `A = V_d(σ)`).
 
 `weingarten_solution_iff` states the system as a family of sums with the factors in the order
-`c π * weingartenGram d k σ π`. This is the form in which
-the abstract solvability and Haar coefficient theorems produce it, so their output can be passed to `(weingarten_solution_iff h).mp` as it stands.
+`c π * G σ π`, where `G` is bound locally as `Matrix.gram` of the vectorized
+permutation matrices. The trace-entry theorem connects this system to the abstract
+solvability and Haar coefficient theorems.
 -/
 
 noncomputable section
@@ -104,31 +99,15 @@ theorem linearIndependent_permOp (h : k ≤ d) :
 
 /-! ### The Weingarten Gram matrix -/
 
-/-- The **Weingarten Gram matrix**: `weingartenGram d k σ π = Tr(V_d^†(σ) V_d(π))`. -/
-def weingartenGram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
-  fun σ π => LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ permOp d π)
-
 /-- The Gram entries are the matrix trace pairings `G[σ,π] = Tr(P_{σ⁻¹} P_π)`. -/
 theorem weingartenGram_eq_trace_permMatrix {k : ℕ} (σ π : Equiv.Perm (Fin k)) :
-    weingartenGram d k σ π =
-      ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-        Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) *
-        Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d)))).trace := by
-  let b := Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
-  rw [weingartenGram, LinearMap.trace_eq_matrix_trace ℂ b,
-    LinearMap.toMatrix_comp b b b,
-    toMatrix_permOp, toMatrix_permOp]
-
-/-- The Weingarten Gram matrix is the Gram matrix of the vectorized permutation operators.
-This identity transfers Mathlib's results on `Matrix.gram` to `weingartenGram`. -/
-theorem weingartenGram_eq_gram :
-    weingartenGram d k = Matrix.gram ℂ fun σ : Equiv.Perm (Fin k) =>
-      matrixVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))) := by
-  ext σ π
-  change _ = ⟪matrixVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))),
-    matrixVec (Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))))⟫_ℂ
-  rw [← toMatrix_permOp, ← toMatrix_permOp]
-  exact (inner_matrixVec_perm_eq_trace σ (permOp d π)).symm
+    let P (τ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (τ.arrowCongr (Equiv.refl (Fin d)))
+    Matrix.gram ℂ (fun τ => matrixVec (P τ)) σ π = (P σ⁻¹ * P π).trace := by
+  intro P
+  rw [Matrix.gram_apply, inner_matrixVec_matrixVec]
+  rw [show (P σ)ᴴ = P σ⁻¹ from by
+    simpa only [P, toMatrix_permOp] using (permOp_inv_eq_conjTranspose (d := d) σ).symm]
 
 /-- Closed form of the Gram-matrix entries: `Tr(V_d^†(σ) V_d(π))` is the number of index
 functions `J : Fin k → Fin d` with `J ∘ σ⁻¹ = J ∘ π⁻¹`. The condition is decidable, so the
@@ -140,17 +119,17 @@ The entry is the Hilbert-Schmidt inner product of `V_d(σ)` and `V_d(π)`, a sum
 coordinates `(I, J)` of products of two `0`/`1` matrix entries. A product is `1` exactly
 when `I = J ∘ σ⁻¹` and `I = J ∘ π⁻¹`. -/
 theorem weingartenGram_eq_card (σ π : Equiv.Perm (Fin k)) :
-    weingartenGram d k σ π =
+    let P (τ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (τ.arrowCongr (Equiv.refl (Fin d)))
+    Matrix.gram ℂ (fun τ => matrixVec (P τ)) σ π =
       (Fintype.card {J : Fin k → Fin d // J ∘ σ.symm = J ∘ π.symm} : ℂ) := by
-  calc weingartenGram d k σ π
-      = ⟪matrixVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))),
-          matrixVec (Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))))⟫_ℂ := by
-        rw [weingartenGram_eq_gram]
-        rfl
+  intro P
+  calc Matrix.gram ℂ (fun τ => matrixVec (P τ)) σ π
+      = ⟪matrixVec (P σ), matrixVec (P π)⟫_ℂ := rfl
     _ = ∑ J : Fin k → Fin d, ∑ I : Fin k → Fin d,
           (if I = J ∘ σ.symm then 1 else 0) * (if I = J ∘ π.symm then 1 else 0) := by
         rw [PiLp.inner_apply, Fintype.sum_prod_type_right]
-        simp only [matrixVec_permMatrix_apply, RCLike.inner_apply, MonoidWithZeroHom.map_ite_one_zero,
+        simp only [P, matrixVec_permMatrix_apply, RCLike.inner_apply, MonoidWithZeroHom.map_ite_one_zero,
           mul_comm]
     _ = ∑ J : Fin k → Fin d, if J ∘ σ.symm = J ∘ π.symm then 1 else 0 := by
         simp only [boole_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
@@ -160,27 +139,33 @@ theorem weingartenGram_eq_card (σ π : Equiv.Perm (Fin k)) :
 /-- The diagonal entries of the Weingarten Gram matrix are `Tr(1) = d ^ k`. -/
 @[simp]
 theorem weingartenGram_apply_self (σ : Equiv.Perm (Fin k)) :
-    weingartenGram d k σ σ = (d : ℂ) ^ k := by
-  simp [weingartenGram_eq_card]
+    let P (τ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (τ.arrowCongr (Equiv.refl (Fin d)))
+    Matrix.gram ℂ (fun τ => matrixVec (P τ)) σ σ = (d : ℂ) ^ k := by
+  dsimp only
+  rw [weingartenGram_eq_card]
+  simp
 
 /-- For `k ≤ d` the Weingarten Gram matrix is invertible. -/
-theorem weingartenGram_det_ne_zero (h : k ≤ d) : (weingartenGram d k).det ≠ 0 := by
-  rw [weingartenGram_eq_gram]
+theorem weingartenGram_det_ne_zero (h : k ≤ d) :
+    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
+    (Matrix.gram ℂ (fun σ => matrixVec (P σ))).det ≠ 0 := by
   exact Matrix.det_gram_ne_zero_iff_linearIndependent.mpr (linearIndependent_matrixVec_permMatrix h)
 
 /-! ### The Weingarten system and its unique solution for `k ≤ d` -/
 
-/-- For `k ≤ d`, a coefficient vector `c` solves the linear system with matrix
-`weingartenGram d k` and right-hand side `b` if and only if `c = (weingartenGram d k)⁻¹ *ᵥ b`.
-
-Taking `b σ = Tr(V_d^†(σ) O)` gives the Weingarten system. The equations produced by
-`weingarten_linear_system_solvable` and `weingarten_moment_haar` are the left-hand side
-up to unfolding `weingartenGram`, so `(weingarten_solution_iff h).mp` applies to them. -/
+/-- For `k ≤ d`, a coefficient vector `c` solves `G c = b` if and only if `c = G⁻¹ b`,
+where `G` is the Gram matrix of the vectorized permutation matrices.
+Taking `b σ = Tr(P_{σ⁻¹} O)` gives the Weingarten system. -/
 theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ} :
-    (∀ σ, b σ = ∑ π, c π * weingartenGram d k σ π) ↔ c = (weingartenGram d k)⁻¹ *ᵥ b := by
-  have hdet : IsUnit (weingartenGram d k).det := (weingartenGram_det_ne_zero h).isUnit
-  have hmul :
-      (∀ σ, b σ = ∑ π, c π * weingartenGram d k σ π) ↔ b = weingartenGram d k *ᵥ c := by
+    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
+    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
+    (∀ σ, b σ = ∑ π, c π * G σ π) ↔ c = G⁻¹ *ᵥ b := by
+  intro P G
+  have hdet : IsUnit G.det := (weingartenGram_det_ne_zero h).isUnit
+  have hmul : (∀ σ, b σ = ∑ π, c π * G σ π) ↔ b = G *ᵥ c := by
     simp only [funext_iff, Matrix.mulVec, dotProduct, mul_comm]
   rw [hmul]
   constructor <;> rintro rfl
@@ -190,9 +175,12 @@ theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ}
 /-- For `k ≤ d` the Weingarten system has exactly one solution. By `weingarten_solution_iff`
 its solution is the inverse Gram matrix applied to `σ ↦ Tr(V_d^†(σ) O)`. -/
 theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
+    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
+    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
     ∃! c : Equiv.Perm (Fin k) → ℂ, ∀ σ : Equiv.Perm (Fin k),
       LinearMap.trace ℂ (⨂[ℂ]^k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O) =
-        ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π :=
+        ∑ π : Equiv.Perm (Fin k), c π * G σ π :=
   ⟨_, (weingarten_solution_iff h).mpr rfl, fun _ hc => (weingarten_solution_iff h).mp hc⟩
 
 end SchurWeyl

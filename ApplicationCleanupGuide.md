@@ -161,6 +161,19 @@ order, normalization and composition direction. State the interpretation actuall
 proved. An algebraic expression does not acquire a probabilistic, physical or
 derivative interpretation merely from its name.
 
+Include inferred instances in the mathematical specification. Data-bearing
+instances choose structures such as a topology, measurable sets or a norm;
+property instances prove facts about those choices. Reuse canonical dependency
+instances and keep competing choices scoped. Replacing a data instance requires
+checking the resulting identification and downstream statements, even when both
+choices describe the same mathematics.
+
+For each final theorem, compare its actual types, quantifiers, hypotheses and
+conclusion with the intended result. Check conventions and degenerate cases,
+and distinguish proved interpretation theorems from informal motivation.
+Kernel and axiom checks validate the formal statement; they do not establish
+that it expresses the intended mathematical claim.
+
 Keep temporary proof bookkeeping local. Expose results that support a meaningful
 interface, rather than every intermediate step.
 

@@ -35,8 +35,8 @@ SchurWeyl.weingarten_moment_decomposition_of_props
 SchurWeyl.matrixVec_permMatrix_apply
 SchurWeyl.linearIndependent_matrixVec_permMatrix
 SchurWeyl.linearIndependent_permOp
-SchurWeyl.weingartenGram
-SchurWeyl.weingartenGram_eq_gram
+Matrix.gram
+SchurWeyl.weingartenGram_eq_trace_permMatrix
 SchurWeyl.weingartenGram_eq_card
 SchurWeyl.weingartenGram_apply_self
 SchurWeyl.weingartenGram_det_ne_zero
@@ -45,12 +45,12 @@ SchurWeyl.weingarten_solution_unique
 entry_norm_bound_of_unitary
 SchurWeyl.isCompact_unitaryGroup
 SchurWeyl.instCompactSpaceUnitaryGroup
-SchurWeyl.instSecondCountableMatrix
-SchurWeyl.instMeasurableSpaceUnitaryGroup
-SchurWeyl.instBorelSpaceUnitaryGroup
+TopologicalSpace.instSecondCountableTopologyForallOfCountable
+Subtype.instMeasurableSpace
+Subtype.borelSpace
 SchurWeyl.haarProb
 SchurWeyl.instIsProbabilityMeasureHaarProb
-SchurWeyl.instIsHaarMeasureHaarProb
+MeasureTheory.Measure.isHaarMeasure_haarMeasure
 SchurWeyl.diagAction_comp
 SchurWeyl.continuous_conj_tensorPower
 SchurWeyl.momentOp
@@ -78,6 +78,5 @@ SchurWeyl.comm_diagAction_diagonal_entry
 SchurWeyl.comm_diagAction_diagonal
 SchurWeyl.mem_centralizer_of_comm_unitary
 SchurWeyl.momentOp_haar_mem_span
-SchurWeyl.weingartenGram_eq_trace_permMatrix
 SchurWeyl.weingarten_moment_haar
 SchurWeyl.momentOp_haar_eq_sum

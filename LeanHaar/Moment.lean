@@ -652,34 +652,36 @@ The coefficients come from P1 (`momentOp_haar_mem_span`), and the equations from
 (`trace_permMatrix_mul_momentOp`) and the Gram entries `G[σ,π] = Tr(P_{σ⁻¹} Pπ)`. -/
 theorem weingarten_moment_haar (k : ℕ)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
+    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp k (haarProb d) X =
-        ∑ π, c π • Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) ∧
-      ∀ σ, ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-          Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * X).trace =
-        ∑ π, c π * weingartenGram d k σ π := by
+      momentOp k (haarProb d) X = ∑ π, c π • P π ∧
+      ∀ σ, (P σ⁻¹ * X).trace = ∑ π, c π * G σ π := by
+  intro P G
   obtain ⟨c, hc⟩ :=
     (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentOp_haar_mem_span k X)
   refine ⟨c, hc.symm, fun σ => ?_⟩
   rw [← trace_permMatrix_mul_momentOp k (haarProb d) σ⁻¹ X, ← hc, Matrix.mul_sum,
     Matrix.trace_sum]
-  simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, weingartenGram_eq_trace_permMatrix]
+  simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, G, P,
+    weingartenGram_eq_trace_permMatrix]
 
-/-- In the stable range `k ≤ d`, `M_H(X) = ∑π (G⁻¹ b)π Pπ`, where
-`G = weingartenGram d k` and `bσ = Tr(P_{σ⁻¹} X)`. -/
+/-- In the stable range `k ≤ d`, `M_H(X) = ∑π (G⁻¹ b)π Pπ`, where `G` is the
+Hilbert–Schmidt Gram matrix of the permutation matrices and `bσ = Tr(P_{σ⁻¹} X)`. -/
 theorem momentOp_haar_eq_sum {k : ℕ} (hk : k ≤ d)
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentOp k (haarProb d) X =
-      ∑ π, ((weingartenGram d k)⁻¹ *ᵥ fun σ =>
-        ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-          Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * X).trace) π •
-        Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) := by
+    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
+    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
+    momentOp k (haarProb d) X = ∑ π, (G⁻¹ *ᵥ fun σ => (P σ⁻¹ * X).trace) π • P π := by
+  intro P G
   obtain ⟨c, hc, hsystem⟩ := weingarten_moment_haar k X
   rw [(weingarten_solution_iff hk).mp hsystem] at hc
   exact hc
 
 section MatrixViews
-open scoped InnerProductSpace Matrix.Norms.L2Operator
+open scoped InnerProductSpace
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 

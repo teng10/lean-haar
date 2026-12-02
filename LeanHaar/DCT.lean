@@ -53,21 +53,6 @@ private theorem permAlgHom_range_eq :
     intro σ
     exact ⟨MonoidAlgebra.of ℂ _ σ, (permOp (k := k) d).asAlgebraHom_of σ⟩
 
-/-! ### Local hypotheses for Maschke and density -/
-
-/-- The natural number cardinality of `S_k` is nonzero in `ℂ` (needed for Maschke). -/
-local instance neZero_card_perm : NeZero (Nat.card (Equiv.Perm (Fin k)) : ℂ) := by
-  constructor
-  simp [Nat.card_eq_fintype_card, Fintype.card_perm]
-  exact Nat.cast_ne_zero.mpr (Nat.factorial_pos k).ne'
-
-/-! ### Module.Finite condition for the density theorem -/
-
-local instance permModule_finite_over_endRing :
-    Module.Finite (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule)
-      (permOp (k := k) d).asModule :=
-  Module.Finite.of_restrictScalars_finite ℂ _ _
-
 /-! ### Connecting centralizers -/
 
 /-
@@ -96,34 +81,16 @@ private theorem endModule_mem_centralizer
 
 /-! ### The Double Commutant Theorem -/
 
-/-- `(permOp d).asModule` is a semisimple `ℂ[S_k]`-module (Maschke's theorem).
-
-We pin down the `AddCommGroup`/`Module` instances explicitly: in current Mathlib
-the generic `Representation.asModule` carries an `AddCommMonoid` derived directly
-from the base module together with an `AddCommGroup` that is only *defeq* to it,
-and typeclass search does not always reconcile the two when the `AddCommGroup`
-variant is forced first (as happens inside `IsSemisimpleModule`). Supplying the
-instances by hand avoids that resolution gap. -/
-private theorem permModule_isSemisimple :
-    @IsSemisimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (permOp (k := k) d).asModule
-      (Representation.instAddCommGroupAsModule (permOp (k := k) d))
-      (Representation.instModuleMonoidAlgebraAsModule (permOp (k := k) d)) :=
-  inferInstance
-
-/-- Surjectivity of `Module.toModuleEnd : ℂ[S_k] → End_{End}((permOp d).asModule)`.
-This is the Jacobson density input to the double commutant theorem. The instance
-arguments are supplied explicitly for the same reason as in
-`permModule_isSemisimple`. -/
+/-- Jacobson density for the finite semisimple group-algebra module. -/
 private theorem permModule_toModuleEnd_surjective :
     Function.Surjective (Module.toModuleEnd
       (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule)
-      (S := MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule) :=
-  @Module.Finite.toModuleEnd_moduleEnd_surjective
-    (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) _ (permOp (k := k) d).asModule
-    (Representation.instAddCommGroupAsModule (permOp (k := k) d))
-    (Representation.instModuleMonoidAlgebraAsModule (permOp (k := k) d))
-    (permModule_isSemisimple d k)
-    (permModule_finite_over_endRing d k)
+      (S := MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule) := by
+  have : Module.Finite
+      (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (permOp (k := k) d).asModule)
+      (permOp (k := k) d).asModule := Module.Finite.of_restrictScalars_finite ℂ _ _
+  exact Module.Finite.toModuleEnd_moduleEnd_surjective
+    (R := MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (M := (permOp (k := k) d).asModule)
 
 /-- **Double Commutant Theorem** for the permutation algebra. -/
 theorem double_centralizer_permImage {d k : ℕ} :

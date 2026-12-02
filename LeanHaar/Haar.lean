@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Aesop
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Group.Integral
@@ -58,27 +59,17 @@ instance instCompactSpaceUnitaryGroup (d : ℕ) :
 
 /-! ### Measurable structure and the Haar probability measure -/
 
-/-- The space of matrices is second countable (a finite product of copies of `ℂ`). -/
-instance instSecondCountableMatrix (d : ℕ) :
-    SecondCountableTopology (Matrix (Fin d) (Fin d) ℂ) :=
-  inferInstanceAs (SecondCountableTopology (Fin d → Fin d → ℂ))
-
-/-- The unitary group inherits second countability from its matrix coordinates. -/
+/-- The unitary group is second countable via its matrix coordinates. -/
 instance instSecondCountableUnitaryGroup (d : ℕ) :
-    SecondCountableTopology (Matrix.unitaryGroup (Fin d) ℂ) :=
-  TopologicalSpace.Subtype.secondCountableTopology
+    SecondCountableTopology (Matrix.unitaryGroup (Fin d) ℂ) := by
+  have : SecondCountableTopology (Matrix (Fin d) (Fin d) ℂ) :=
+    inferInstanceAs (SecondCountableTopology (Fin d → Fin d → ℂ))
+  exact TopologicalSpace.Subtype.secondCountableTopology
     (Matrix.unitaryGroup (Fin d) ℂ : Set (Matrix (Fin d) (Fin d) ℂ))
-
-/-- The Borel σ-algebra on the unitary group. -/
-instance instMeasurableSpaceUnitaryGroup (d : ℕ) :
-    MeasurableSpace (Matrix.unitaryGroup (Fin d) ℂ) := borel _
-
-instance instBorelSpaceUnitaryGroup (d : ℕ) :
-    BorelSpace (Matrix.unitaryGroup (Fin d) ℂ) := ⟨rfl⟩
 
 /-- The Haar probability measure on `U(d)`, obtained from Mathlib's Haar measure
 normalized on the whole compact group. -/
-def haarProb (d : ℕ) : Measure (Matrix.unitaryGroup (Fin d) ℂ) :=
+abbrev haarProb (d : ℕ) : Measure (Matrix.unitaryGroup (Fin d) ℂ) :=
   Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin d) ℂ))
 
 /-- `haarProb d` is a probability measure. -/
@@ -87,11 +78,6 @@ instance instIsProbabilityMeasureHaarProb (d : ℕ) : IsProbabilityMeasure (haar
   simpa [haarProb] using
     (Measure.haarMeasure_self
       (K₀ := (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin d) ℂ))))
-
-/-- The Haar probability measure on `U(d)` inherits Mathlib's Haar-measure instance. -/
-instance instIsHaarMeasureHaarProb (d : ℕ) : (haarProb d).IsHaarMeasure := by
-  unfold haarProb
-  infer_instance
 
 /-- Right translation preserves Haar probability by uniqueness of normalized Haar measure. -/
 instance instIsMulRightInvariantHaarProb (d : ℕ) : (haarProb d).IsMulRightInvariant :=

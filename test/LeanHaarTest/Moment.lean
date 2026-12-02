@@ -39,12 +39,12 @@ private theorem diracTensorOne (U : Matrix.unitaryGroup (Fin 2) ℂ)
 /-- The Haar formula retains all dimensions and its full permutation coefficient system. -/
 theorem haarMomentCoefficients {d k : ℕ}
     (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    let P (σ : Equiv.Perm (Fin k)) : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d)))
+    let G := Matrix.gram ℂ (fun σ => matrixVec (P σ))
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp k (haarProb d) X =
-        ∑ π, c π • Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) ∧
-      ∀ σ, ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-          Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) * X).trace =
-        ∑ π, c π * weingartenGram d k σ π :=
+      momentOp k (haarProb d) X = ∑ π, c π • P π ∧
+      ∀ σ, (P σ⁻¹ * X).trace = ∑ π, c π * G σ π :=
   weingarten_moment_haar k X
 
 /-- For a phase gate, the Heisenberg moment and its trace dual have opposite signs on E₀₁. -/

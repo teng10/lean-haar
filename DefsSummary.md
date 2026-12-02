@@ -1,8 +1,8 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **31 library modules,
-20 explicit definitions (all public), and
-12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
+19 explicit definitions (18 `def`, one `abbrev`, all public), and
+6 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
 This is an inventory of the current interfaces and their mathematical roles.
@@ -12,11 +12,11 @@ Implementation history and proposed work belong in review records.
 
 For the core-definition review, exclude `Applications/` and `Examples/`, but include
 reusable moments, circuits and Physlib support: **22 modules,
-10 definitions (all public), and 11 explicit instances**.
+9 definitions (all public), and 5 explicit instances**.
 
 | Scope | Public definitions | Private definitions |
 | --- | ---: | ---: |
-| Root modules and `TensorPower/` | 7 | 0 |
+| Root modules and `TensorPower/` | 6 | 0 |
 | `Moments/` | 1 | 0 |
 | `Circuits/` | 1 | 0 |
 | `ForPhyslib/` | 1 | 0 |
@@ -87,32 +87,37 @@ Source: [DCT.lean](LeanHaar/DCT.lean).
 
 The proof uses `(permOp d).asModule`, Mathlib's tensor space carrying the induced
 `ℂ[Sₖ]`-module structure, and `Representation.asAlgebraHom` for the group-algebra action.
-Its semisimplicity and density helpers are private theorems. The final proof locally
-constructs the endomorphism over the commutant needed for density.
+Mathlib supplies semisimplicity. The private density proof establishes finiteness
+over the endomorphism ring locally. The final proof locally constructs the
+endomorphism over the commutant needed for density.
 
-### WeingartenInverse — 1 definition
+### WeingartenInverse — no definitions
 
 Source: [WeingartenInverse.lean](LeanHaar/WeingartenInverse.lean).
 
-| Name | Type or operation | Role |
-| --- | --- | --- |
-| `weingartenGram` | `G[σ,π] = Tr(Pσ⁻¹ Pπ)`, indexed by pairs of permutations. | Public: solvability, invertibility, explicit fourth moments and covering-layer formulas all concern this matrix. Its inverse gives unique coefficients when `k ≤ d`. |
+For copy-permutation matrices `P σ`, statements use Mathlib's
+`Matrix.gram ℂ (fun σ => matrixVec (P σ))`, binding it locally as `G` where needed.
+Its entries are the unnormalized trace pairings `G[σ,π] = Tr(Pσ⁻¹ Pπ)`.
+The module proves the permutation-specific entry-count and independence results;
+Mathlib's Gram theory supplies invertibility when `k ≤ d`.
+The general entry theorem counts fixed configurations; the cycle-count power
+formula is proved separately for `k = 4`.
 
-The right-hand side of the coefficient system is the trace pairing
-`LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O)`. Vectorized formulas express
-the same pairing through `inner` and `matrixVec`.
-`weingartenGram_eq_gram` identifies this named matrix with Mathlib's `Matrix.gram`,
-so generic Gram theory is reused. The general entry-count theorem counts fixed
-configurations; the cycle-count power formula is proved separately for `k = 4`.
+The coefficient system is `G c = b`, with `bσ = Tr(Pσ⁻¹ O)`.
+Its unique solution in the stable range is `G⁻¹ b`, used by the Haar expansion,
+explicit fourth moment and covering-layer formulas.
 
-### Haar — 1 definition
+### Haar — 1 abbreviation
 
 Source: [Haar.lean](LeanHaar/Haar.lean).
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `haarProb` | Mathlib Haar measure on `U(d)`, normalized on the whole compact group. | Public named sampling law. `Measure` fits integration and pushforward APIs; separate instances certify probability normalization and invariance. |
+| `haarProb` | Mathlib Haar measure on `U(d)`, normalized on the whole compact group. | Public abbreviation for the sampling law. Mathlib supplies its Haar structure directly; project instances certify probability normalization and right/inverse invariance. |
 
+The measurable space and Borel property are inherited from Mathlib’s matrix
+and subtype instances. Compactness and unitary second countability are proved here;
+the matrix second-countability fact is local to that proof.
 Haar also supplies regularity, right/inverse invariance and a named integrability
 lemma for continuous complex-valued functions. Its unitary-density argument extends commutation from
 unitary tensor powers to all endomorphism tensor powers. It uses only Mathlib.
@@ -317,18 +322,20 @@ partial, overlapping, repeated-support and empty schedules are allowed.
 | [EulerAngleIntegral](LeanHaar/Examples/EulerAngleIntegral.lean) | `sigmaZ`, `U`, `U_dagger`, `haarIntegral` — 4 | Coordinate Pauli matrix, Euler-angle matrix formula, expanded adjoint and angular integral. The integral has mass `8π²`; identification with normalized Haar measure is not proved. |
 | [PauliTwirling](LeanHaar/Examples/PauliTwirling.lean) | `pauliTwirl`, `blochState` — 2 | Four-Pauli conjugation average and a real-parameter Bloch matrix, using Physlib's Pauli matrices. The algebraic twirl theorem does not require the positivity condition for physical Bloch states. |
 
-## Explicit instances — 12
+## Explicit instances — 6
 
-This counts source-level `instance` declarations, including the two local DCT
-instances. It does not count inferred instances or proof-local `letI` bindings.
-Tensor-space finite-dimensionality comes from Mathlib’s `PiTensorProduct.finite`.
+This counts source-level `instance` declarations. It does not count inherited
+instances or proof-local class witnesses. All six declarations prove properties
+rather than choosing data. Tensor-space finite-dimensionality comes from Mathlib’s
+`PiTensorProduct.finite`; measurable/Borel structures come from Mathlib’s matrix
+and subtype instances. Matrix norm choices remain scoped to the declarations
+that need them.
 
 | Module | Instances | Role |
 | --- | --- | --- |
-| DCT | `neZero_card_perm`, `permModule_finite_over_endRing` — 2, local | Maschke characteristic condition and finiteness for density. |
-| Haar | `instCompactSpaceUnitaryGroup`, `instSecondCountableMatrix`, `instSecondCountableUnitaryGroup`, `instMeasurableSpaceUnitaryGroup`, `instBorelSpaceUnitaryGroup` — 5 | Topological and measurable structure for integration on the unitary group. |
+| Haar | `instCompactSpaceUnitaryGroup`, `instSecondCountableUnitaryGroup` — 2 | Compactness and second countability for Haar integration. |
 | Haar | `instIsProbabilityMeasureHaarProb` — 1 | Normalization of `haarProb`. |
-| Haar | `instIsHaarMeasureHaarProb`, `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 3 | Haar structure, right invariance and inversion invariance. Mathlib infers left invariance and inner regularity. |
+| Haar | `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 2 | Right invariance and inversion invariance. Mathlib infers the Haar property, left invariance and regularity from the measure abbreviation. |
 | Examples/UnitaryCommutant | Unnamed `Representation.IsIrreducible stdRep` instance — 1 | Supports the example's Schur-lemma argument. |
 
 ## Deferred application

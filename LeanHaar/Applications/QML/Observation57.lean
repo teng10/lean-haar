@@ -55,7 +55,6 @@ theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d)
       = 2 * d * (((ρ * ρ).trace - (d : ℂ)⁻¹) / ((d : ℂ) ^ 2 - 1))
           * ((O * O).trace / ((d : ℂ) ^ 2 - 1)) * (H * H).trace := by
   intro g
-  have : NeZero d := ⟨by omega⟩
   have : Fact (2 ≤ d) := ⟨hd⟩
   let b (M : Matrix (Fin d) (Fin d) ℂ) :=
     ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)

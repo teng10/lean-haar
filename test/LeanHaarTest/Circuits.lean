@@ -182,7 +182,10 @@ theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ)
 -- Gram entries are evaluated by counting index functions: for `d = 5` and `k = 2` the
 -- off-diagonal entry is `5`.
 theorem gramEntryByCounting :
-    weingartenGram 5 2 (Equiv.refl (Fin 2)) (Equiv.swap 0 1) = 5 := by
+    let P (σ : Equiv.Perm (Fin 2)) : Matrix (Fin 2 → Fin 5) (Fin 2 → Fin 5) ℂ :=
+      Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin 5)))
+    Matrix.gram ℂ (fun σ => matrixVec (P σ)) (Equiv.refl (Fin 2)) (Equiv.swap 0 1) = 5 := by
+  dsimp only
   rw [weingartenGram_eq_card]
   exact_mod_cast (by decide : Fintype.card {J : Fin 2 → Fin 5 //
     J ∘ (Equiv.refl (Fin 2)).symm = J ∘ (Equiv.swap (0 : Fin 2) 1).symm} = 5)
@@ -196,17 +199,21 @@ theorem crossMatchingTrace :
       P ![Equiv.swap 0 1, 1, 1, Equiv.swap 0 1]).trace = (64 : ℂ) := by
   dsimp only
   rw [Matrix.conjTranspose_piProd, ← Matrix.piProd_mul, Matrix.trace_piProd]
+  let G := Matrix.gram ℂ (fun σ : Equiv.Perm (Fin 2) =>
+    matrixVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin 2)))))
   have h (a b : Equiv.Perm (Fin 2)) :
       ((Matrix.permMatrixHom (a.arrowCongr (Equiv.refl (Fin 2))) :
         Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ)ᴴ *
         Matrix.permMatrixHom (b.arrowCongr (Equiv.refl (Fin 2)))).trace =
-        weingartenGram 2 2 a b := by
+        G a b := by
+    dsimp only [G]
     rw [weingartenGram_eq_trace_permMatrix]
     congr 2
     simp only [Matrix.permMatrixHom_apply, Matrix.conjTranspose_permMatrix]
     rfl
   simp only [h, Fin.prod_univ_four]
-  norm_num [weingartenGram_eq_card]
+  simp only [G, weingartenGram_eq_card]
+  norm_num
   norm_cast
 
 -- Three independent two-qubit gates depolarize every input on the six-qubit register.
@@ -219,7 +226,10 @@ theorem oneCopyMatching
   dsimp only
   rw [prod_momentOp_eq_weingarten_sum 2 (by decide)
     (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6), Fintype.sum_unique, Fintype.sum_unique]
-  have hinv : (weingartenGram 4 1)⁻¹ (default : Equiv.Perm (Fin 1)) default = (1 / 4 : ℂ) := by
+  let G := Matrix.gram ℂ (fun σ : Equiv.Perm (Fin 1) =>
+    matrixVec (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin 4)))))
+  have hinv : G⁻¹ (default : Equiv.Perm (Fin 1)) default = (1 / 4 : ℂ) := by
+    dsimp only [G]
     rw [Matrix.inv_def, Matrix.det_unique, Matrix.adjugate_subsingleton, Matrix.smul_apply,
       Matrix.one_apply_eq, smul_eq_mul, mul_one, Ring.inverse_eq_inv', weingartenGram_apply_self,
       pow_one]
@@ -246,7 +256,7 @@ theorem oneCopyMatching
       change Matrix.permMatrixHom (1 : Equiv.Perm (Fin 1 → Fin 4)) = 1
       exact map_one _
     rw [hperm, Matrix.piProd_one, Matrix.submatrix_one restrict hinj]
-  change ((∏ _ : Fin 3, (weingartenGram 4 1)⁻¹ default default) *
+  change ((∏ _ : Fin 3, G⁻¹ default default) *
     (Pᴴ * X).trace) • P = (X.trace / 64) • 1
   rw [hP]
   simp only [hinv, Finset.prod_const, Finset.card_univ, Fintype.card_fin,

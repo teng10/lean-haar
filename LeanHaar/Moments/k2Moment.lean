@@ -25,7 +25,7 @@ theorem k2_moment (d : ℕ) [Fact (2 ≤ d)]
   have hP : Matrix.permMatrixHom ((Equiv.refl (Fin 2)).arrowCongr
       (Equiv.refl (Fin d))) = (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :=
     map_one Matrix.permMatrixHom
-  rw [hP] at hmoment
+  simp only [hP] at hmoment
   change momentOp 2 (haarProb d) X = c_id • 1 + c_swap • 𝔽 d at hmoment
 
   have h_trace_id : X.trace = c_id * (d : ℂ)^2 + c_swap * (d : ℂ) := by

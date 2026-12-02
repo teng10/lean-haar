@@ -12,7 +12,8 @@ import Mathlib.RepresentationTheory.Basic
 
 On Mathlib’s tensor power `TensorPower ℂ k (Fin d → ℂ)`, this file defines the
 permutation representation `permOp` and the diagonal action `diagAction`, with
-their elementary computation rules.
+their elementary computation rules. Downstream files write this space as
+`⨂[ℂ]^k (Fin d → ℂ)`, Mathlib’s scoped notation from `open scoped TensorProduct`.
 
 The diagonal action is defined on all endomorphisms, as used by the polynomial proof.
 Use the generic `map_one` and `map_pow` lemmas for identity and power preservation.
@@ -33,7 +34,7 @@ For `σ : Equiv.Perm (Fin k)`, the operator permutes the tensor factors:
 def permOp (d : ℕ) {k : ℕ} :
     Representation ℂ (Equiv.Perm (Fin k)) (TensorPower ℂ k (Fin d → ℂ)) where
   toFun σ := (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).toLinearMap
-  map_one' := congrArg (fun e : TensorPower ℂ k (Fin d → ℂ) ≃ₗ[ℂ] TensorPower ℂ k (Fin d → ℂ) => e.toLinearMap)
+  map_one' := congrArg (fun e : ⨂[ℂ]^k (Fin d → ℂ) ≃ₗ[ℂ] ⨂[ℂ]^k (Fin d → ℂ) => e.toLinearMap)
     PiTensorProduct.reindex_refl
   map_mul' σ τ := congrArg LinearEquiv.toLinearMap (PiTensorProduct.reindex_trans τ σ).symm
 
@@ -55,7 +56,8 @@ theorem permOp_tprod (σ : Equiv.Perm (Fin k)) (v : Fin k → (Fin d → ℂ)) :
 /-- The diagonal action `g^{⊗k}` on the tensor power `V^{⊗k}`, as a monoid homomorphism of the
 multiplicative monoid `End(V)`. Given `g : End(V)`, it acts as `g` on each tensor factor:
 `g^{⊗k} (v₁ ⊗ ⋯ ⊗ vₖ) = g(v₁) ⊗ ⋯ ⊗ g(vₖ)`. -/
-noncomputable def diagAction (d k : ℕ) : Module.End ℂ (Fin d → ℂ) →* Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) :=
+noncomputable def diagAction (d k : ℕ) :
+    Module.End ℂ (Fin d → ℂ) →* Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) :=
   PiTensorProduct.mapMonoidHom.comp (Pi.constMonoidHom (Fin k) _)
 
 /-- Behavior of `diagAction` on elementary tensors. -/

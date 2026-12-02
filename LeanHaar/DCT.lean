@@ -54,7 +54,8 @@ private theorem permAlgHom_range_eq :
     · aesop);
   · intro hx;
     contrapose! hx;
-    refine' ⟨ Submodule.map ( (permOp (k := k) d).asAlgebraHom |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;> simp_all +decide [ Set.subset_def ];
+    refine' ⟨ Submodule.map ( (permOp (k := k) d).asAlgebraHom |> AlgHom.toLinearMap ) ⊤, _, _ ⟩ <;>
+      simp_all +decide [ Set.subset_def ];
     intro σ
     exact ⟨MonoidAlgebra.of ℂ _ σ, (permOp (k := k) d).asAlgebraHom_of σ⟩
 
@@ -81,9 +82,10 @@ lies in the centralizer of the permutation span.
 -/
 private theorem endModule_mem_centralizer
     (f : Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k)) :
-    (f.restrictScalars ℂ : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) ∈
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))).centralizer := by
-  set F : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) := f.restrictScalars ℂ
+    (f.restrictScalars ℂ : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) ∈
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
+      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))).centralizer := by
+  set F : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)) := f.restrictScalars ℂ
   intro g hg
   induction hg using Submodule.span_induction with
   | mem g hg =>
@@ -132,8 +134,9 @@ private theorem permModule_toModuleEnd_surjective :
 /-- **Double Commutant Theorem** for the permutation algebra. -/
 theorem double_centralizer_permImage {d k : ℕ} :
     ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
-      Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))).centralizer).centralizer ⊆
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))) := by
+      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))).centralizer).centralizer ⊆
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
+      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) := by
   intro T hT
   let F : Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
       (PermModule d k) := {

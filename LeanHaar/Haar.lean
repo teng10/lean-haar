@@ -298,16 +298,22 @@ theorem prod_eq_of_torus (I J : Fin k → Fin d)
 tensor basis, a matrix entry of `X` can be nonzero only if the index-monomials
 `∏ z (I m)` and `∏ z (J m)` agree.
 -/
-theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
+theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
     (z : Fin d → ℂ) (I J : Fin k → Fin d) :
-    LinearMap.toMatrix b[d, k] b[d, k] X I J * (∏ m, z (J m)) = (∏ m, z (I m)) * LinearMap.toMatrix b[d, k] b[d, k] X I J := by
+    LinearMap.toMatrix b[d, k] b[d, k] X I J * (∏ m, z (J m)) =
+      (∏ m, z (I m)) * LinearMap.toMatrix b[d, k] b[d, k] X I J := by
   by_cases hI : LinearMap.toMatrix b[d, k] b[d, k] X I J = 0;
   · simp +decide [ hI ];
   · have h_prod_eq : ∀ w : Fin d → ℂ, (∀ i, ‖w i‖ = 1) → ∏ m, w (I m) = ∏ m, w (J m) := by
-      intro w hw; specialize h ( ⟨ Matrix.diagonal w, diagonal_mem_unitaryGroup w hw ⟩ : Matrix.unitaryGroup ( Fin d ) ℂ ) ; replace h := congr_arg ( fun f => LinearMap.toMatrix b[d, k] b[d, k] f I J ) h ; simp_all +decide [ (LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k]), Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal ] ;
+      intro w hw
+      specialize h (⟨Matrix.diagonal w, diagonal_mem_unitaryGroup w hw⟩ :
+        Matrix.unitaryGroup (Fin d) ℂ)
+      replace h := congr_arg (fun f => LinearMap.toMatrix b[d, k] b[d, k] f I J) h
+      simp_all +decide [LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k], Matrix.mul_apply,
+        SchurWeyl.toMatrix_diagAction_diagonal]
       exact mul_left_cancel₀ hI <| by linear_combination h.symm;
     contrapose! h_prod_eq;
     exact not_forall_not.mp fun h => h_prod_eq <| by have := prod_eq_of_torus ( d := d ) ( k := k ) I J ( fun w hw => by aesop ) z; simp_all +decide [ mul_comm ] ;
@@ -316,21 +322,24 @@ theorem comm_diagAction_diagonal_entry (X : Module.End ℂ (TensorPower ℂ k (F
 If `X` commutes with `g^{⊗k}` for every unitary `g`, then it commutes with the diagonal
 action of *every* diagonal matrix.
 -/
-theorem comm_diagAction_diagonal (X : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
+theorem comm_diagAction_diagonal (X : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X)
     (z : Fin d → ℂ) :
     X ∘ₗ diagAction d k (Matrix.toLin' (Matrix.diagonal z)) =
       diagAction d k (Matrix.toLin' (Matrix.diagonal z)) ∘ₗ X := by
-  have hmat : LinearMap.toMatrix b[d, k] b[d, k] X * LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z)))
-      = LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) * LinearMap.toMatrix b[d, k] b[d, k] X := by
+  have hmat : LinearMap.toMatrix b[d, k] b[d, k] X *
+        LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) =
+      LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (Matrix.toLin' (Matrix.diagonal z))) *
+        LinearMap.toMatrix b[d, k] b[d, k] X := by
     ext I J
     simp only [Matrix.mul_apply, SchurWeyl.toMatrix_diagAction_diagonal, mul_ite, mul_zero,
       ite_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     exact comm_diagAction_diagonal_entry X h z I J
   refine (LinearMap.toMatrix b[d, k] b[d, k]).injective ?_
-  rw [(LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k]), (LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k])]
+  rw [LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k],
+    LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k]]
   exact hmat
 
 /-
@@ -338,7 +347,7 @@ theorem comm_diagAction_diagonal (X : Module.End ℂ (TensorPower ℂ k (Fin d �
 `g`, then it commutes with `g^{⊗k}` for *every* `g`, i.e. it lies in the centralizer of
 the diagonal image. Proved from `svd_exists` together with `comm_diagAction_diagonal`.
 -/
-theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
+theorem mem_centralizer_of_comm_unitary (X : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))
     (h : ∀ W : Matrix.unitaryGroup (Fin d) ℂ,
       X ∘ₗ diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) =
         diagAction d k (Matrix.toLin' (W : Matrix (Fin d) (Fin d) ℂ)) ∘ₗ X) :

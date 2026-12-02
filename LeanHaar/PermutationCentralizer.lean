@@ -128,13 +128,15 @@ variable {d k : ℕ}
 
 /-- The symmetrization `∑ σ, W_σ Y W_σ⁻¹` of any operator `Y` lies in the span of the diagonal
 operators. -/
-private theorem sum_conj_mem_span_diagImage (Y : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
+private theorem sum_conj_mem_span_diagImage (Y : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
     ∑ σ : Equiv.Perm (Fin k), (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj Y ∈
       Submodule.span ℂ (Set.range (diagAction d k)) := by
   -- The symmetrization is linear in `Y`, so it suffices to check the generators `map g`.
-  let T : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) →ₗ[ℂ] Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) :=
-    ∑ σ : Equiv.Perm (Fin k), (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj.toLinearMap
-  have hT (Y : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) : T Y = ∑ σ, (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj Y :=
+  let T : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)) →ₗ[ℂ] Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)) :=
+    ∑ σ : Equiv.Perm (Fin k),
+      (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj.toLinearMap
+  have hT (Y : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
+      T Y = ∑ σ, (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj Y :=
     LinearMap.sum_apply ..
   suffices LinearMap.range T ≤ Submodule.span ℂ (Set.range (diagAction d k)) from hT Y ▸ this ⟨Y, rfl⟩
   rw [LinearMap.range_eq_map, ← PiTensorProduct.span_range_map_eq_top, Submodule.map_span_le]
@@ -142,7 +144,7 @@ private theorem sum_conj_mem_span_diagImage (Y : Module.End ℂ (TensorPower ℂ
   -- Polarization turns `∑ σ, map (g ∘ σ)` into a signed sum of diagonal operators.
   have hsum : T (PiTensorProduct.map g) =
       ∑ s : Finset (Fin k), (-1 : ℤ) ^ #sᶜ • diagAction d k (∑ i ∈ s, g i) := by
-    have hpol := MultilinearMap.polarization (N := Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
+    have hpol := MultilinearMap.polarization (N := Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))
       (PiTensorProduct.mapMultilinear ℂ _ _) g
     rw [hT]
     exact (Finset.sum_congr rfl fun σ _ ↦ PiTensorProduct.reindex_conj_map σ g).trans
@@ -158,10 +160,12 @@ An operator `X` commuting with every `W_σ` equals `(k!)⁻¹ • ∑ σ, W_σ X
 symmetrization lies in the span of the diagonal operators. -/
 theorem centralizer_permImage_subset_span_diagImage :
     (Set.range (permOp (k := k) d)).centralizer ⊆
-    (↑(Submodule.span ℂ (Set.range (diagAction d k))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))) := by
+    (↑(Submodule.span ℂ (Set.range (diagAction d k))) :
+      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) := by
   intro X hX
   -- A commuting `X` is fixed by each conjugation, so its symmetrization is `k! • X`.
-  have hconj (σ : Equiv.Perm (Fin k)) : (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj X = X :=
+  have hconj (σ : Equiv.Perm (Fin k)) :
+      (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj X = X :=
     (LinearEquiv.comp_toLinearMap_symm_eq _ _).2 (Set.mem_centralizer_iff.1 hX _ ⟨σ, rfl⟩)
   have h := sum_conj_mem_span_diagImage X
   simp only [hconj, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ] at h

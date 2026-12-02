@@ -73,7 +73,8 @@ theorem toMatrix_diagAction (g : Module.End ℂ (Fin d → ℂ)) (I J : Fin k �
 
 /-- For a diagonal `g` with entries `f`, `g^{⊗k}` is diagonal with entries `∏ f(I(m))`. -/
 theorem diagAction_diagonal (f : Fin d → ℂ) (I J : Fin k → Fin d) :
-    LinearMap.toMatrix b[d, k] b[d, k] (diagAction d k (LinearMap.pi (fun i => f i • LinearMap.proj i))) I J =
+    LinearMap.toMatrix b[d, k] b[d, k]
+        (diagAction d k (LinearMap.pi (fun i => f i • LinearMap.proj i))) I J =
     if I = J then ∏ m : Fin k, f (I m) else 0 := by
   rw [ toMatrix_diagAction ];
   split_ifs <;> simp_all +decide [ Finset.prod_eq_zero_iff, Pi.single_apply ];

@@ -97,14 +97,15 @@ local notation "b[" d "," k "]" =>
 /-- Notation for the Hilbert–Schmidt pairing `⟪V_d(σ), O⟫ = Tr(V_d^†(σ) O)`, which is the
 quantity every statement below is phrased in. It is `local`, so it only abbreviates the
 statements in this file: the underlying term is literally
-`LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O)`, unchanged for downstream users.
+`LinearMap.trace ℂ (⨂[ℂ]^k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O)`, unchanged for downstream users.
 `inner_endVec_perm_eq_trace` justifies reading it as an inner product. -/
 local notation "⟪" σ ", " O "⟫_HS" => LinearMap.trace ℂ _ (permOp _ σ⁻¹ ∘ₗ O)
 
 /-- `V_d^†(σ)` is the conjugate transpose of `V_d(σ)` in the computational basis, i.e. it
 is the genuine Hermitian adjoint of the permutation operator. -/
 theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
-    LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ⁻¹) = (LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ))ᴴ := by
+    LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ⁻¹) =
+      (LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ))ᴴ := by
   ext I J
   simp only [Matrix.conjTranspose_apply, toMatrix_permOp_apply]
   have e1 : ((σ⁻¹ : Equiv.Perm (Fin k)).symm) = σ := by simp [Equiv.Perm.inv_def]
@@ -121,7 +122,8 @@ theorem permOp_inv_eq_conjTranspose (σ : Equiv.Perm (Fin k)) :
 
 /-- The trace bridge: the Euclidean inner product of the vectorizations of `V_d(σ)` and `O`
 in tensor-basis coordinates equals the Hilbert–Schmidt inner product `Tr(V_d^†(σ) O)`. -/
-theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
+theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k))
+    (O : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
     ⟪endVec (LinearMap.toMatrix b[d, k] b[d, k] (permOp d σ)),
       endVec (LinearMap.toMatrix b[d, k] b[d, k] O)⟫_ℂ = ⟪σ, O⟫_HS := by
   rw [inner_endVec_endVec, ← permOp_inv_eq_conjTranspose, ← LinearMap.toMatrix_comp]
@@ -135,7 +137,7 @@ theorem inner_endVec_perm_eq_trace (σ : Equiv.Perm (Fin k)) (O : Module.End ℂ
   Tr(V_d^†(σ) O) = ∑_{π ∈ S_k} c_π · Tr(V_d^†(σ) V_d(π))   for all σ ∈ S_k
 ```
 always has at least one solution `c`. -/
-theorem weingarten_linear_system_solvable (O : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
+theorem weingarten_linear_system_solvable (O : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
     ∃ c : Equiv.Perm (Fin k) → ℂ, ∀ σ, ⟪σ, O⟫_HS = ∑ π, c π * ⟪σ, permOp d π⟫_HS := by
   obtain ⟨c, hc⟩ := gram_system_solvable
     (fun σ : Equiv.Perm (Fin k) =>
@@ -151,10 +153,11 @@ theorem weingarten_linear_system_solvable (O : Module.End ℂ (TensorPower ℂ k
 linearly over the combination. -/
 theorem trace_permOp_inv_comp_sum (σ : Equiv.Perm (Fin k)) (c : Equiv.Perm (Fin k) → ℂ) :
     ⟪σ, (∑ π, c π • permOp d π)⟫_HS = ∑ π, c π * ⟪σ, permOp d π⟫_HS := by
-  set T : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) →ₗ[ℂ] ℂ :=
-    (LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ))).comp
-      (LinearMap.llcomp ℂ (TensorPower ℂ k (Fin d → ℂ)) (TensorPower ℂ k (Fin d → ℂ)) (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹))
-  have hT : ∀ g, T g = LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ g) := fun g => rfl
+  set T : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)) →ₗ[ℂ] ℂ :=
+    (LinearMap.trace ℂ (⨂[ℂ]^k (Fin d → ℂ))).comp
+      (LinearMap.llcomp ℂ (⨂[ℂ]^k (Fin d → ℂ)) (⨂[ℂ]^k (Fin d → ℂ)) (⨂[ℂ]^k (Fin d → ℂ))
+        (permOp d σ⁻¹))
+  have hT : ∀ g, T g = LinearMap.trace ℂ (⨂[ℂ]^k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ g) := fun g => rfl
   rw [← hT, map_sum]
   simp_rw [map_smul, smul_eq_mul, hT]
 
@@ -173,7 +176,7 @@ whose Hilbert–Schmidt projections agree with those of `O`:
 This is the moment-operator decomposition: the coefficients `c_π` solve the Weingarten
 linear system, and `M` is exactly the operator characterized by the trace conditions. (In
 the full Haar statement, `M` is the moment operator `𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]`.) -/
-theorem weingarten_moment_operator_spec (O : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
+theorem weingarten_moment_operator_spec (O : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
       (∑ π, c π • permOp d π) ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)) ∧
       ∀ σ, ⟪σ, (∑ π, c π • permOp d π)⟫_HS = ⟪σ, O⟫_HS := by
@@ -199,7 +202,7 @@ coefficients `c_π` solve the Weingarten linear system
 `Tr(V_d^†(σ) O) = ∑_π c_π · Tr(V_d^†(σ) V_d(π))` for all `σ ∈ S_k`.
 
 Taking `M = 𝔼_{U∼μ_H}[U^{†⊗k} O U^{⊗k}]` gives precisely Theorem 10. -/
-theorem weingarten_moment_decomposition_of_props (O M : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))
+theorem weingarten_moment_decomposition_of_props (O M : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))
     (hMspan : M ∈ Submodule.span ℂ (Set.range (permOp (k := k) d)))
     (hMtrace : ∀ σ, ⟪σ, M⟫_HS = ⟪σ, O⟫_HS) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,

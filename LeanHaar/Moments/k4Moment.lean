@@ -42,7 +42,7 @@ computed in `notebooks/kCoefficients.ipynb`:
 
 open SchurWeyl
 
-open scoped Matrix
+open scoped Matrix TensorProduct
 
 namespace SchurWeyl.K4
 
@@ -219,15 +219,18 @@ lemma card_invariant_eq_pow_card_partition (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
   fin_cases hmem
   · rw [card_rep_id, show (1 : Equiv.Perm (Fin 4)).partition.parts.card = 4 from by decide]
   · rw [card_rep_swap, show (Equiv.swap (0 : Fin 4) 1).partition.parts.card = 3 from by decide]
-  · rw [card_rep_dt, show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)).partition.parts.card = 2 from by decide]
-  · rw [card_rep_3cyc, show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)).partition.parts.card = 2 from by decide]
+  · rw [card_rep_dt, show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 :
+      Equiv.Perm (Fin 4)).partition.parts.card = 2 from by decide]
+  · rw [card_rep_3cyc, show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 :
+      Equiv.Perm (Fin 4)).partition.parts.card = 2 from by decide]
   · rw [card_rep_4cyc,
-      show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)).partition.parts.card = 1 from by decide]
+      show (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 1 2 * Equiv.swap 2 3 :
+        Equiv.Perm (Fin 4)).partition.parts.card = 1 from by decide]
 
 /-- The trace of the permutation operator is `d^{#cycles}`. -/
 lemma trace_permOp (d : ℕ) (τ : Equiv.Perm (Fin 4)) :
-    LinearMap.trace ℂ (TensorPower ℂ 4 (Fin d → ℂ)) (permOp d τ) = (d : ℂ) ^ (τ.partition.parts.card) := by
-  have h : weingartenGram d 4 1 τ = LinearMap.trace ℂ (TensorPower ℂ 4 (Fin d → ℂ)) (permOp d τ) := by
+    LinearMap.trace ℂ (⨂[ℂ]^4 (Fin d → ℂ)) (permOp d τ) = (d : ℂ) ^ (τ.partition.parts.card) := by
+  have h : weingartenGram d 4 1 τ = LinearMap.trace ℂ (⨂[ℂ]^4 (Fin d → ℂ)) (permOp d τ) := by
     unfold weingartenGram
     rw [← permOp_mul]
     simp
@@ -257,7 +260,8 @@ private lemma wg_rep_reduce (d : ℕ) (ν0 : Equiv.Perm (Fin 4)) :
     (∑ μ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (μ⁻¹ * ν0) * (d : ℂ) ^ (μ.partition.parts.card))
       = ∑ j ∈ Finset.range 25,
           (Finset.univ.filter
-              (fun i : Equiv.Perm (Fin 4) => 5 * i.partition.parts.card + ctIdx (i⁻¹ * ν0) = j)).card
+              (fun i : Equiv.Perm (Fin 4) =>
+                5 * i.partition.parts.card + ctIdx (i⁻¹ * ν0) = j)).card
             • (wgNum (j % 5) (d : ℂ) / ((d : ℂ) ^ 2 * Pden (d : ℂ)) * (d : ℂ) ^ (j / 5)) := by
   have hkey : ∀ μ : Equiv.Perm (Fin 4),
       5 * μ.partition.parts.card + ctIdx (μ⁻¹ * ν0) ∈ Finset.range 25 := by
@@ -317,7 +321,8 @@ lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
   rw [wg_rep_reduce d (Equiv.swap 0 1)]
   have hc : ∀ j ∈ Finset.range 25,
       (Finset.univ.filter
-          (fun i : Equiv.Perm (Fin 4) => 5 * i.partition.parts.card + ctIdx (i⁻¹ * (Equiv.swap 0 1)) = j)).card
+          (fun i : Equiv.Perm (Fin 4) =>
+            5 * i.partition.parts.card + ctIdx (i⁻¹ * (Equiv.swap 0 1)) = j)).card
       = [0,0,0,0,0,0,4,2,0,0,6,0,0,5,0,0,4,1,0,1,0,0,0,1,0].getD j 0 := by decide
   rw [Finset.sum_congr rfl (fun j hj => by rw [hc j hj])]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
@@ -328,7 +333,8 @@ lemma wg_rep_swap (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (Equiv.swap 0 1 * Equiv.swap 2 3)) *
+        (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (Equiv.swap 0 1 * Equiv.swap 2 3)]
   have hc : ∀ j ∈ Finset.range 25,
@@ -344,7 +350,8 @@ lemma wg_rep_dt (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2] : Equiv.Perm (Fin 4))) *
+        (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (c[0,1,2] : Equiv.Perm (Fin 4))]
   have hc : ∀ j ∈ Finset.range 25,
@@ -360,7 +367,8 @@ lemma wg_rep_3cyc (d : ℕ) (hd : 4 ≤ d) :
 
 lemma wg_rep_4cyc (d : ℕ) (hd : 4 ≤ d) :
     ∑ μ : Equiv.Perm (Fin 4),
-      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) * (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
+      wgVal (d : ℂ) (μ⁻¹ * (c[0,1,2,3] : Equiv.Perm (Fin 4))) *
+        (d : ℂ) ^ (μ.partition.parts.card) = 0 := by
   obtain ⟨hd0, hP⟩ := denom_facts d hd
   rw [wg_rep_reduce d (c[0,1,2,3] : Equiv.Perm (Fin 4))]
   have hc : ∀ j ∈ Finset.range 25,
@@ -395,7 +403,8 @@ lemma wg_Hsum_conj (d : ℕ) (g κ : Equiv.Perm (Fin 4)) :
   rw [e1, wgVal_conj]
   congr 1
   rw [show (MulAut.conj g).toEquiv ρ = g * ρ * g⁻¹ by
-    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply], card_partition_conj]
+    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply],
+    card_partition_conj]
 
 /-- The key per-cycle-type sum: `∑_μ Wg(μ⁻¹ν) · d^{#cycles(μ)} = [ν = 1]`. -/
 lemma wg_class_sum (d : ℕ) (hd : 4 ≤ d) (ν : Equiv.Perm (Fin 4)) :

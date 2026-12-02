@@ -225,13 +225,15 @@ theorem sitePermUniform (σ : Equiv.Perm (Fin 4)) :
 
 -- Idempotence holds for a partial matching above the local stable range.
 theorem partialLayerIdempotent :
-    let C := (List.ofFn fun i => momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 (partialSites i)))).prod
+    let C := (List.ofFn fun i =>
+      momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 (partialSites i)))).prod
     C * C = C :=
   prod_momentOp_mul_self_of_disjoint 2 partialSites partialDisjoint
 
 -- Global averaging absorbs this partial layer on either side.
 theorem partialGlobalAbsorption :
-    let C := (List.ofFn fun i => momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 (partialSites i)))).prod
+    let C := (List.ofFn fun i =>
+      momentOp 3 ((haarProb (2 ^ 1)).map (localGate 2 (partialSites i)))).prod
     C * momentOp 3 (haarProb (2 ^ 3)) * C = momentOp 3 (haarProb (2 ^ 3)) := by
   dsimp only
   rw [← momentOp_circuit, momentOp_mul_haar, momentOp_haar_mul]
@@ -239,7 +241,8 @@ theorem partialGlobalAbsorption :
 -- Empty schedules act as identity at every register dimension and copy count.
 theorem emptyCircuit {s n : ℕ} (q k : ℕ) :
     (List.ofFn fun i : Fin 0 =>
-      momentOp k ((haarProb (q ^ s)).map (localGate q (Fin.elim0 i : Fin s ↪ Fin n)))).prod = 1 := by
+      momentOp k ((haarProb (q ^ s)).map (localGate q (Fin.elim0 i : Fin s ↪ Fin n)))).prod =
+        1 := by
   simp
 
 -- Zero copies give the scalar identity channel for any schedule and register dimension.
@@ -295,8 +298,15 @@ end LeanHaarTest
 /-- info: 'SchurWeyl.dual_momentOp_map_haar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms SchurWeyl.dual_momentOp_map_haar
 
-/-- info: 'SchurWeyl.Circuits.prod_momentOp_mul_self_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in #print axioms SchurWeyl.Circuits.prod_momentOp_mul_self_of_disjoint
+/--
+info: 'SchurWeyl.Circuits.prod_momentOp_mul_self_of_disjoint' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms SchurWeyl.Circuits.prod_momentOp_mul_self_of_disjoint
 
-/-- info: 'LeanHaarTest.partialGlobalAbsorption' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/--
+info: 'LeanHaarTest.partialGlobalAbsorption' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
 #guard_msgs (whitespace := lax) in #print axioms LeanHaarTest.partialGlobalAbsorption

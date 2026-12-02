@@ -50,7 +50,7 @@ the abstract solvability and Haar coefficient theorems produce it, so their outp
 
 noncomputable section
 
-open scoped InnerProductSpace Matrix
+open scoped InnerProductSpace Matrix TensorProduct
 
 namespace SchurWeyl
 
@@ -189,9 +189,9 @@ theorem weingarten_solution_iff (h : k ≤ d) {b c : Equiv.Perm (Fin k) → ℂ}
 
 /-- For `k ≤ d` the Weingarten system has exactly one solution. By `weingarten_solution_iff`
 its solution is the inverse Gram matrix applied to `σ ↦ Tr(V_d^†(σ) O)`. -/
-theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))) :
+theorem weingarten_solution_unique (h : k ≤ d) (O : Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))) :
     ∃! c : Equiv.Perm (Fin k) → ℂ, ∀ σ : Equiv.Perm (Fin k),
-      LinearMap.trace ℂ (TensorPower ℂ k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O) =
+      LinearMap.trace ℂ (⨂[ℂ]^k (Fin d → ℂ)) (permOp d σ⁻¹ ∘ₗ O) =
         ∑ π : Equiv.Perm (Fin k), c π * weingartenGram d k σ π :=
   ⟨_, (weingarten_solution_iff h).mpr rfl, fun _ hc => (weingarten_solution_iff h).mp hc⟩
 

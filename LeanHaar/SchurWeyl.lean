@@ -42,7 +42,8 @@ variable {d k : ℕ}
 /-- The span of the permutation operators is contained in the diagonal centralizer
 (easy direction of Schur-Weyl). -/
 theorem span_permImage_subset_centralizer_diagImage :
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))) ⊆
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
+      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) ⊆
     (Set.range (diagAction d k)).centralizer := by
   have hc : Set.range (permOp (k := k) d) ⊆
       ↑(Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule := by
@@ -62,7 +63,8 @@ commuting with the diagonal operators in the double centralizer of the permutati
 the double-centralizer theorem then places it in the permutation span itself. -/
 theorem centralizer_diagImage_subset_span_permImage :
     (Set.range (diagAction d k)).centralizer ⊆
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)))) := by
+    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
+      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) := by
   intro X hX
   have hX_in_A'' : X ∈
       ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set _).centralizer).centralizer := by
@@ -84,7 +86,7 @@ theorem centralizer_diagImage_subset_span_permImage :
 The centralizer of `{g^{⊗k} | g ∈ End(V)}` in `End(V^{⊗k})` equals `Span{W_σ | σ ∈ S_k}`,
 for all dimensions `d` and tensor powers `k`.
 
-Both sides are subspaces of `Module.End ℂ (TensorPower ℂ k (Fin d → ℂ))`: `Subalgebra.centralizer` is the
+Both sides are subspaces of `Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ))`: `Subalgebra.centralizer` is the
 centralizer as a subalgebra, and `toSubmodule` forgets its multiplication. -/
 theorem schur_weyl :
     (Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule =

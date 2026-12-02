@@ -58,7 +58,8 @@ theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d)
   -- the inner average over `U_B` of the squared gradient
   have hsq_inner : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
       (∫ UB, gradient ρ O H UA UB ^ 2 ∂(haarProb d))
-        = -(b ρ) * (⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ * ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆).trace := by
+        = -(b ρ) * (⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ *
+          ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆).trace := by
     intro UA
     have hsq : ∀ UB : Matrix.unitaryGroup (Fin d) ℂ,
         gradient ρ O H UA UB ^ 2 = -(cost ρ ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ UB ^ 2) := by

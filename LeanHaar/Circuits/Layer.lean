@@ -186,9 +186,10 @@ theorem prod_momentOp_mul_self_of_disjoint {s n m k : ℕ} (q : ℕ)
         Disjoint (Set.range (sites g.succ)) (Set.range (sites h.succ)) :=
       fun g h hgh => hdisj ((Fin.succ_injective m).ne hgh)
     let A := momentOp k ((haarProb (q ^ s)).map (localGate q (sites 0)))
-    let B := (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i.succ)))).prod
-    have hstep : (List.ofFn fun i => momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod =
-        A * B := by
+    let B := (List.ofFn fun i =>
+      momentOp k ((haarProb (q ^ s)).map (localGate q (sites i.succ)))).prod
+    have hstep : (List.ofFn fun i =>
+        momentOp k ((haarProb (q ^ s)).map (localGate q (sites i)))).prod = A * B := by
       simp only [List.ofFn_succ, List.prod_cons, A, B]
     have hcomm : Commute A B := by
       apply Commute.list_prod_right

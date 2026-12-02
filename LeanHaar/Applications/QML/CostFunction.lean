@@ -25,8 +25,7 @@ as `U = U_A U_B`, with generator `H`. Identifying this with a derivative of a
 parameterized circuit requires a separate theorem. -/
 def gradient (ρ O H : Matrix (Fin d) (Fin d) ℂ)
     (UA UB : Matrix.unitaryGroup (Fin d) ℂ) : ℂ :=
-  Complex.I * (star (UB : Matrix (Fin d) (Fin d) ℂ) *
-    ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ * UB.val * ρ).trace
+  Complex.I * cost ρ ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ UB
 
 /-- The expectation of the cost is `Tr ρ · Tr O / d`. -/
 theorem haar_expectation_cost [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) :

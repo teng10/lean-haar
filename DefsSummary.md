@@ -170,7 +170,7 @@ Source: [CostFunction.lean](LeanHaar/Applications/QML/CostFunction.lean), namesp
 | Name | Type or operation | Interpretation |
 | --- | --- | --- |
 | `cost` | Complex trace `Tr(U† O U ρ)`, equal by cyclicity to `Tr(U ρ U† O)`. | Cost expression for the unitary circuit. |
-| `gradient` | Complex trace `i Tr(UB† [H, UA† O UA] UB ρ)` for a circuit split into `UA`, `UB`. | A gradient expression; identification with a parameterized-circuit derivative requires a separate theorem. |
+| `gradient` | `i * cost ρ [H, UA† O UA] UB`, the complex trace `i Tr(UB† [H, UA† O UA] UB ρ)`. | A gradient expression; identification with a parameterized-circuit derivative requires a separate theorem. |
 
 Haar expectations use `haarProb` directly. The variance-labelled results are
 complex square-moment differences; a probabilistic variance interpretation needs
@@ -194,6 +194,8 @@ where needed, bijectivity of the measurement map.
 | --- | --- |
 | `measurementChannel` | Linear map `A ↦ ∑ x, w x • (Tr(A ∘ S x) • S x)`. |
 
+The channel is a weighted sum of the linear maps `A ↦ Tr(A ∘ S x) • S x`,
+constructed with Mathlib’s `LinearMap.smulRight`; linearity is inherited.
 The estimator identities locally bind `M := LinearEquiv.ofBijective (measurementChannel w S) hM`
 and `estimate x := Tr(O ∘ M.symm (S x))`.
 

@@ -48,18 +48,15 @@ variable (w : ι → 𝕜) (S : ι → Module.End 𝕜 V)
 /-! ### The measurement channel -/
 
 /-- The measurement channel `M(ρ) = ∑ₓ wₓ Tr(ρ Sₓ) Sₓ` for coefficients `w` and snapshots `S`. -/
-def measurementChannel : Module.End 𝕜 V →ₗ[𝕜] Module.End 𝕜 V where
-  toFun ρ := ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) • S x
-  map_add' ρ σ := by
-    simp only [LinearMap.add_comp, map_add, mul_add, add_smul,
-      Finset.sum_add_distrib]
-  map_smul' c ρ := by
-    simp only [LinearMap.smul_comp, map_smul, Finset.smul_sum, smul_smul,
-      RingHom.id_apply, smul_eq_mul, mul_left_comm]
+def measurementChannel : Module.End 𝕜 V →ₗ[𝕜] Module.End 𝕜 V :=
+  ∑ x, w x • ((LinearMap.trace 𝕜 V).comp (LinearMap.mulRight 𝕜 (S x))).smulRight (S x)
 
 /-- Evaluate the finite measurement channel as its defining weighted sum. -/
 @[simp] theorem measurementChannel_apply (ρ : Module.End 𝕜 V) :
-    measurementChannel w S ρ = ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) • S x := rfl
+    measurementChannel w S ρ = ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) • S x := by
+  simp only [measurementChannel, LinearMap.sum_apply, LinearMap.smul_apply,
+    LinearMap.smulRight_apply, LinearMap.comp_apply, LinearMap.mulRight_apply,
+    smul_smul, Module.End.mul_eq_comp]
 
 /-- The measurement channel is symmetric for the bilinear trace pairing. -/
 theorem trace_comp_measurementChannel_comm (A B : Module.End 𝕜 V) :

@@ -34,8 +34,8 @@ theorem observation57_expectation (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin
       (∫ UB, gradient ρ O H UA UB ∂(haarProb d)) = 0 := by
     intro UA
     simp only [gradient]
-    rw [integral_const_mul, haar_integral_trace_conj _ ρ,
-      LieAlgebra.matrix_trace_commutator_zero, zero_mul, zero_div, mul_zero]
+    rw [integral_const_mul, haar_expectation_cost,
+      LieAlgebra.matrix_trace_commutator_zero, mul_zero, zero_div, mul_zero]
   simp [hmean_inner]
 
 /-- **Observation 57 (variance of the gradient of the cost function).**
@@ -63,7 +63,7 @@ theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d)
     have hsq : ∀ UB : Matrix.unitaryGroup (Fin d) ℂ,
         gradient ρ O H UA UB ^ 2 = -(cost ρ ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ UB ^ 2) := by
       intro UB
-      simp [gradient, cost, mul_pow, Complex.I_sq]
+      simp [gradient, mul_pow, Complex.I_sq]
     simp_rw [hsq]
     rw [integral_neg]
     have hcost := haar_expectation_cost_sq (d := d) ρ ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆

@@ -103,19 +103,6 @@ private theorem endModule_mem_centralizer
   | add a b _ _ ha hb => rw [add_mul, mul_add, ha, hb]
   | smul c a _ ha => rw [smul_mul_assoc, mul_smul_comm, ha]
 
-/-- An endomorphism in the double centralizer gives an `End_{ℂ[S_k]}(M)`-linear map. -/
-private def doubleCentralizerToEndEndModule
-    (T : Module.End ℂ (TensV d k))
-    (hT : T ∈ ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set _).centralizer).centralizer) :
-    Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
-      (PermModule d k) where
-  toFun m := T m
-  map_add' := T.map_add
-  map_smul' f m := by
-    show T (f m) = f (T m)
-    have hf_cen := endModule_mem_centralizer d k f
-    exact (congr_fun (congr_arg DFunLike.coe (hT _ hf_cen)) m).symm
-
 /-! ### The Double Commutant Theorem -/
 
 /-- `PermModule` is a semisimple `ℂ[S_k]`-module (Maschke's theorem).
@@ -153,8 +140,15 @@ theorem double_centralizer_permImage {d k : ℕ} :
       Set (Module.End ℂ (TensV d k))).centralizer).centralizer ⊆
     (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set (Module.End ℂ (TensV d k))) := by
   intro T hT
-  obtain ⟨r, hr⟩ := permModule_toModuleEnd_surjective d k
-    (doubleCentralizerToEndEndModule d k T hT)
+  let F : Module.End (Module.End (MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (PermModule d k))
+      (PermModule d k) := {
+    toFun m := T m
+    map_add' := T.map_add
+    map_smul' f m := by
+      show T (f m) = f (T m)
+      have hf_cen := endModule_mem_centralizer d k f
+      exact (congr_fun (congr_arg DFunLike.coe (hT _ hf_cen)) m).symm }
+  obtain ⟨r, hr⟩ := permModule_toModuleEnd_surjective d k F
   suffices h : T = (permRep d k).asAlgebraHom r by
     rw [h, ← permAlgHom_range_eq d k]
     exact ⟨r, rfl⟩

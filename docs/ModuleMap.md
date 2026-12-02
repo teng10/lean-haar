@@ -88,7 +88,7 @@ flowchart TD
 | [TensorPower/Swap](../LeanHaar/TensorPower/Swap.lean) | Defines the two-copy swap matrix and proves its entries, involution, trace and swap trick. | Supports `k2Moment`, QML and shadows directly on matrices. It uses Physlib’s `Matrix.piProd` through `ForPhyslib/PiProd`, plus Mathlib. |
 | [Commutation](../LeanHaar/Commutation.lean) | Proves permutations commute with applying the same map to every tensor factor. | Supplies the easy inclusions in the centralizer equalities and trace identities. |
 | [PermutationCentralizer](../LeanHaar/PermutationCentralizer.lean) | Identifies operators commuting with permutations as combinations of diagonal tensor actions, without coordinates: tensor products of maps span all operators, and polarization rewrites their symmetrizations. | Provides the polynomial half of duality for all `d,k`. Its general lemmas (`MultilinearMap.polarization`, `PiTensorProduct.span_range_map_eq_top`, `PiTensorProduct.reindex_arrowCongr_map`, `PiTensorProduct.reindex_conj_map`) use only Mathlib notions. |
-| [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private. |
+| [DCT](../LeanHaar/DCT.lean) | Proves the permutation algebra equals its double centralizer using Mathlib's semisimplicity and density results. | Turns the polynomial centralizer result into the opposite centralizer equality. Representation adapters stay private; the final proof constructs its commutant-linear map locally. |
 | [SchurWeyl](../LeanHaar/SchurWeyl.lean) | Assembles `centralizer (Set.range (diagAction d k)) = span (Set.range (permOp d))`. | Identifies the possible invariant operators. It proves this equality, not a decomposition into irreducible representations. |
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic solvability and trace characterization used by `WeingartenInverse`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Provides the Weingarten Gram matrix, its invertibility and unique inverse-Gram coefficients when `k ≤ d`. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
@@ -109,7 +109,7 @@ Haar channel laws, including averages through unitary homomorphisms, live in `Mo
 | [Moments/k1Moment](../LeanHaar/Moments/k1Moment.lean) | Proves the first-moment trace-over-dimension formula, with `[NeZero d]`. | Supplies first-moment corollaries in `TraceMoments`, hence QML. |
 | [Moments/k2Moment](../LeanHaar/Moments/k2Moment.lean) | Evaluates the second moment as identity and swap terms, for `d ≥ 2`. | Supplies QML square moments, the shadow-channel calculation in Observation 59, and two-copy sector formulas. |
 | [Moments/k4Moment](../LeanHaar/Moments/k4Moment.lean) | Verifies the explicit fourth-order Weingarten coefficients and formula, for `4 ≤ d`. | Gives the explicit fourth-moment formula, including two-qubit gates with `d = 4`. |
-| [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages, identity/swap coefficients and contracted formulas. | Public corollaries used by QML; uses k1/k2, Physlib tensor traces and the swap trick. |
+| [Moments/TraceMoments](../LeanHaar/Moments/TraceMoments.lean) | Derives first/second matrix averages and contracted formulas, with identity/swap coefficients bound locally. | Public corollaries used by QML; uses k1/k2, Physlib tensor traces and the swap trick. |
 
 `k2Moment` and `Moments/TraceMoments` use the matrix swap identities of
 `TensorPower/Swap` and Physlib’s `Matrix.trace_piProd`.
@@ -198,7 +198,7 @@ flowchart TD
 
 | Module in `Applications/ClassicalShadows` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities using Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
+| [SnapshotEnsemble](../LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean) | Finite weighted measurement-channel algebra and Observation 58's tensor identities, using a locally bound estimator and Mathlib tensor maps and trace functionals. | Preserves the paper's finite identities. Despite the filename, there is no `SnapshotEnsemble` structure; weights and snapshots are explicit arguments. |
 | [Observation59](../LeanHaar/Applications/ClassicalShadows/Observation59.lean) | Defines `haarShadow` from Physlib’s existing POVM effects, contracts the matrix `k2_moment` to evaluate the expected snapshot `(I + ρ)/(d + 1)` and shows reconstruction is unbiased. | Completes the Born-weighted Haar result for physical states when `d ≥ 2`. |
 
 There is intentionally no arrow from Observation 58's finite tensor model to the Haar

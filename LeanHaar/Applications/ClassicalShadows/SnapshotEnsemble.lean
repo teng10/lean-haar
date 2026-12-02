@@ -97,11 +97,6 @@ theorem trace_comp_invChannel_comm (hM : Function.Bijective (measurementChannel 
 
 /-! ### The classical-shadow estimators -/
 
-/-- The estimator `ô = Tr(O ρ̂)` of the expectation value of an observable `O`. -/
-def observableEstimator (hM : Function.Bijective (measurementChannel w S))
-    (O : Module.End 𝕜 V) (x : ι) : 𝕜 :=
-  LinearMap.trace 𝕜 V (O ∘ₗ (LinearEquiv.ofBijective (measurementChannel w S) hM).symm (S x))
-
 /-- The algebraic reconstruction identity for an invertible finite measurement channel.
 
 The coefficients need not form a probability distribution. When they are Born probabilities,
@@ -121,10 +116,13 @@ theorem sum_smul_invChannel_eq (hM : Function.Bijective (measurementChannel w S)
 This is a probabilistic mean only when the coefficients form the outcome distribution. -/
 theorem sum_mul_observableEstimator_eq (hM : Function.Bijective (measurementChannel w S))
     (ρ O : Module.End 𝕜 V) :
-    ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x =
+    let M := LinearEquiv.ofBijective (measurementChannel w S) hM
+    let estimate := fun x => LinearMap.trace 𝕜 V (O ∘ₗ M.symm (S x))
+    ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * estimate x =
       LinearMap.trace 𝕜 V (O ∘ₗ ρ) := by
+  dsimp only
   conv_rhs => rw [← sum_smul_invChannel_eq w S hM ρ]
-  simp only [observableEstimator, ← Module.End.mul_eq_comp, Finset.mul_sum, mul_smul_comm,
+  simp only [← Module.End.mul_eq_comp, Finset.mul_sum, mul_smul_comm,
     map_sum, map_smul, smul_eq_mul]
 
 /-! ### Tensor-moment identities (Observation 58) -/
@@ -151,15 +149,17 @@ This uses an algebraic square rather than an absolute square and requires no
 positivity or probability normalization. -/
 theorem sum_mul_observableEstimator_sq_eq (hM : Function.Bijective (measurementChannel w S))
     (ρ O : Module.End 𝕜 V) :
+    let M := LinearEquiv.ofBijective (measurementChannel w S) hM
+    let estimate := fun x => LinearMap.trace 𝕜 V (O ∘ₗ M.symm (S x))
     let t (A : Module.End 𝕜 V) := (LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 A)
-    let B := (LinearEquiv.ofBijective (measurementChannel w S) hM).symm O
-    ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2 =
+    let B := M.symm O
+    ∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * estimate x ^ 2 =
       TensorProduct.lift ((t ρ).smulRight (TensorProduct.lift ((t B).smulRight (t B))))
         (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) := by
   dsimp only
   simp only [map_sum, map_smul, TensorProduct.lift.tmul, LinearMap.smulRight_apply,
     LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
-    Module.End.mul_eq_comp, smul_eq_mul, observableEstimator]
+    Module.End.mul_eq_comp, smul_eq_mul]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [trace_comp_invChannel_comm w S hM O (S x)]
   ring
@@ -170,9 +170,11 @@ is the third snapshot moment paired with `t ρ`, `t B`, `t B`, minus `Tr(O ρ)²
 normalized outcome law and a real-valued estimator. -/
 theorem observableEstimatorVariance_eq_thirdTensorMoment
     (hM : Function.Bijective (measurementChannel w S)) (ρ O : Module.End 𝕜 V) :
+    let M := LinearEquiv.ofBijective (measurementChannel w S) hM
+    let estimate := fun x => LinearMap.trace 𝕜 V (O ∘ₗ M.symm (S x))
     let t (A : Module.End 𝕜 V) := (LinearMap.trace 𝕜 V).comp (LinearMap.mulLeft 𝕜 A)
-    let B := (LinearEquiv.ofBijective (measurementChannel w S) hM).symm O
-    (∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * observableEstimator w S hM O x ^ 2) -
+    let B := M.symm O
+    (∑ x, (w x * LinearMap.trace 𝕜 V (ρ ∘ₗ S x)) * estimate x ^ 2) -
         LinearMap.trace 𝕜 V (O ∘ₗ ρ) ^ 2 =
       TensorProduct.lift ((t ρ).smulRight (TensorProduct.lift ((t B).smulRight (t B))))
         (∑ x, w x • (S x ⊗ₜ[𝕜] (S x ⊗ₜ[𝕜] S x))) -

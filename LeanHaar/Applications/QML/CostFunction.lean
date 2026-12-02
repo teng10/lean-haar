@@ -35,7 +35,10 @@ theorem haar_expectation_cost [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) :
 
 /-- The second moment of the cost function. -/
 theorem haar_expectation_cost_sq [Fact (2 ≤ d)] (ρ O : Matrix (Fin d) (Fin d) ℂ) :
-    (∫ U, cost ρ O U ^ 2 ∂haarProb d) = cId d ρ * (O.trace) ^ 2 + cSwap d ρ * (O * O).trace := by
+    let a := ((ρ.trace) ^ 2 - (d : ℂ)⁻¹ * (ρ * ρ).trace) / ((d : ℂ) ^ 2 - 1)
+    let b := ((ρ * ρ).trace - (d : ℂ)⁻¹ * (ρ.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
+    (∫ U, cost ρ O U ^ 2 ∂haarProb d) = a * (O.trace) ^ 2 + b * (O * O).trace := by
+  dsimp only
   have hpt (U : Matrix.unitaryGroup (Fin d) ℂ) :
       cost ρ O U ^ 2 =
         ((Matrix.piProd fun _ : Fin 2 => ρ) * Matrix.piProd fun _ : Fin 2 =>
@@ -46,7 +49,7 @@ theorem haar_expectation_cost_sq [Fact (2 ≤ d)] (ρ O : Matrix (Fin d) (Fin d)
   simp_rw [hpt]
   rw [haar_integral_trace_piProd_two]
   simp only [Matrix.trace_piProd, Fin.prod_univ_two, trace_swap_mul_piProd,
-    cId, cSwap, div_eq_mul_inv]
+    div_eq_mul_inv]
   ring
 
 end QML

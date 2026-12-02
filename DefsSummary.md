@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-02: **32 library modules,
-35 explicit definitions/abbreviations (29 public, 6 private), and
+31 explicit definitions/abbreviations (26 public, 5 private), and
 12 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -63,7 +63,7 @@ laws are in the root namespace; the tensor-product trace identity is under `Schu
 Tensor products of matrices use Physlib's `Matrix.piProd`; its trace is the product
 of the factor traces. The swap trick is `Tr(𝔽 (A₀ ⊗ A₁)) = Tr(A₀ A₁)`.
 
-### DCT — 3 private definitions/abbreviations
+### DCT — 2 private definitions/abbreviations
 
 Source: [DCT.lean](LeanHaar/DCT.lean).
 
@@ -71,10 +71,10 @@ Source: [DCT.lean](LeanHaar/DCT.lean).
 | --- | --- |
 | `permRep` | Converts `permAction` to Mathlib's representation interface for Maschke and density. |
 | `PermModule` | Abbreviation for the group-algebra module supplied by `permRep.asModule`. |
-| `doubleCentralizerToEndEndModule` | Turns a double-centralizer element into an endomorphism over the commutant. |
 
 The proof uses `Representation.asAlgebraHom` for the group-algebra action.
-Its semisimplicity and density helpers are private theorems.
+Its semisimplicity and density helpers are private theorems. The final proof locally
+constructs the endomorphism over the commutant needed for density.
 
 ### WeingartenInverse — 1 definition
 
@@ -134,17 +134,13 @@ basis, vectorization or channel structure is defined here.
 
 ## Evaluated moments
 
-### Moments/TraceMoments — 2 definitions
+### Moments/TraceMoments — no definitions
 
 Source: [TraceMoments.lean](LeanHaar/Moments/TraceMoments.lean).
 
-| Name | Role |
-| --- | --- |
-| `cId` | Identity coefficient in the second moment of `M ⊗ M`. |
-| `cSwap` | Swap coefficient in the same formula. |
-
-Both depend on the input matrix. The module derives matrix and trace corollaries
-from the first- and second-moment theorems. The first moment requires `[NeZero d]`;
+The module derives matrix and trace corollaries from the first- and second-moment
+theorems. The identity and swap coefficients of the tensor-square average are
+theorem-local scalar bindings `a` and `b`. The first moment requires `[NeZero d]`;
 the second-moment corollaries require only `[Fact (2 ≤ d)]`.
 
 ### Moments/k4Moment — 2 public and 3 private definitions
@@ -191,7 +187,7 @@ real-valuedness and the corresponding integrability facts.
 
 ## Classical shadows and Physlib support
 
-### SnapshotEnsemble — 2 definitions
+### SnapshotEnsemble — 1 definition
 
 Source: [SnapshotEnsemble.lean](LeanHaar/Applications/ClassicalShadows/SnapshotEnsemble.lean),
 namespace `ClassicalShadows`. Inputs are explicit weights `w`, snapshots `S`, and,
@@ -200,7 +196,9 @@ where needed, bijectivity of the measurement map.
 | Name | Type or operation |
 | --- | --- |
 | `measurementChannel` | Linear map `A ↦ ∑ x, w x • (Tr(A ∘ S x) • S x)`. |
-| `observableEstimator` | Trace pairing of an observable with `M⁻¹(S x)`, where `M⁻¹` is `(LinearEquiv.ofBijective _ hM).symm`. |
+
+The estimator identities locally bind `M := LinearEquiv.ofBijective (measurementChannel w S) hM`
+and `estimate x := Tr(O ∘ M.symm (S x))`.
 
 Observation 58 uses Mathlib's tensor maps directly. Applying the trace functional
 `X ↦ Tr(ρ X)` to the first factor gives the second-moment identity; applying the

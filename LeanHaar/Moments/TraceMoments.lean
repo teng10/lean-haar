@@ -10,7 +10,7 @@ import LeanHaar.Moments.k2Moment
 
 The matrix formulas `k1_moment` and `k2_moment` give the first trace moment of a
 conjugated matrix and the second moment of its tensor square. The latter is an
-identity-plus-swap formula, with coefficients `cId` and `cSwap`, and can be
+identity-plus-swap formula, with local coefficients `a` and `b`, and can be
 contracted against any fixed matrix on two copies.
 -/
 
@@ -43,29 +43,27 @@ theorem haar_integral_trace_conj [NeZero d] (ρ O : Matrix (Fin d) (Fin d) ℂ) 
     Matrix.trace_piProd, Fin.prod_univ_one, smul_eq_mul]
   ring
 
-/-- The identity coefficient in the second Haar moment of `M^{⊗2}`. -/
-def cId (d : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
-  ((M.trace) ^ 2 - (d : ℂ)⁻¹ * (M * M).trace) / ((d : ℂ) ^ 2 - 1)
-
-/-- The swap coefficient in the second Haar moment of `M^{⊗2}`. -/
-def cSwap (d : ℕ) (M : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
-  ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
-
-/-- The tensor-square average is `𝔼_U [(U† M U)^{⊗2}] = cId · 1 + cSwap · 𝔽`. -/
+/-- The tensor-square average is `𝔼_U [(U† M U)^{⊗2}] = a · 1 + b · 𝔽`. -/
 theorem momentOp_piProd_two [Fact (2 ≤ d)] (M : Matrix (Fin d) (Fin d) ℂ) :
+    let a := ((M.trace) ^ 2 - (d : ℂ)⁻¹ * (M * M).trace) / ((d : ℂ) ^ 2 - 1)
+    let b := ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
     momentOp 2 (haarProb d) (Matrix.piProd fun _ : Fin 2 => M) =
-      cId d M • 1 + cSwap d M • 𝔽 d := by
+      a • 1 + b • 𝔽 d := by
+  dsimp only
   rw [k2_moment]
-  simp only [trace_swap_mul_piProd, Matrix.trace_piProd, Fin.prod_univ_two, cId, cSwap, sq]
+  simp only [trace_swap_mul_piProd, Matrix.trace_piProd, Fin.prod_univ_two, sq]
 
 /-- For any two-copy matrix `Y`,
-`𝔼_U Tr[Y (U† M U)^{⊗2}] = cId · Tr Y + cSwap · Tr(𝔽 Y)`. -/
+`𝔼_U Tr[Y (U† M U)^{⊗2}] = a · Tr Y + b · Tr(𝔽 Y)`. -/
 theorem haar_integral_trace_piProd_two [Fact (2 ≤ d)]
     (M : Matrix (Fin d) (Fin d) ℂ)
     (Y : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
+    let a := ((M.trace) ^ 2 - (d : ℂ)⁻¹ * (M * M).trace) / ((d : ℂ) ^ 2 - 1)
+    let b := ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
     (∫ U, (Y * Matrix.piProd fun _ : Fin 2 =>
       star (U : Matrix (Fin d) (Fin d) ℂ) * M * U.val).trace ∂haarProb d) =
-      cId d M * Y.trace + cSwap d M * (𝔽 d * Y).trace := by
+      a * Y.trace + b * (𝔽 d * Y).trace := by
+  dsimp only
   have h := trace_mul_momentOp 2 (haarProb d) Y (Matrix.piProd fun _ : Fin 2 => M)
   simp only [← Matrix.piProd_mul] at h
   rw [← h, momentOp_piProd_two]

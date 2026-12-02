@@ -51,12 +51,14 @@ theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d)
           * ((O * O).trace / ((d : ℂ) ^ 2 - 1)) * (H * H).trace := by
   have : NeZero d := ⟨by omega⟩
   have : Fact (2 ≤ d) := ⟨hd⟩
+  let b (M : Matrix (Fin d) (Fin d) ℂ) :=
+    ((M * M).trace - (d : ℂ)⁻¹ * (M.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
   have hmean : (∫ UA, (∫ UB, gradient ρ O H UA UB ∂(haarProb d)) ∂(haarProb d)) = 0 :=
     observation57_expectation d hd ρ O H
   -- the inner average over `U_B` of the squared gradient
   have hsq_inner : ∀ UA : Matrix.unitaryGroup (Fin d) ℂ,
       (∫ UB, gradient ρ O H UA UB ^ 2 ∂(haarProb d))
-        = -(cSwap d ρ) * (⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ * ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆).trace := by
+        = -(b ρ) * (⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ * ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆).trace := by
     intro UA
     have hsq : ∀ UB : Matrix.unitaryGroup (Fin d) ℂ,
         gradient ρ O H UA UB ^ 2 = -(cost ρ ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆ UB ^ 2) := by
@@ -66,13 +68,14 @@ theorem observation57_variance (d : ℕ) (hd : 2 ≤ d) (ρ O H : Matrix (Fin d)
     rw [integral_neg]
     have hcost := haar_expectation_cost_sq (d := d) ρ ⁅H, (star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val)⁆
     rw [hcost, LieAlgebra.matrix_trace_commutator_zero]
+    dsimp only [b]
     ring
   have hsq : (∫ UA, (∫ UB, gradient ρ O H UA UB ^ 2 ∂(haarProb d)) ∂(haarProb d))
-      = -(cSwap d ρ) * (2 * cSwap d O * ((H.trace) ^ 2 - d * (H * H).trace)) := by
+      = -(b ρ) * (2 * b O * ((H.trace) ^ 2 - d * (H * H).trace)) := by
     simp only [hsq_inner]
     rw [integral_const_mul, haar_integral_trace_commutator_sq]
   rw [hmean, hsq]
-  simp only [cSwap, hρ, hO, hH]
+  simp only [b, hρ, hO, hH]
   ring
 
 end QML

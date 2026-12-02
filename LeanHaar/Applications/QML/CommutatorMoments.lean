@@ -50,9 +50,11 @@ The swap trace identity turns the two quartic traces into contractions of
 `Y = 2 (𝔽 (H ⊗ H) - 𝔽 (H² ⊗ 1))` is paired with the second moment once. -/
 theorem haar_integral_trace_commutator_sq [Fact (2 ≤ d)]
     (O H : Matrix (Fin d) (Fin d) ℂ) :
+    let b := ((O * O).trace - (d : ℂ)⁻¹ * (O.trace) ^ 2) / ((d : ℂ) ^ 2 - 1)
     (∫ UA, (⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ *
       ⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆).trace ∂haarProb d) =
-      2 * cSwap d O * ((H.trace) ^ 2 - d * (H * H).trace) := by
+      2 * b * ((H.trace) ^ 2 - d * (H * H).trace) := by
+  dsimp only
   let Y := (2 : ℂ) • (𝔽 d * Matrix.piProd (fun _ : Fin 2 => H) - 𝔽 d * Matrix.piProd ![H * H, 1])
   have hpt (UA : Matrix.unitaryGroup (Fin d) ℂ) :
       (⁅H, star (UA : Matrix (Fin d) (Fin d) ℂ) * O * UA.val⁆ *

@@ -299,7 +299,7 @@ uniform gate arity.
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Public continuous homomorphism `U(qˢ) →ₜ* U(qⁿ)`: after regrouping coordinates, `U ↦ U ⊗ I`. Multiplication supports gate composition, and continuity supports measure pushforwards and Haar-image laws. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws. Statements bind the per-gate channel as `Φ` and use `(List.ofFn fun i => Φ (sites i)).prod`; neither needs another public definition. |
-| [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws and the covering-layer Weingarten formula. |
+| [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws, factorization of layer copy permutations over sites, and the covering-layer Weingarten formula. |
 
 For configurations `x,y`, `localGate` has entry
 `U[x restricted to sites, y restricted to sites]` when their complementary coordinates

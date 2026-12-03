@@ -11,8 +11,9 @@ import Mathlib.Algebra.Group.Idempotent
 
 Disjoint gates commute, and their independent Haar channel is unchanged by reordering.
 These laws also apply to partial layers. A covering layer is specified by an equivalence
-from gate/position pairs to register sites. Its channel entries factor over gates; when
-`k ≤ q ^ s`, the Weingarten expansion uses one copy permutation per gate.
+from gate/position pairs to register sites. Its channel entries factor over gates, and its
+copy permutations factor over sites for every copy number. When `k ≤ q ^ s`, the
+Weingarten expansion uses one copy permutation per gate.
 -/
 
 noncomputable section
@@ -299,6 +300,44 @@ private theorem prod_momentOp_single_apply_of_equiv (q : ℕ) (e : Fin m × Fin 
   refine Finset.prod_congr rfl fun g _ => ?_
   rw [momentOp_apply]
   simp only [piProd_conj_single_apply]
+
+/-! ### Copy permutations of a covering layer -/
+
+/-- A covering layer's gate copy permutations factor over register sites:
+`P_e(σ) = ⊗ⱼ P(σ (e.symm j).1)` after regrouping copies by site via `E`.
+This coordinate identity holds for every copy number, without a stable-range assumption. -/
+theorem layerPerm_eq_sitePiProd {m s n k : ℕ} (q : ℕ)
+    (e : Fin m × Fin s ≃ Fin n) (σ : Fin m → Equiv.Perm (Fin k)) :
+    let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
+      fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
+    let E := (Equiv.arrowCongr (Equiv.refl (Fin k))
+      (finFunctionFinEquiv.symm : Fin (q ^ n) ≃ (Fin n → Fin q))).trans
+        (Equiv.piComm fun _ : Fin k => fun _ : Fin n => Fin q)
+    (Matrix.piProd fun g => (Matrix.permMatrixHom
+      ((σ g).arrowCongr (Equiv.refl (Fin (q ^ s)))) :
+        Matrix (Fin k → Fin (q ^ s)) (Fin k → Fin (q ^ s)) ℂ)).submatrix restrict restrict =
+      (Matrix.piProd fun j : Fin n => (Matrix.permMatrixHom
+        ((σ (e.symm j).1).arrowCongr (Equiv.refl (Fin q))) :
+          Matrix (Fin k → Fin q) (Fin k → Fin q) ℂ)).submatrix E E := by
+  classical
+  intro restrict E
+  have hp {d : ℕ} (π : Equiv.Perm (Fin k)) (I J : Fin k → Fin d) :
+      (Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) :
+        Matrix _ _ ℂ) I J = if I = J ∘ π.symm then 1 else 0 := by
+    exact matrixVec_permMatrix_apply π (I, J)
+  ext I J
+  simp only [Matrix.submatrix_apply, Matrix.piProd, Matrix.of_apply, hp,
+    Fintype.prod_boole]
+  congr 1
+  apply propext
+  simp only [funext_iff, restrict, Function.comp_apply, Equiv.apply_eq_iff_eq]
+  constructor
+  · intro h j c
+    have := h (e.symm j).1 c (e.symm j).2
+    simpa [E, Equiv.arrowCongr, Function.swap] using this
+  · intro h g c a
+    have := h (e (g, a)) c
+    simpa [E, Equiv.arrowCongr, Function.swap] using this
 
 /-! ### The stable-range Weingarten formula -/
 

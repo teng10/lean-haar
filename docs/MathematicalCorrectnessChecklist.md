@@ -1,7 +1,6 @@
 # Mathematical correctness checklist
 
-Core checklist baseline: `dda03ec` (2026-12-02); stabilizer-purity check added
-2026-12-03. This is an author-review checklist for
+This is an author-review checklist for
 whether LeanHaar expresses the mathematics you intend. The boxes are deliberately
 unchecked: a successful build or an agent review is not your approval of the model.
 Use [DefsSummary](../DefsSummary.md) for the declaration inventory and
@@ -231,7 +230,3 @@ for the core Haar proof.
   theorem and any extra physical assumptions or interpretation bridge still needed.
   Mark unsupported claims explicitly; do not mark this checklist complete from a
   passing CI run alone.
-
-The `dda03ec` verification covered the complete build and axiom audit, plus targeted
-compiled checks of Borel identification, Haar normalization, Gram orientation, and
-the fourth-moment formula. It did not certify all of the author decisions above.

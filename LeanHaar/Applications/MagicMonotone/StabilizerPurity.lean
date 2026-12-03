@@ -23,7 +23,8 @@ open scoped BigOperators Matrix
 
 namespace MagicMonotone
 
-/-- `S(ρ) = 2⁻ⁿ ∑ₚ |Tr(Pₚ ρ)|⁴`, with one representative of each Pauli word.
+/-- `S(ρ) = 2⁻ⁿ ∑ₚ |Tr(Pₚ ρ)|⁴`, with one representative of each Pauli word:
+`Pₚ = ⊗ᵢ σ_{p i}` acts as `σ_{p i}` on qubit `i`, for `p : Fin n → {I, X, Y, Z}`.
 On pure density matrices this is the stabilizer purity; the formula also makes
 sense for arbitrary matrices. Register coordinates use `finFunctionFinEquiv`. -/
 def stabilizerPurity {n : ℕ} (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) : ℝ :=

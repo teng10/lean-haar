@@ -30,7 +30,7 @@ namespace SchurWeyl
 
 /-- The permutation representation `σ ↦ W_σ` of `S_k` on `V^{⊗k}`.
 For `σ : Equiv.Perm (Fin k)`, the operator permutes the tensor factors:
-`W_σ (v₁ ⊗ ⋯ ⊗ vₖ) = v_{σ⁻¹(1)} ⊗ ⋯ ⊗ v_{σ⁻¹(k)}`. -/
+`W_σ (v₁ ⊗ ⋯ ⊗ vₖ) = v_{σ⁻¹(1)} ⊗ ⋯ ⊗ v_{σ⁻¹(k)}`. Here `V = ℂᵈ`. -/
 def permOp (d : ℕ) {k : ℕ} :
     Representation ℂ (Equiv.Perm (Fin k)) (TensorPower ℂ k (Fin d → ℂ)) where
   toFun σ := (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).toLinearMap
@@ -55,7 +55,7 @@ theorem permOp_tprod (σ : Equiv.Perm (Fin k)) (v : Fin k → (Fin d → ℂ)) :
 
 /-- The diagonal action `g^{⊗k}` on the tensor power `V^{⊗k}`, as a monoid homomorphism of the
 multiplicative monoid `End(V)`. Given `g : End(V)`, it acts as `g` on each tensor factor:
-`g^{⊗k} (v₁ ⊗ ⋯ ⊗ vₖ) = g(v₁) ⊗ ⋯ ⊗ g(vₖ)`. -/
+`g^{⊗k} (v₁ ⊗ ⋯ ⊗ vₖ) = g(v₁) ⊗ ⋯ ⊗ g(vₖ)`. Here `V = ℂᵈ`. -/
 noncomputable def diagAction (d k : ℕ) :
     Module.End ℂ (Fin d → ℂ) →* Module.End ℂ (TensorPower ℂ k (Fin d → ℂ)) :=
   PiTensorProduct.mapMonoidHom.comp (Pi.constMonoidHom (Fin k) _)

@@ -11,8 +11,7 @@ Every current module has a row below, with its purpose and reason for being pres
 
 The library includes **three circuit modules**. ClassicalShadows uses Mathlib trace
 functionals directly; Haar invariance lives beside Haar. Two MagicMonotone modules
-connect stabilizer purity to fourth moments and independent Haar gate layers;
-the [older implementation](../deferred/MagicMonotone/README.md) remains archived.
+connect stabilizer purity to fourth moments and independent Haar gate layers.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 The [mathematical correctness checklist](MathematicalCorrectnessChecklist.md)
 lists the author decisions to verify against these modules.
@@ -233,8 +232,6 @@ introduces no instances. For pure density matrices it is the stabilizer purity;
 the same formula also makes sense on arbitrary matrices. The exact
 two-layer scalar is **27401/120050**, proved for the actual four-gate Haar integral.
 No logarithmic entropy or convergence theorem is proved.
-The [five archived source files and older tests](../deferred/MagicMonotone/README.md)
-remain outside the active build; their vectorized layer infrastructure is not required here.
 
 ## Physlib extensions, examples and checks
 
@@ -248,19 +245,14 @@ remain outside the active build; their vectorized layer infrastructure is not re
 | [LeanHaar.lean](../LeanHaar.lean) | Imports all library modules. | Provides a complete import and lets CI check module coverage. |
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
 | [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples and layer laws. | Checks the circuit user interface and its semantics. |
-| [test/LeanHaarTest/Moment](../test/LeanHaarTest/Moment.lean) | Tests matrix-channel chronology, independent sampling, degenerate cases, normalization and native CP comparisons; guards the new theorem axioms. | Checks the Physlib-facing channel interface used by evaluated moments and applications. |
+| [test/LeanHaarTest/Moment](../test/LeanHaarTest/Moment.lean) | Tests matrix-channel chronology, independent sampling, degenerate cases, normalization and native CP comparisons; guards the theorem axioms. | Checks the Physlib-facing channel interface used by evaluated moments and applications. |
 | [test/LeanHaarTest/MagicMonotone](../test/LeanHaarTest/MagicMonotone.lean) | Checks one-qubit states including the T state, a Bell state, the full literal-gate channel, the endpoint’s literal schedule, and theorem axioms. | Guards purity normalization, the absolute-power convention and circuit geometry. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
-
-The channel-mixture and depolarizing-channel contribution is deferred in the local Git
-stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`), outside the active library.
-The POVM extension remains in use by classical shadows.
 
 ## File boundaries
 
 The first/second matrix corollaries live in `Moments/TraceMoments` and the commutator
-calculation in `QML/CommutatorMoments`. Rank-one sum calculus is deferred with
-MagicMonotone. The matrix trace/integral bridge is in `Moment`;
+calculation in `QML/CommutatorMoments`. The matrix trace/integral bridge is in `Moment`;
 vectorization entry/inner-product laws are beside `matrixVec` in `TensorPower/Vectorization`.
 
 For further cleanup, use these boundaries:

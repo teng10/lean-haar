@@ -19,7 +19,9 @@ noncomputable section
 
 variable {d : ℕ}
 
-/-- The matrix swapping the two copies of `ℂᵈ`, indexed by their configurations. -/
+/-- The matrix swapping the two copies of `ℂᵈ`, indexed by their configurations:
+`𝔽 d I J = 1` if `I 0 = J 1` and `I 1 = J 0`, and `0` otherwise.
+Thus `𝔽 d (|a⟩ ⊗ |b⟩) = |b⟩ ⊗ |a⟩`. -/
 def 𝔽 (d : ℕ) : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   Matrix.permMatrixHom ((Equiv.swap (0 : Fin 2) 1).arrowCongr (Equiv.refl (Fin d)))
 

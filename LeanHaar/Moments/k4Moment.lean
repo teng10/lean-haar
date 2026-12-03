@@ -48,7 +48,10 @@ namespace SchurWeyl.K4
 
 /-! ### Part 1: the Weingarten function values for `S₄` -/
 
-/-- The fourth-order Weingarten function, specified by the permutation's cycle type.
+/-- The fourth-order Weingarten function, specified by the permutation's cycle type:
+`wgVal d σ = N(σ) / (d²(d² - 1)(d² - 4)(d² - 9))`, where `N(σ)` is `d⁴ - 8d² + 6`,
+`-d³ + 4d`, `d² + 6`, `2d² - 3` or `-5d` for cycle type `(1,1,1,1)`, `(2,1,1)`, `(2,2)`,
+`(3,1)` or `(4)`. Lean's division gives `0` where the denominator vanishes.
 The rational expression is defined for all complex `d`; `k4_moment` proves its Haar
 interpretation for natural dimensions with `4 ≤ d`. -/
 noncomputable def wgVal (d : ℂ) (σ : Equiv.Perm (Fin 4)) : ℂ :=

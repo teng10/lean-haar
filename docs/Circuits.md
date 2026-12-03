@@ -162,7 +162,6 @@ the literal ordered-gate channel and the exact-value theorem's physical schedule
 The [general circuit tests](../test/LeanHaarTest/Circuits.lean) check chronology,
 placement, independent samples, arbitrary matrix inputs, partial layers and the
 covering formula. Neither application result asserts a circuit-design error bound.
-The [older vectorized implementation](../deferred/MagicMonotone/README.md) is archived.
 
 `Moment` owns the channel, its Haar laws for continuous unitary homomorphisms,
 and the matrix-view identities above. The three circuit modules specialize this API

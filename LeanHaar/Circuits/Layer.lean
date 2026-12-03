@@ -411,7 +411,9 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
 
 /-! ### Periodic brickwork circuits -/
 
-/-- The ordered pairs in matching layer `t`, starting with the unshifted matching. -/
+/-- The ordered pairs in matching layer `t`, starting with the unshifted matching:
+`ringPairs m t (g, j) = (2g + j + (t mod 2)) mod 2m`. Gate `g` acts on the ordered sites
+`(2g, 2g + 1)` for even `t` and `(2g + 1, (2g + 2) mod 2m)` for odd `t`. -/
 def ringPairs (m t : ℕ) : Fin m × Fin 2 ≃ Fin (2 * m) :=
   ((finProdFinEquiv : Fin m × Fin 2 ≃ Fin (m * 2)).trans
     (finCongr (Nat.mul_comm m 2))).trans ((finRotate (2 * m)) ^ (t % 2))
@@ -429,7 +431,10 @@ local notation "matching(" m ", " t ")" => (fun g : Fin m =>
 
 /-- The full `k`-copy moment of a periodic circuit with `depth` matching layers: the
 product of the layer moments, first physical layer leftmost. Each layer moment is the
-product of the per-gate Haar moments `Φ` over its pairs. -/
+product of the per-gate Haar moments `Φ` over its pairs. Explicitly, on `k` copies of
+`(ℂ^q)^{⊗2m}` it is `L₀ ∘ ⋯ ∘ L_{depth-1}` with `L_t = Φ_{t,0} ∘ ⋯ ∘ Φ_{t,m-1}`, where
+`Φ_{t,g} X = ∫ U, (W⊗k)† X W⊗k ∂haarProb (q ^ 2)` and `W = localGate q b U` places `U`
+on the ordered pair `b = (ringPairs m t (g, 0), ringPairs m t (g, 1))`. -/
 def brickworkMoment (q k m depth : ℕ) :
     MatrixMap (Fin k → Fin (q ^ (2 * m))) (Fin k → Fin (q ^ (2 * m))) ℂ :=
   let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>

@@ -5,8 +5,7 @@ Inventory date: 2026-10-02.
 **Current ownership update, 2026-12-03:** LeanHaar has 33 active source modules.
 Its three circuit modules expose `localGate`, `ringPairs` and `brickworkMoment`.
 The active MagicMonotone application defines stabilizer purity and evaluates the
-four-qubit two-layer circuit. Only the older vectorized implementation is in
-[deferred/MagicMonotone](deferred/MagicMonotone/README.md).
+four-qubit two-layer circuit.
 Shared vectorization lives in `TensorPower/Vectorization`; Haar invariance lives
 beside Haar. ClassicalShadows uses Mathlib tensor maps and trace functionals directly.
 Use [DefsSummary](DefsSummary.md) and the module map for the current inventory.
@@ -16,8 +15,8 @@ For the current structure and readable dependency diagrams, see the
 [module map](docs/ModuleMap.md).
 
 The module counts and audits below describe that historical layout. For the current
-classical-shadow API and declaration ownership, including the removal of the old
-ensemble and Haar-equivalence wrappers, see [DefsSummary](DefsSummary.md#classical-shadows-and-physlib-support).
+classical-shadow API and declaration ownership, see
+[DefsSummary](DefsSummary.md#classical-shadows-and-physlib-support).
 
 At that date the maintained library had 35 source modules plus `LeanHaar.lean`:
 
@@ -34,8 +33,7 @@ graph even though each folder contains modules used by the other. No folder-leve
 umbrella is inserted into these dependencies. `LeanHaar.lean` imports all 35 modules,
 and the library glob `LeanHaar.*` also covers future modules during `lake build`.
 
-See [README](README.md) for migration paths and [DefsSummary](DefsSummary.md) for
-current declaration ownership. Public declaration namespaces are unchanged.
+See [DefsSummary](DefsSummary.md) for current declaration ownership.
 
 ## Historical audits
 

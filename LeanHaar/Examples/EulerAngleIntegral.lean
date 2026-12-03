@@ -25,15 +25,16 @@ open Matrix
 open MeasureTheory
 open intervalIntegral
 
-/-- Define the Pauli-Z operator -/
+/-- The Pauli-Z matrix `Z = diag(1, -1)` in the computational basis of `ℂ²`. -/
 noncomputable def sigmaZ : Matrix (Fin 2) (Fin 2) ℂ := ![![1, 0],![0, -1]]
 
-/-- Define the parameterized version of the 2x2 unitary matrix U -/
+/-- The Euler-angle matrix `U(ϕ, θ, ω) = R_z(ω) R_y(θ) R_z(ϕ)` in `SU(2)`, with
+`R_z(α) = diag(e^{-iα/2}, e^{iα/2})` and `R_y(θ) = exp(-iθY/2)`. -/
 noncomputable def U (ϕ θ ω : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   ![![exp (-I * (↑ϕ + ↑ω) / 2) * ↑(Real.cos (θ / 2)), -exp (I * (↑ϕ - ↑ω) / 2) * ↑(Real.sin (θ / 2))],
     ![exp (-I * (↑ϕ - ↑ω) / 2) * ↑(Real.sin (θ / 2)), exp (I * (↑ϕ + ↑ω) / 2) * ↑(Real.cos (θ / 2))]]
 
-/-- Take the conjugate transpose of U -/
+/-- The conjugate transpose `U(ϕ, θ, ω)†`, written out entry by entry. -/
 noncomputable def U_dagger (ϕ θ ω : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   ![![exp (I * (↑ϕ + ↑ω) / 2) * ↑(Real.cos (θ / 2)), exp (I * (↑ϕ - ↑ω) / 2) * ↑(Real.sin (θ / 2))],
     ![-exp (-I * (↑ϕ - ↑ω) / 2) * ↑(Real.sin (θ / 2)), exp (-I * (↑ϕ + ↑ω) / 2) * ↑(Real.cos (θ / 2))]]
@@ -232,8 +233,9 @@ lemma integral_cos_sq_sub_sin_sq_mul_sin :
   rw [h_pi, h_zero]
   norm_num
 
-/-- Define the single-qubit Haar measure integral (unnormalized) component-wise -/
--- Applies the integration measure sin(θ) over Euler angles ϕ, θ, ω
+/-- The single-qubit Euler-angle integral (unnormalized), taken component-wise:
+`haarIntegral f i j = ∫ ϕ in 0..2π, ∫ θ in 0..π, ∫ ω in 0..2π, sin θ * f ϕ θ ω i j`.
+The weight has total mass `8π²`; this file does not identify it with Haar measure. -/
 noncomputable def haarIntegral (f : ℝ → ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of (fun i j =>
   ∫ ϕ in (0 : ℝ)..2 * Real.pi,

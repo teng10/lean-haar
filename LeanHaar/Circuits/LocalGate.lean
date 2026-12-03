@@ -21,7 +21,10 @@ noncomputable section
 open scoped Matrix Kronecker
 namespace SchurWeyl.Circuits
 
-/-- Act by the local unitary and by identity on the complementary configurations. -/
+/-- Act by the local unitary and by identity on the complementary configurations.
+Number configurations `x y : Fin n → Fin q` by `finFunctionFinEquiv` (site `0` least
+significant). The `(x, y)` entry is `U (x ∘ sites) (y ∘ sites)` if `x i = y i` for every
+`i ∉ range sites`, and `0` otherwise; after regrouping the sites this is `U ⊗ I`. -/
 def localGate {s n : ℕ} (q : ℕ) (sites : Fin s ↪ Fin n) :
     Matrix.unitaryGroup (Fin (q ^ s)) ℂ →ₜ* Matrix.unitaryGroup (Fin (q ^ n)) ℂ :=
   let C := {i : Fin n // i ∉ Set.range sites} → Fin q

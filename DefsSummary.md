@@ -2,7 +2,7 @@
 
 Verified against the working tree on 2026-12-03: **33 library modules,
 22 explicit definitions (21 `def`, one `abbrev`, all public), and
-6 explicit instances**. Counts exclude the umbrella, deferred and external applications,
+6 explicit instances**. Counts exclude the umbrella, external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
 This is an inventory of the current interfaces and their mathematical roles.
@@ -37,7 +37,7 @@ Source: [TensorPower.lean](LeanHaar/TensorPower.lean). Names are under `SchurWey
 | Name | Type or operation | Role |
 | --- | --- | --- |
 | `permOp` | Representation `σ ↦ Pσ`, sending `⊗ᵢ vᵢ` to `⊗ᵢ v(σ⁻¹(i))` on `TensorPower ℂ k (Fin d → ℂ)`. | Public: its multiplication/identity laws feed commutation and trace proofs; DCT actually uses the bundled `.asAlgebraHom` and `.asModule` interfaces. |
-| `diagAction` | Monoid homomorphism `g ↦ g⊗k` on arbitrary endomorphisms. | Public: this is the diagonal family in Schur–Weyl and polarization. `→*` is appropriate because multiplication is preserved; addition generally is not, and scaling has degree `k`. |
+| `diagAction` | Monoid homomorphism `g ↦ g⊗k` on arbitrary endomorphisms of `Fin d → ℂ`. | Public: this is the diagonal family in Schur–Weyl and polarization. `→*` is appropriate because multiplication is preserved; addition generally is not, and scaling has degree `k`. |
 
 The tensor space is Mathlib’s `TensorPower ℂ k (Fin d → ℂ)`.
 The sets in the centralizer statements use `Set.range (permOp d)` and
@@ -180,7 +180,7 @@ Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4
 
 | Name | Role and scope |
 | --- | --- |
-| `wgVal` | Public rational formula: five numerator polynomials selected directly by `σ.cycleType`, over the denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_gram_permMatrix_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
+| `wgVal` | Public rational formula for the `k = 4` Weingarten function: five numerator polynomials (`d⁴−8d²+6`, `−d³+4d`, `d²+6`, `2d²−3`, `−5d` for cycle types `1⁴`, `2 1²`, `2²`, `3 1`, `4`) selected directly by `σ.cycleType`, over the denominator `d²(d²−1)(d²−4)(d²−9)`. It is the object certified by `inv_gram_permMatrix_four` and used as the coefficient function in `k4_moment`, so a named definition is useful. |
 
 Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients
@@ -276,7 +276,7 @@ Source: [Observation59.lean](LeanHaar/Applications/ClassicalShadows/Observation5
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `haarShadow` | Hermitian matrix `(d + 1) S(U,b) − I`. | Reconstructed sample; need not be positive and is not an `MState`. |
+| `haarShadow` | Hermitian matrix `(d + 1) S(U,b) − I`, with `S(U,b) = U† E_bb U` the `POVM.unitaryBasis U` effect. | Reconstructed sample; need not be positive and is not an `MState`. |
 
 `POVM.unitaryBasis U` supplies the conditional measurement for each setting.
 Physlib's `POVM.measure` supplies Born probabilities and `haarProb` supplies the
@@ -299,7 +299,7 @@ uniform gate arity.
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Public continuous homomorphism `U(qˢ) →ₜ* U(qⁿ)`: after regrouping coordinates, `U ↦ U ⊗ I`. Multiplication supports gate composition, and continuity supports measure pushforwards and Haar-image laws. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws. Statements bind the per-gate channel as `Φ` and use `(List.ofFn fun i => Φ (sites i)).prod`; neither needs another public definition. |
-| [Layer](LeanHaar/Circuits/Layer.lean) | `ringPairs`, `brickworkMoment` | `ringPairs m t : Fin m × Fin 2 ≃ Fin (2*m)` specifies an ordered periodic matching. `brickworkMoment q k m depth` composes its independent Haar layers as a `MatrixMap` on `k` copies. Basic composition and sampling laws support both MagicMonotone and the downstream brickwork-design proofs. The module also owns disjoint-layer laws, copy-permutation factorization and the covering-layer Weingarten formula. |
+| [Layer](LeanHaar/Circuits/Layer.lean) | `ringPairs`, `brickworkMoment` | `ringPairs m t : Fin m × Fin 2 ≃ Fin (2*m)`, `(g, j) ↦ (2g + j + (t mod 2)) mod 2m`, specifies an ordered periodic matching. `brickworkMoment q k m depth` composes its independent Haar layers as a `MatrixMap` on `k` copies: `L₀ ⋯ L_{depth−1}`, where `L_t` is the product over gates of `momentOp k` of `haarProb (q ^ 2)` pushed through `localGate` onto the pairs of `ringPairs m t`. Basic composition and sampling laws support both MagicMonotone and the downstream brickwork-design proofs. The module also owns disjoint-layer laws, copy-permutation factorization and the covering-layer Weingarten formula. |
 
 For configurations `x,y`, `localGate` has entry
 `U[x restricted to sites, y restricted to sites]` when their complementary coordinates
@@ -346,9 +346,9 @@ kernel-checked permutation sums. No logarithmic entropy or convergence theorem i
 
 | Module | Definitions | Role and limits |
 | --- | --- | --- |
-| [UnitaryCommutant](LeanHaar/Examples/UnitaryCommutant.lean) | `stdRep` — 1 | Standard two-dimensional unitary representation for the standalone irreducibility/Schur-lemma proof. |
-| [EulerAngleIntegral](LeanHaar/Examples/EulerAngleIntegral.lean) | `sigmaZ`, `U`, `U_dagger`, `haarIntegral` — 4 | Coordinate Pauli matrix, Euler-angle matrix formula, expanded adjoint and angular integral. The integral has mass `8π²`; identification with normalized Haar measure is not proved. |
-| [PauliTwirling](LeanHaar/Examples/PauliTwirling.lean) | `pauliTwirl`, `blochState` — 2 | Four-Pauli conjugation average and a real-parameter Bloch matrix, using Physlib's Pauli matrices. The algebraic twirl theorem does not require the positivity condition for physical Bloch states. |
+| [UnitaryCommutant](LeanHaar/Examples/UnitaryCommutant.lean) | `stdRep` — 1 | Standard two-dimensional unitary representation `U ↦ (v ↦ U v)` of `U(2)` on `ℂ²`, for the standalone irreducibility/Schur-lemma proof. |
+| [EulerAngleIntegral](LeanHaar/Examples/EulerAngleIntegral.lean) | `sigmaZ`, `U`, `U_dagger`, `haarIntegral` — 4 | Coordinate Pauli matrix `diag(1, −1)`, Euler-angle matrix `R_z(ω) R_y(θ) R_z(ϕ)`, its expanded adjoint, and the entrywise integral of `sin θ · f` over `ϕ, ω ∈ [0, 2π]`, `θ ∈ [0, π]`. The integral has mass `8π²`; identification with normalized Haar measure is not proved. |
+| [PauliTwirling](LeanHaar/Examples/PauliTwirling.lean) | `pauliTwirl`, `blochState` — 2 | Four-Pauli conjugation average `ρ ↦ ¼(XρX + YρY + ZρZ + ρ)` and the real-parameter Bloch matrix `½(I + r_x X + r_y Y + r_z Z)`, using Physlib's Pauli matrices. The algebraic twirl theorem does not require the positivity condition for physical Bloch states. |
 
 ## Explicit instances — 6
 
@@ -365,9 +365,3 @@ that need them.
 | Haar | `instIsProbabilityMeasureHaarProb` — 1 | Normalization of `haarProb`. |
 | Haar | `instIsMulRightInvariantHaarProb`, `instIsInvInvariantHaarProb` — 2 | Right invariance and inversion invariance. Mathlib infers the Haar property, left invariance and regularity from the measure abbreviation. |
 | Examples/UnitaryCommutant | Unnamed `Representation.IsIrreducible stdRep` instance — 1 | Supports the example's Schur-lemma argument. |
-
-## Archived application sources
-
-The [older MagicMonotone sources and tests](deferred/MagicMonotone/README.md)
-remain outside the active library. They are excluded from these counts and from
-the build/audit; the two active modules above use the current matrix-channel API.

@@ -146,7 +146,9 @@ significant digit. The order inside an embedding matters; a wrapping gate on
 
 ## Deferred application and checks
 
-The four-qubit matching calculations and their application tests remain in
+The active four-qubit calculation is in
+[FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean). The older
+matching calculations and their application tests remain in
 [deferred/MagicMonotone](../deferred/MagicMonotone/README.md), outside the active
 build. The [library tests](../test/LeanHaarTest/Circuits.lean) check chronology,
 placement, independent samples, arbitrary matrix inputs, partial layers and the

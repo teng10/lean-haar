@@ -80,8 +80,8 @@ proofs of compactness or finite dimensionality.
   Check [Moment](../LeanHaar/Moment.lean)'s `adjoint_transfer_matrixVec` before
   identifying that dual with a Hilbert–Schmidt adjoint.
 - [ ] **S4 — Trace and scalar fields.** Matrix/operator traces are unnormalized:
-  in finite dimension, `Tr(I)` is the dimension. Most statements use complex scalars; Born probabilities
-  and the Hermitian shadow average use real scalars. Check all real/complex coercions
+  in finite dimension, `Tr(I)` is the dimension. Most statements use complex scalars; Born probabilities,
+  `stabilizerPurity` and the Hermitian shadow average use real scalars. Check all real/complex coercions
   and every factor of `d`, especially when a paper uses normalized trace.
 - [ ] **S5 — Proved properties versus assumptions.** Haar compactness,
   second countability, normalization and invariance have proofs. In contrast,
@@ -141,7 +141,7 @@ proofs of compactness or finite dimensionality.
   Transfer acts on `vec(X)`; Choi uses output–input indices and reshuffles channel
   coefficients. For the identity channel on `N×N` matrices the transfer matrix
   is `I_(N²)`, whereas the Choi matrix is `vec(I) vec(I)†`, with trace `N`.
-  For the `k`-copy channel, `N=d^k`. They are not the same matrix.
+  For the `k`-copy channel, `N=d^k`. For `N>1` they are not the same matrix.
 - [ ] **T5 — Circuit order and layer scope.** In `momentOp_circuit`, physical gates
   listed `U₀,…,Uₗ₋₁` produce `Uₗ₋₁⋯U₀`, and their Heisenberg maps compose as
   `Φ₀⋯Φₗ₋₁`. Verify this with two noncommuting gates. The covering-layer formula
@@ -220,8 +220,9 @@ for the core Haar proof.
 - [ ] **R1 — Inspect elaborated statements.** Ask for `#print` of each headline
   theorem with implicit arguments exposed, including surrounding section variables
   and relevant instances. Compare it with the paper; theorem names and docstrings
-  are not the specification. Check that local `let P/G/g` bindings expand to the
-  displayed expressions rather than add freely chosen inputs.
+  are not the specification. Check that local `let P/g` bindings and the
+  `P[d] σ`/`G[d, k]` notations expand to the displayed expressions rather than add
+  freely chosen inputs.
 - [ ] **R2 — Validate trust and coverage.** Require the complete build/test suite,
   an axiom audit of all active library/test modules, and checks that paper declaration
   links resolve. Ensure claimed results are in the active build, not only a scratch

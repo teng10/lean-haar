@@ -38,7 +38,7 @@ computational (tensor) basis, the Hilbert–Schmidt inner product `⟪A, B⟫ = 
 becomes the standard inner product on `EuclideanSpace`, and the solution `c` is the
 coefficient vector of the orthogonal projection.
 
-The trace bridge uses `SchurWeyl.matrixVec_apply` and `SchurWeyl.inner_matrixVec_matrixVec`
+The trace bridge uses `SchurWeyl.inner_matrixVec_matrixVec`
 from `LeanHaar.TensorPower.Vectorization`.
 
 ## Main results

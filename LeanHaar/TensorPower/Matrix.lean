@@ -22,7 +22,7 @@ coefficients and columns index input basis vectors.
 Mathlib supplies the identity, multiplication and composition laws.
 The computation rules describe permutation operators, tensor powers of arbitrary
 endomorphisms, and tensor powers of diagonal endomorphisms. This coordinate API is
-shared by the centralizer proofs, Haar integration, and Weingarten vectorization.
+shared by the unitary-density proof, Haar integration, and Weingarten vectorization.
 It does not depend on Schur–Weyl duality or the double-centralizer theorem.
 -/
 

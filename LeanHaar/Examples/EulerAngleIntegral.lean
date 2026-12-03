@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 This example evaluates a sine-weighted, iterated angular integral of a conjugated Pauli Z
 matrix. The integral named `haarIntegral` below is unnormalized; this file does not prove
 that its coordinate measure is Haar measure. It is a standalone coordinate calculation,
-independent of the abstract Haar operator in `LeanHaar.Haar`.
+independent of the abstract Haar measure in `LeanHaar.Haar`.
 -/
 
 open Complex

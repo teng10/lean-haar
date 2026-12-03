@@ -291,7 +291,7 @@ model in SnapshotEnsemble is not formally instantiated by this continuous Haar m
 
 ## Reusable circuits
 
-The three modules expose `localGate`, `ringPairs` and `brickworkMoment`. They support
+The three modules expose `localGate`, `ringPairs` and `openLayer`. They support
 arbitrary register sizes, local dimensions and copy counts; circuit schedules have
 uniform gate arity.
 
@@ -299,7 +299,7 @@ uniform gate arity.
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Public continuous homomorphism `U(qˢ) →ₜ* U(qⁿ)`: after regrouping coordinates, `U ↦ U ⊗ I`. Multiplication supports gate composition, and continuity supports measure pushforwards and Haar-image laws. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws. Statements bind the per-gate channel as `Φ` and use `(List.ofFn fun i => Φ (sites i)).prod`; neither needs another public definition. |
-| [Layer](LeanHaar/Circuits/Layer.lean) | `ringPairs`, `brickworkMoment` | `ringPairs m t : Fin m × Fin 2 ≃ Fin (2*m)`, `(g, j) ↦ (2g + j + (t mod 2)) mod 2m`, specifies an ordered periodic matching. `brickworkMoment q k m depth` composes its independent Haar layers as a `MatrixMap` on `k` copies: `L₀ ⋯ L_{depth−1}`, where `L_t` is the product over gates of `momentOp k` of `haarProb (q ^ 2)` pushed through `localGate` onto the pairs of `ringPairs m t`. Basic composition and sampling laws support both MagicMonotone and the downstream brickwork-design proofs. The module also owns disjoint-layer laws, copy-permutation factorization and the covering-layer Weingarten formula. |
+| [Layer](LeanHaar/Circuits/Layer.lean) | `ringPairs`, `openLayer` | `ringPairs m t : Fin m × Fin 2 ≃ Fin (2*m)` sends `(g,j)` to `(2g+j+(t mod 2)) mod 2m` and specifies a full periodic matching. `openLayer m t : Fin (if t % 2 = 0 then m else m-1) → (Fin 2 ↪ Fin (2*m))` restricts it to all `m` pairs in even layers and the first `m-1` in odd layers, omitting the wrap. The full equivalence supports covering-layer factorization; the open geometry supports partial layers. The module also proves disjoint-layer laws, copy-permutation factorization and the covering-layer Weingarten formula. |
 
 For configurations `x,y`, `localGate` has entry
 `U[x restricted to sites, y restricted to sites]` when their complementary coordinates
@@ -336,7 +336,7 @@ interpretation additionally requires a probability measure.
 definitions or instances. It specializes to `|0000⟩`, four independent Haar `U(4)`
 gates, and layers `(0,1)(2,3)` followed by `(1,2)(3,0)`. One theorem identifies
 the sample integral with the composed fourth-moment channels; another expands
-`brickworkMoment 2 4 2 2` using `K4.wgVal 4`. The matchings are
+their locally bound product using `K4.wgVal 4`. The matchings are
 `ringPairs 2 0` and `ringPairs 2 1`; permutations and the Pauli observable remain
 local bindings. The four independent Haar gates send `|0000⟩` to a state with
 expected stabilizer purity **27401/120050**, proved by trace factorization and

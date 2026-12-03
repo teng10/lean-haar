@@ -140,7 +140,7 @@ QML cost, gradient, state-estimator or circuit definition.
 
 The public construction `localGate` places gates for general circuit calculations.
 Circuit averages are products of the core `momentOp`, with local bindings in statements.
-Periodic circuits share `ringPairs` and `brickworkMoment` with the downstream
+Open and periodic circuits share `openLayer` and `ringPairs` with the downstream
 brickwork-design library.
 A schedule is a finite family of ordered site embeddings. Mathematical
 laws are kept with their objects and the covering-layer result.
@@ -156,7 +156,7 @@ flowchart TD
 | --- | --- | --- |
 | [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
 | [Circuit](../LeanHaar/Circuits/Circuit.lean) | Proves product-measure semantics, append and trace-dual reversal for products of local `momentOp` channels. Channel properties come from `Moment` directly. | Every gate occurrence receives an independent sample, including repeated supports. |
-| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws, factors layer copy permutations over sites, and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. Defines periodic matchings `ringPairs` and their composed `brickworkMoment`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`, while `layerPerm_eq_sitePiProd` holds for every `k`. |
+| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws, factors layer copy permutations over sites, and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. Defines periodic matchings `ringPairs` and their open-boundary restriction `openLayer`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`, while `layerPerm_eq_sitePiProd` holds for every `k`. |
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula
 requires a partition and the stable-range bound. The physical product applying A
@@ -225,7 +225,7 @@ flowchart LR
 | Module in `Applications/MagicMonotone` | What it does | Why it is needed / connection |
 | --- | --- | --- |
 | [StabilizerPurity](../LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean) | Defines `S(ρ) = 2⁻ⁿ ∑ₚ ‖Tr(Pₚρ)‖⁴` over phase-free Pauli words; proves nonnegativity, continuity and `∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)` for Hermitian `ρ` and finite `μ`. | Gives the physical observable and connects it to the existing fourth moment, with `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4` bound locally. |
-| [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) | Proves the purity integral for four independent Haar gates acting on `|0000⟩` and expands the two layer channels using `wgVal 4`. | Specializes shared circuit and moment results to `(0,1)(2,3)` followed by `(1,2)(3,0)`, using `ringPairs 2 0/1` and `brickworkMoment 2 4 2 2`, with no application definitions. |
+| [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) | Proves the purity integral for four independent Haar gates acting on `|0000⟩` and expands the two layer channels using `wgVal 4`. | Specializes shared circuit and moment results to `(0,1)(2,3)` followed by `(1,2)(3,0)`, using `ringPairs 2 0/1` and local products of `momentOp`, with no application definitions. |
 
 The Pauli matrices come from Physlib. `stabilizerPurity` is one definition and
 introduces no instances. For pure density matrices it is the stabilizer purity;

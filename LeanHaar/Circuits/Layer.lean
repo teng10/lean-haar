@@ -17,8 +17,8 @@ copy permutations factor over sites for every copy number. When `k ≤ q ^ s`, t
 Weingarten expansion uses one copy permutation per gate.
 
 Periodic brickwork specializes covering layers to the alternating pairings
-`ringPairs`. Its `brickworkMoment` is their product, with an independent Haar
-sample for each gate occurrence and the first physical layer leftmost.
+`ringPairs`. The open chain uses `openLayer`, omitting the shifted wrapping gate.
+Both geometries use the general circuit products and independent-sampling laws.
 -/
 
 noncomputable section
@@ -409,7 +409,7 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, Finset.smul_sum, smul_smul,
       mul_left_comm]
 
-/-! ### Periodic brickwork circuits -/
+/-! ### Open and periodic brickwork geometry -/
 
 /-- The ordered pairs in matching layer `t`, starting with the unshifted matching:
 `ringPairs m t (g, j) = (2g + j + (t mod 2)) mod 2m`. Gate `g` acts on the ordered sites
@@ -424,106 +424,32 @@ def ringPairs (m t : ℕ) : Fin m × Fin 2 ≃ Fin (2 * m) :=
 @[simp] theorem ringPairs_two_mul_add_one (m t : ℕ) :
     ringPairs m (2 * t + 1) = ringPairs m 1 := by simp [ringPairs]
 
--- The embedding of one pair is an ordinary restriction of the covering equivalence.
-local notation "matching(" m ", " t ")" => (fun g : Fin m =>
-  Function.Embedding.trans (Function.Embedding.sectR g (Fin 2))
-    (Equiv.toEmbedding (ringPairs m t)))
+/-- The gates of matching layer `t` in the open chain, as a prefix of the
+periodic matching: all `m` pairs when `t` is even, and the first `m - 1` pairs,
+without the wrap pair, when `t` is odd. -/
+def openLayer (m t : ℕ) : Fin (if t % 2 = 0 then m else m - 1) → (Fin 2 ↪ Fin (2 * m)) :=
+  fun g => (Function.Embedding.sectR (Fin.castLE (by split_ifs <;> omega) g) (Fin 2)).trans
+    (ringPairs m t).toEmbedding
 
-/-- The full `k`-copy moment of a periodic circuit with `depth` matching layers: the
-product of the layer moments, first physical layer leftmost. Each layer moment is the
-product of the per-gate Haar moments `Φ` over its pairs. Explicitly, on `k` copies of
-`(ℂ^q)^{⊗2m}` it is `L₀ ∘ ⋯ ∘ L_{depth-1}` with `L_t = Φ_{t,0} ∘ ⋯ ∘ Φ_{t,m-1}`, where
-`Φ_{t,g} X = ∫ U, (W⊗k)† X W⊗k ∂haarProb (q ^ 2)` and `W = localGate q b U` places `U`
-on the ordered pair `b = (ringPairs m t (g, 0), ringPairs m t (g, 1))`. -/
-def brickworkMoment (q k m depth : ℕ) :
-    MatrixMap (Fin k → Fin (q ^ (2 * m))) (Fin k → Fin (q ^ (2 * m))) ℂ :=
-  let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>
-    momentOp k ((haarProb (q ^ 2)).map (localGate q block))
-  (List.ofFn fun t : Fin depth => (List.ofFn fun g => Φ (matching(m, t.val) g)).prod).prod
 
-/-- The brickwork moment is the moment of the single circuit that lists every gate
-occurrence, layer by layer in physical order. -/
-theorem brickworkMoment_eq_prod_momentOp (q k m depth : ℕ) :
-    let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>
-      momentOp k ((haarProb (q ^ 2)).map (localGate q block))
-    let sites := (List.ofFn fun t : Fin depth => List.ofFn matching(m, t.val)).flatten.get
-    brickworkMoment q k m depth = (List.ofFn fun i => Φ (sites i)).prod := by
-  intro Φ sites
-  have hget (L : List (Fin 2 ↪ Fin (2 * m))) :
-      (List.ofFn fun i => Φ (L.get i)).prod = (L.map Φ).prod := by
-    conv_rhs => rw [← List.ofFn_get L, List.map_ofFn]
+/-- The gates of one open layer have pairwise disjoint supports. -/
+theorem openLayer_pairwise_disjoint (m t : ℕ) :
+    Pairwise fun g h => Disjoint (Set.range (openLayer m t g)) (Set.range (openLayer m t h)) :=
+  fun _ _ hgh => pairwise_disjoint_sites (ringPairs m t) ((Fin.castLE_injective _).ne hgh)
+
+/-- An open layer is the periodic matching with the wrapping gate omitted
+when the layer is shifted. -/
+theorem ofFn_openLayer_eq_take (m t : ℕ) :
+    List.ofFn (openLayer m t) =
+      (List.ofFn fun g : Fin m =>
+        (Function.Embedding.sectR g (Fin 2)).trans (ringPairs m t).toEmbedding).take
+          (if t % 2 = 0 then m else m - 1) := by
+  have h : (if t % 2 = 0 then m else m - 1) ≤ m := by
+    split_ifs <;> omega
+  apply List.ext_getElem
+  · simp only [List.length_ofFn, List.length_take, Nat.min_eq_left h]
+  · intro i hi hj
+    simp only [List.getElem_ofFn, List.getElem_take]
     rfl
-  rw [hget, List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn]
-  simp only [brickworkMoment, List.map_ofFn, Function.comp_def, Φ]
-
-/-- Scalar matrix entries of the physical product-Haar ensemble, for every input matrix. -/
-theorem brickworkChannel_entry (q k m depth : ℕ)
-    (X : Matrix (Fin k → Fin (q ^ (2 * m))) (Fin k → Fin (q ^ (2 * m))) ℂ)
-    (i j : Fin k → Fin (q ^ (2 * m))) :
-    let sites := (List.ofFn fun t : Fin depth => List.ofFn matching(m, t.val)).flatten.get
-    brickworkMoment q k m depth X i j =
-      ∫ samples,
-        let U := (List.ofFn fun a => localGate q (sites a) (samples a)).reverse.prod
-        let V := Matrix.piProd (fun _ : Fin k => U.val)
-        (Vᴴ * X * V) i j
-        ∂Measure.pi (fun _ => haarProb (q ^ 2)) := by
-  intro sites
-  rw [brickworkMoment_eq_prod_momentOp]
-  exact prod_momentOp_apply_entry q k sites X i j
-
-/-- Independent sampled gates give the compositional brickwork moment. -/
-theorem momentOp_brickwork (q k m depth : ℕ) :
-    let sites := (List.ofFn fun t : Fin depth => List.ofFn matching(m, t.val)).flatten.get
-    momentOp k ((Measure.pi (fun _ => haarProb (q ^ 2))).map
-      (fun samples => (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod)) =
-      brickworkMoment q k m depth := by
-  intro sites
-  rw [brickworkMoment_eq_prod_momentOp]
-  exact momentOp_circuit q k sites
-
-@[simp] theorem brickworkMoment_zero (q k m : ℕ) : brickworkMoment q k m 0 = 1 := by
-  simp [brickworkMoment]
-
-/-- Evaluate the circuit by composing its successive matching-layer moments. In the
-Heisenberg picture the first physical layer is the leftmost factor. -/
-theorem brickworkMoment_layers (q k m depth : ℕ) :
-    let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>
-      momentOp k ((haarProb (q ^ 2)).map (localGate q block))
-    brickworkMoment q k m depth =
-      (List.ofFn fun t : Fin depth => (List.ofFn fun g => Φ (matching(m, t.val) g)).prod).prod :=
-  rfl
-
-/-- The trace dual of the brickwork moment is the circuit with the reversed gate list. -/
-theorem brickworkMoment_dual (q k m depth : ℕ) :
-    let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>
-      momentOp k ((haarProb (q ^ 2)).map (localGate q block))
-    let sites := (List.ofFn fun t : Fin depth => List.ofFn matching(m, t.val)).flatten.get
-    (brickworkMoment q k m depth).dual = (List.ofFn fun i => Φ (sites i.rev)).prod := by
-  intro Φ sites
-  rw [brickworkMoment_eq_prod_momentOp]
-  exact dual_prod_momentOp q k sites
-
-/-- A depth-two circuit: the unshifted matching acts first, so its Heisenberg
-moment is the left factor. -/
-theorem brickworkMoment_two (q k m : ℕ) :
-    let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>
-      momentOp k ((haarProb (q ^ 2)).map (localGate q block))
-    brickworkMoment q k m 2 =
-      (List.ofFn fun g => Φ (matching(m, 0) g)).prod *
-        (List.ofFn fun g => Φ (matching(m, 1) g)).prod := by
-  dsimp only
-  rw [brickworkMoment_layers]
-  simp [List.ofFn_succ]
-
-/-- Adding one later matching layer composes its Heisenberg moment on the right. -/
-theorem brickworkMoment_succ (q k m depth : ℕ) :
-    let Φ := fun block : Fin 2 ↪ Fin (2 * m) =>
-      momentOp k ((haarProb (q ^ 2)).map (localGate q block))
-    brickworkMoment q k m (depth + 1) =
-      brickworkMoment q k m depth * (List.ofFn fun g => Φ (matching(m, depth) g)).prod := by
-  dsimp only
-  rw [brickworkMoment_layers, List.ofFn_succ', brickworkMoment_layers]
-  simp only [List.concat_eq_append, List.prod_append, List.prod_singleton, Fin.val_last,
-    Fin.val_castSucc]
 
 end SchurWeyl.Circuits

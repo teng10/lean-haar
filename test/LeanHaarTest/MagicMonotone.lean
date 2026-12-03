@@ -92,24 +92,25 @@ theorem bellStatePurity :
     Matrix.submatrix_apply, Matrix.piProd, Fin.prod_univ_two,
     PauliMatrix.pauliMatrix, finFunctionFinEquiv]
 
-/-- The depth-two brickwork channel uses these four ordered gates on every input. -/
+/-- The two ring layers give these four ordered gate channels on every input. -/
 theorem fourQubitLiteralChannel :
     let sites : Fin 4 → (Fin 2 ↪ Fin 4) :=
       ![⟨![0, 1], by decide⟩, ⟨![2, 3], by decide⟩,
         ⟨![1, 2], by decide⟩, ⟨![3, 0], by decide⟩]
-    let Φ := fun i : Fin 4 => momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 (sites i)))
-    brickworkMoment 2 4 2 2 = Φ 0 * Φ 1 * Φ 2 * Φ 3 := by
-  intro sites Φ
-  have hs : Fin.append
-      (fun g : Fin 2 => (Function.Embedding.sectR g (Fin 2)).trans
-        (ringPairs 2 0).toEmbedding)
-      (fun g : Fin 2 => (Function.Embedding.sectR g (Fin 2)).trans
-        (ringPairs 2 1).toEmbedding) = sites := by
+    let matching := fun t (g : Fin 2) =>
+      (Function.Embedding.sectR g (Fin 2)).trans (ringPairs 2 t).toEmbedding
+    let Φ := fun block : Fin 2 ↪ Fin 4 =>
+      momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 block))
+    (List.ofFn fun g => Φ (matching 0 g)).prod *
+        (List.ofFn fun g => Φ (matching 1 g)).prod =
+      Φ (sites 0) * Φ (sites 1) * Φ (sites 2) * Φ (sites 3) := by
+  intro sites matching Φ
+  have hs : Fin.append (matching 0) (matching 1) = sites := by
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
-  rw [brickworkMoment_two, ← prod_momentOp_append 2 4, hs]
+  rw [← prod_momentOp_append 2 4, hs]
   simp only [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one]
-  change Φ 0 * (Φ 1 * (Φ 2 * Φ 3)) = _
+  change Φ (sites 0) * (Φ (sites 1) * (Φ (sites 2) * Φ (sites 3))) = _
   simp only [mul_assoc]
 
 /-- The computed expectation uses these four ordered gates, including the wrap

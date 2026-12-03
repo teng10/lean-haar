@@ -1,6 +1,6 @@
 # Circuit interface
 
-The circuit library provides gate placement and periodic brickwork schedules. Its averages use the core
+The circuit library provides gate placement and open or periodic brickwork geometry. Its averages use the core
 `momentOp`, whose type is Physlib's `MatrixMap`: a complex-linear map from
 matrices to matrices.
 
@@ -8,10 +8,16 @@ matrices to matrices.
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
 | `ringPairs m t` | Ordered disjoint pairs in layer `t` on a ring of `2*m` sites; alternate the unshifted and one-site-shifted matchings. |
-| `brickworkMoment q k m depth` | The `k`-copy channel of `depth` independent Haar layers on that ring. |
+| `openLayer m t` | The same ordered pairs without the wrapping pair: `m` gates in even layers, `m-1` in odd layers. |
 
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
-`LeanHaar.Circuits.Layer` for disjoint-layer laws, periodic brickwork and Weingarten evaluation.
+`LeanHaar.Circuits.Layer` for disjoint-layer laws, boundary geometry and Weingarten evaluation.
+
+Both geometries concern sites only, independently of the gate distribution and
+copy count. `ofFn_openLayer_eq_take` identifies the open gate list with the
+appropriate prefix of the periodic list. For four sites, the first layer is
+`(0,1),(2,3)` in either geometry; the next is `(1,2),(3,0)` on the ring and
+`(1,2)` on the open chain. Channels use local products of `momentOp` below.
 
 `localGate` places a physical gate before taking tensor powers: it tensors the
 local gate by identity and reorders coordinates to match the chosen sites.
@@ -149,12 +155,11 @@ significant digit. The order inside an embedding matters; a wrapping gate on
 ## Four-qubit application and checks
 
 [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) evaluates
-`brickworkMoment 2 4 2 2`: local dimension 2, four copies, two gates per layer,
-and two layers. The matchings `ringPairs 2 0` and `ringPairs 2 1` are
-`(0,1)(2,3)` and `(1,2)(3,0)`. The library provides `momentOp_brickwork`
-for the general flattened schedule. FourQubit keeps its literal four-gate
-`Fin.append` schedule, using `momentOp_circuit` and `prod_momentOp_append` to
-identify the integral; `brickworkMoment_two` exposes the two layers for evaluation.
+two layers of fourth moments for four qubits. The matchings `ringPairs 2 0` and
+`ringPairs 2 1` are `(0,1)(2,3)` and `(1,2)(3,0)`. The channel is bound locally as
+the product of their gate moments. The literal four-gate `Fin.append` schedule,
+`momentOp_circuit` and `prod_momentOp_append` identify it with independent Haar
+sampling; the covering-layer formula evaluates each layer.
 
 The expected stabilizer purity of `|0000⟩` is **27401/120050**.
 [Application tests](../test/LeanHaarTest/MagicMonotone.lean) check state purity,

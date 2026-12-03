@@ -10,7 +10,7 @@ dependencies, including indirect ones; they are not exhaustive import graphs.
 Every current module has a row below, with its purpose and reason for being present.
 
 The library includes **three circuit modules**. ClassicalShadows uses Mathlib trace
-functionals directly; Haar invariance lives beside Haar. Two MagicMonotone modules
+functionals directly; Haar invariance is in `Haar`. Two MagicMonotone modules
 connect stabilizer purity to fourth moments and independent Haar gate layers.
 See [DefsSummary](../DefsSummary.md) for the current declaration inventory.
 The [mathematical correctness checklist](MathematicalCorrectnessChecklist.md)

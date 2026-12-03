@@ -3,8 +3,10 @@
 Inventory date: 2026-10-02.
 
 **Current ownership update, 2026-12-03:** LeanHaar has 33 active source modules.
-Its three circuit modules expose one construction, `localGate`. The older MagicMonotone application is preserved in
-[deferred/MagicMonotone](deferred/MagicMonotone/README.md), outside the active build.
+Its three circuit modules expose `localGate`, `ringPairs` and `brickworkMoment`.
+The active MagicMonotone application defines stabilizer purity and evaluates the
+four-qubit two-layer circuit. Only the older vectorized implementation is in
+[deferred/MagicMonotone](deferred/MagicMonotone/README.md).
 Shared vectorization lives in `TensorPower/Vectorization`; Haar invariance lives
 beside Haar. ClassicalShadows uses Mathlib tensor maps and trace functionals directly.
 Use [DefsSummary](DefsSummary.md) and the module map for the current inventory.

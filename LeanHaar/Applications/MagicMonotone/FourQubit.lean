@@ -5,15 +5,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import LeanHaar.Applications.MagicMonotone.StabilizerPurity
 import LeanHaar.Circuits.Layer
 import LeanHaar.Moments.k4Moment
-import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Fourth moments of two brickwork layers on four qubits
 
 Layer A acts on `(0,1)` and `(2,3)`, followed physically by layer B on `(1,2)`
 and `(3,0)`. The corresponding Heisenberg channel is `A * B`: B acts first
-on its observable argument. Gate placements, layer channels and permutation
-matrices are local bindings of the shared circuit and matrix interfaces.
+on its observable argument. The matchings are `ringPairs 2 0` and `ringPairs 2 1`;
+the averaged circuit is `brickworkMoment 2 4 2 2`. Permutation matrices and
+observables are local bindings of the shared matrix interfaces.
 
 The final theorem evaluates the expected stabilizer purity of `|0000⟩` after
 these four independent Haar gates as `27401 / 120050`.
@@ -29,12 +29,8 @@ Weingarten coefficients. The formula holds for every matrix on four copies of
 the register. The trace between the two permutation matrices contracts the layers. -/
 theorem fourQubit_twoLayer_moment
     (X : Matrix (Fin 4 → Fin (2 ^ 4)) (Fin 4 → Fin (2 ^ 4)) ℂ) :
-    let eA : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-    let eB := eA.trans (finRotate 4)
-    let sites := fun (e : Fin 2 × Fin 2 ≃ Fin 4) (g : Fin 2) =>
-      (Function.Embedding.sectR g (Fin 2)).trans e.toEmbedding
-    let Φ := fun block : Fin 2 ↪ Fin 4 =>
-      momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 block))
+    let eA := ringPairs 2 0
+    let eB := ringPairs 2 1
     let restrict := fun (e : Fin 2 × Fin 2 ≃ Fin 4)
       (z : Fin 4 → Fin (2 ^ 4)) (g : Fin 2) =>
         fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
@@ -44,13 +40,19 @@ theorem fourQubit_twoLayer_moment
           Matrix (Fin 4 → Fin (2 ^ 2)) (Fin 4 → Fin (2 ^ 2)) ℂ)).submatrix (restrict e) (restrict e)
     let w := fun σ π : Fin 2 → Equiv.Perm (Fin 4) =>
       K4.wgVal 4 ((σ 0)⁻¹ * π 0) * K4.wgVal 4 ((σ 1)⁻¹ * π 1)
-    (List.ofFn fun g => Φ (sites eA g)).prod
-      ((List.ofFn fun g => Φ (sites eB g)).prod X) =
+    brickworkMoment 2 4 2 2 X =
       ∑ γ : Fin 2 → Equiv.Perm (Fin 4), ∑ τ : Fin 2 → Equiv.Perm (Fin 4),
         ∑ σ : Fin 2 → Equiv.Perm (Fin 4), ∑ π : Fin 2 → Equiv.Perm (Fin 4),
           (w σ π * w γ τ * ((P eA π)ᴴ * P eB γ).trace *
             ((P eB τ)ᴴ * X).trace) • P eA σ := by
-  intro eA eB sites Φ restrict P w
+  intro eA eB restrict P w
+  let sites := fun (e : Fin 2 × Fin 2 ≃ Fin 4) (g : Fin 2) =>
+    (Function.Embedding.sectR g (Fin 2)).trans e.toEmbedding
+  let Φ := fun block : Fin 2 ↪ Fin 4 =>
+    momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 block))
+  rw [brickworkMoment_two]
+  change (List.ofFn fun g => Φ (sites eA g)).prod
+    ((List.ofFn fun g => Φ (sites eB g)).prod X) = _
   have hLayer (e : Fin 2 × Fin 2 ≃ Fin 4)
       (Y : Matrix (Fin 4 → Fin (2 ^ 4)) (Fin 4 → Fin (2 ^ 4)) ℂ) :
       (List.ofFn fun g => Φ (sites e g)).prod Y =
@@ -81,8 +83,8 @@ theorem fourQubit_integral_stabilizerPurity :
       (Matrix.piProd fun i => PauliMatrix.pauliMatrix (a i)).submatrix
         finFunctionFinEquiv.symm finFunctionFinEquiv.symm
     let Q := (2 ^ 4 : ℂ)⁻¹ • ∑ a, Matrix.piProd fun _ : Fin 4 => P a
-    let eA : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-    let eB := eA.trans (finRotate 4)
+    let eA := ringPairs 2 0
+    let eB := ringPairs 2 1
     let sitesA := fun g : Fin 2 =>
       (Function.Embedding.sectR g (Fin 2)).trans eA.toEmbedding
     let sitesB := fun g : Fin 2 =>
@@ -90,23 +92,16 @@ theorem fourQubit_integral_stabilizerPurity :
     let sites := Fin.append sitesA sitesB
     let U := fun samples : Fin 4 → Matrix.unitaryGroup (Fin (2 ^ 2)) ℂ =>
       (List.ofFn fun i => localGate 2 (sites i) (samples i)).reverse.prod
-    let Φ := fun block : Fin 2 ↪ Fin 4 =>
-      momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 block))
     ((∫ samples,
       stabilizerPurity ((U samples : Matrix _ _ ℂ) * ρ₀ *
         (U samples : Matrix _ _ ℂ)ᴴ)
       ∂Measure.pi (fun _ : Fin 4 => haarProb (2 ^ 2)) : ℝ) : ℂ) =
       ((Matrix.piProd fun _ : Fin 4 => ρ₀) *
-        (List.ofFn fun g => Φ (sitesA g)).prod
-          ((List.ofFn fun g => Φ (sitesB g)).prod Q)).trace := by
-  intro ρ₀ P Q eA eB sitesA sitesB sites U Φ
+        brickworkMoment 2 4 2 2 Q).trace := by
+  intro ρ₀ P Q eA eB sitesA sitesB sites U
   have hρ : ρ₀.IsHermitian := by
     simp [ρ₀, Matrix.IsHermitian, Matrix.conjTranspose_single]
-  have hU : Continuous U := by
-    simpa only [U, List.map_reverse, List.map_ofFn, Function.comp_def, id_eq] using
-      (continuous_list_prod (List.ofFn (id : Fin 4 → Fin 4)).reverse
-        (fun i _ => (show Continuous (localGate 2 (sites i)) from
-          (localGate 2 (sites i)).continuous).comp (continuous_apply i)))
+  have hU : Continuous U := continuous_circuit 2 sites
   have hf : Continuous fun V : Matrix.unitaryGroup (Fin (2 ^ 4)) ℂ =>
       stabilizerPurity ((V : Matrix _ _ ℂ) * ρ₀ * (V : Matrix _ _ ℂ)ᴴ) := by
     apply (continuous_stabilizerPurity 4).comp
@@ -119,13 +114,13 @@ theorem fourQubit_integral_stabilizerPurity :
     momentOp 4 ((Measure.pi (fun _ : Fin 4 => haarProb (2 ^ 2))).map
       (fun samples => (List.ofFn fun i => localGate 2 (sites i) (samples i)).reverse.prod)) Q).trace at h
   rw [momentOp_circuit 2 4 sites, prod_momentOp_append 2 4 sitesA sitesB] at h
-  simpa only [Module.End.mul_apply] using h
+  simpa only [brickworkMoment_two, Module.End.mul_apply] using h
 
 /-! ### Trace contractions -/
 
 private theorem fourQubit_layerPerm_overlap (π γ : Fin 2 → Equiv.Perm (Fin 4)) :
-    let eA : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-    let eB := eA.trans (finRotate 4)
+    let eA := ringPairs 2 0
+    let eB := ringPairs 2 1
     let restrict := fun (e : Fin 2 × Fin 2 ≃ Fin 4)
       (z : Fin 4 → Fin (2 ^ 4)) (g : Fin 2) =>
         fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
@@ -615,8 +610,8 @@ not an expectation of its logarithm. Gate order is fixed by the explicit schedul
 The scalar alone cannot detect a relabeling of this symmetric setup. -/
 theorem fourQubit_integral_stabilizerPurity_value :
     let ρ₀ : Matrix (Fin (2 ^ 4)) (Fin (2 ^ 4)) ℂ := Matrix.single 0 0 1
-    let eA : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-    let eB := eA.trans (finRotate 4)
+    let eA := ringPairs 2 0
+    let eB := ringPairs 2 1
     let sitesA := fun g : Fin 2 =>
       (Function.Embedding.sectR g (Fin 2)).trans eA.toEmbedding
     let sitesB := fun g : Fin 2 =>
@@ -633,8 +628,6 @@ theorem fourQubit_integral_stabilizerPurity_value :
     (Matrix.piProd fun i => PauliMatrix.pauliMatrix (a i)).submatrix
       finFunctionFinEquiv.symm finFunctionFinEquiv.symm
   let Q := (2 ^ 4 : ℂ)⁻¹ • ∑ a, Matrix.piProd fun _ : Fin 4 => A a
-  let Φ := fun block : Fin 2 ↪ Fin 4 =>
-    momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 block))
   let restrict := fun (e : Fin 2 × Fin 2 ≃ Fin 4)
     (z : Fin 4 → Fin (2 ^ 4)) (g : Fin 2) =>
       fun c => finFunctionFinEquiv (fun a => finFunctionFinEquiv.symm (z c) (e (g, a)))
@@ -665,11 +658,9 @@ theorem fourQubit_integral_stabilizerPurity_value :
       (U samples : Matrix _ _ ℂ)ᴴ)
       ∂Measure.pi (fun _ : Fin 4 => haarProb (2 ^ 2)) : ℝ) : ℂ) =
       ((Matrix.piProd fun _ : Fin 4 => ρ₀) *
-        (List.ofFn fun g => Φ (sitesA g)).prod
-          ((List.ofFn fun g => Φ (sitesB g)).prod Q)).trace :=
+        brickworkMoment 2 4 2 2 Q).trace :=
     fourQubit_integral_stabilizerPurity
-  have hm : (List.ofFn fun g => Φ (sitesA g)).prod
-      ((List.ofFn fun g => Φ (sitesB g)).prod Q) =
+  have hm : brickworkMoment 2 4 2 2 Q =
       ∑ γ : Fin 2 → Equiv.Perm (Fin 4), ∑ τ : Fin 2 → Equiv.Perm (Fin 4),
         ∑ σ : Fin 2 → Equiv.Perm (Fin 4), ∑ π : Fin 2 → Equiv.Perm (Fin 4),
           (w σ π * w γ τ * ((P eA π)ᴴ * P eB γ).trace *

@@ -141,6 +141,8 @@ QML cost, gradient, state-estimator or circuit definition.
 
 The public construction `localGate` places gates for general circuit calculations.
 Circuit averages are products of the core `momentOp`, with local bindings in statements.
+Periodic circuits share `ringPairs` and `brickworkMoment` with the downstream
+brickwork-design library.
 A schedule is a finite family of ordered site embeddings. Mathematical
 laws are kept with their objects and the covering-layer result.
 
@@ -148,14 +150,14 @@ laws are kept with their objects and the covering-layer result.
 flowchart TD
   Core["Moment: ensemble channels and Haar laws"] --> C["Circuit: products of moments"]
   L["LocalGate: localGate"] --> C["Circuit: products of moments"]
-  C --> D["Layer: covering-layer formula"]
+  C --> D["Layer: coverings and brickwork"]
 ```
 
 | Module | What it does | Why it is needed |
 | --- | --- | --- |
 | [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
 | [Circuit](../LeanHaar/Circuits/Circuit.lean) | Proves product-measure semantics, append and trace-dual reversal for products of local `momentOp` channels. Channel properties come from `Moment` directly. | Every gate occurrence receives an independent sample, including repeated supports. |
-| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws, factors layer copy permutations over sites, and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`, while `layerPerm_eq_sitePiProd` holds for every `k`. |
+| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws, factors layer copy permutations over sites, and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. Defines periodic matchings `ringPairs` and their composed `brickworkMoment`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`, while `layerPerm_eq_sitePiProd` holds for every `k`. |
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula
 requires a partition and the stable-range bound. The physical product applying A
@@ -224,7 +226,7 @@ flowchart LR
 | Module in `Applications/MagicMonotone` | What it does | Why it is needed / connection |
 | --- | --- | --- |
 | [StabilizerPurity](../LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean) | Defines `S(ρ) = 2⁻ⁿ ∑ₚ ‖Tr(Pₚρ)‖⁴` over phase-free Pauli words; proves nonnegativity, continuity and `∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)` for Hermitian `ρ` and finite `μ`. | Gives the physical observable and connects it to the existing fourth moment, with `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4` bound locally. |
-| [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) | Proves the purity integral for four independent Haar gates acting on `|0000⟩` and expands the two layer channels using `wgVal 4`. | Specializes shared circuit and moment results to `(0,1)(2,3)` followed by `(1,2)(3,0)`, with no new definitions. |
+| [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) | Proves the purity integral for four independent Haar gates acting on `|0000⟩` and expands the two layer channels using `wgVal 4`. | Specializes shared circuit and moment results to `(0,1)(2,3)` followed by `(1,2)(3,0)`, using `ringPairs 2 0/1` and `brickworkMoment 2 4 2 2`, with no application definitions. |
 
 The Pauli matrices come from Physlib. `stabilizerPurity` is one definition and
 introduces no instances. For pure density matrices it is the stabilizer purity;
@@ -247,7 +249,7 @@ remain outside the active build; their vectorized layer infrastructure is not re
 | [test/LeanHaarTest/Axioms](../test/LeanHaarTest/Axioms.lean) | Checks the reported axioms of the main theorem endpoints. | Guards their trusted assumptions; CI additionally audits every library/test declaration. |
 | [test/LeanHaarTest/Circuits](../test/LeanHaarTest/Circuits.lean) | Tests conventions, gate placement, independent samples and layer laws. | Checks the circuit user interface and its semantics. |
 | [test/LeanHaarTest/Moment](../test/LeanHaarTest/Moment.lean) | Tests matrix-channel chronology, independent sampling, degenerate cases, normalization and native CP comparisons; guards the new theorem axioms. | Checks the Physlib-facing channel interface used by evaluated moments and applications. |
-| [test/LeanHaarTest/MagicMonotone](../test/LeanHaarTest/MagicMonotone.lean) | Checks phase-free Pauli counts, one-qubit examples, a Bell state, the endpoint with literal ordered gates, and theorem axioms. | Guards purity normalization, the absolute-power convention and circuit geometry. |
+| [test/LeanHaarTest/MagicMonotone](../test/LeanHaarTest/MagicMonotone.lean) | Checks one-qubit states including the T state, a Bell state, the full literal-gate channel, the endpoint’s literal schedule, and theorem axioms. | Guards purity normalization, the absolute-power convention and circuit geometry. |
 | [test/LeanHaarTest.lean](../test/LeanHaarTest.lean) | Imports the configured test modules. | Gives `lake test` and the test axiom audit a complete root. |
 
 The channel-mixture and depolarizing-channel contribution is deferred in the local Git

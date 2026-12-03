@@ -1,23 +1,17 @@
 import LeanHaar.Applications.MagicMonotone.FourQubit
-import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Stabilizer-purity regressions
 
-The one-qubit and Bell-state cases fix the Pauli convention, normalization and
-tensor coordinates. The literal schedule is checked against the exact-value theorem.
+The state examples check normalization and tensor coordinates. The literal
+schedule is checked as a full channel and against the exact-value theorem.
 -/
 
 noncomputable section
 open scoped BigOperators Matrix
-open MagicMonotone
+open MagicMonotone SchurWeyl SchurWeyl.Circuits
 
 namespace LeanHaarTest.MagicMonotone
-
-/-- There are `4^n` phase-free Pauli labels. -/
-theorem phaseFreePauliCount (n : ℕ) :
-    Fintype.card (Fin n → (Fin 1 ⊕ Fin 3)) = 4 ^ n := by
-  simp
 
 private theorem oneQubitPurity (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
     stabilizerPurity (n := 1) ρ =
@@ -60,6 +54,23 @@ theorem complexMatrixPurity :
   norm_num [Fintype.sum_sum_type, Fin.sum_univ_succ, PauliMatrix.pauliMatrix,
     Matrix.trace, Matrix.mul_apply, Matrix.single_apply, hnorm]
 
+/-- The state `( |0⟩ + exp(iπ/4)|1⟩ ) / √2` has stabilizer purity `3/4`. -/
+theorem tStateQubitPurity :
+    let a : ℂ := (Real.sqrt 2 : ℝ) / 4
+    stabilizerPurity (n := 1) (!![1 / 2, a - a * Complex.I;
+      a + a * Complex.I, 1 / 2] : Matrix (Fin 2) (Fin 2) ℂ) = 3 / 4 := by
+  intro a
+  have hn (z : ℂ) : ‖z‖ ^ 4 = (Complex.normSq z) ^ 2 := by
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Complex.sq_norm]
+  rw [oneQubitPurity]
+  simp only [hn]
+  norm_num [Fintype.sum_sum_type, Fin.sum_univ_succ, PauliMatrix.pauliMatrix,
+    Matrix.trace, Matrix.mul_apply, Complex.normSq_apply, a]
+  ring_nf
+  rw [show Real.sqrt 2 ^ 4 = (Real.sqrt 2 ^ 2) ^ 2 by ring,
+    Real.sq_sqrt (by norm_num)]
+  norm_num
+
 /-- The entangled state `( |00⟩ + |11⟩ ) / √2` has stabilizer purity one. -/
 theorem bellStatePurity :
     stabilizerPurity (n := 2)
@@ -81,6 +92,26 @@ theorem bellStatePurity :
     Matrix.submatrix_apply, Matrix.piProd, Fin.prod_univ_two,
     PauliMatrix.pauliMatrix, finFunctionFinEquiv]
 
+/-- The depth-two brickwork channel uses these four ordered gates on every input. -/
+theorem fourQubitLiteralChannel :
+    let sites : Fin 4 → (Fin 2 ↪ Fin 4) :=
+      ![⟨![0, 1], by decide⟩, ⟨![2, 3], by decide⟩,
+        ⟨![1, 2], by decide⟩, ⟨![3, 0], by decide⟩]
+    let Φ := fun i : Fin 4 => momentOp 4 ((haarProb (2 ^ 2)).map (localGate 2 (sites i)))
+    brickworkMoment 2 4 2 2 = Φ 0 * Φ 1 * Φ 2 * Φ 3 := by
+  intro sites Φ
+  have hs : Fin.append
+      (fun g : Fin 2 => (Function.Embedding.sectR g (Fin 2)).trans
+        (ringPairs 2 0).toEmbedding)
+      (fun g : Fin 2 => (Function.Embedding.sectR g (Fin 2)).trans
+        (ringPairs 2 1).toEmbedding) = sites := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rw [brickworkMoment_two, ← prod_momentOp_append 2 4, hs]
+  simp only [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one]
+  change Φ 0 * (Φ 1 * (Φ 2 * Φ 3)) = _
+  simp only [mul_assoc]
+
 /-- The computed expectation uses these four ordered gates, including the wrap
 gate `(3,0)`. This checks the endpoint's schedule, independently of its scalar value. -/
 theorem fourQubitLiteralSchedule :
@@ -96,9 +127,9 @@ theorem fourQubitLiteralSchedule :
   intro sites U
   have hs : Fin.append
       (fun g : Fin 2 => (Function.Embedding.sectR g (Fin 2)).trans
-        (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).toEmbedding)
+        (ringPairs 2 0).toEmbedding)
       (fun g : Fin 2 => (Function.Embedding.sectR g (Fin 2)).trans
-        ((finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).trans (finRotate 4)).toEmbedding) = sites := by
+        (ringPairs 2 1).toEmbedding) = sites := by
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
   have h := fourQubit_integral_stabilizerPurity_value

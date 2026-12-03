@@ -1,15 +1,17 @@
 # Circuit interface
 
-The circuit library has one construction, `localGate`. Its averages use the core
+The circuit library provides gate placement and periodic brickwork schedules. Its averages use the core
 `momentOp`, whose type is Physlib's `MatrixMap`: a complex-linear map from
 matrices to matrices.
 
 | Construction | Meaning |
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
+| `ringPairs m t` | Ordered disjoint pairs in layer `t` on a ring of `2*m` sites; alternate the unshifted and one-site-shifted matchings. |
+| `brickworkMoment q k m depth` | The `k`-copy channel of `depth` independent Haar layers on that ring. |
 
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
-`LeanHaar.Circuits.Layer` for disjoint-layer laws and Weingarten evaluation.
+`LeanHaar.Circuits.Layer` for disjoint-layer laws, periodic brickwork and Weingarten evaluation.
 
 `localGate` places a physical gate before taking tensor powers: it tensors the
 local gate by identity and reorders coordinates to match the chosen sites.
@@ -144,15 +146,23 @@ Register coordinates use Mathlib's `finFunctionFinEquiv`: site zero is the least
 significant digit. The order inside an embedding matters; a wrapping gate on
 `(3,0)` reads site 3 first.
 
-## Deferred application and checks
+## Four-qubit application and checks
 
-The active four-qubit calculation is in
-[FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean). The older
-matching calculations and their application tests remain in
-[deferred/MagicMonotone](../deferred/MagicMonotone/README.md), outside the active
-build. The [library tests](../test/LeanHaarTest/Circuits.lean) check chronology,
+[FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) evaluates
+`brickworkMoment 2 4 2 2`: local dimension 2, four copies, two gates per layer,
+and two layers. The matchings `ringPairs 2 0` and `ringPairs 2 1` are
+`(0,1)(2,3)` and `(1,2)(3,0)`. The library provides `momentOp_brickwork`
+for the general flattened schedule. FourQubit keeps its literal four-gate
+`Fin.append` schedule, using `momentOp_circuit` and `prod_momentOp_append` to
+identify the integral; `brickworkMoment_two` exposes the two layers for evaluation.
+
+The expected stabilizer purity of `|0000⟩` is **27401/120050**.
+[Application tests](../test/LeanHaarTest/MagicMonotone.lean) check state purity,
+the literal ordered-gate channel and the exact-value theorem's physical schedule.
+The [general circuit tests](../test/LeanHaarTest/Circuits.lean) check chronology,
 placement, independent samples, arbitrary matrix inputs, partial layers and the
-covering formula. They do not assert a circuit-design error bound.
+covering formula. Neither application result asserts a circuit-design error bound.
+The [older vectorized implementation](../deferred/MagicMonotone/README.md) is archived.
 
 `Moment` owns the channel, its Haar laws for continuous unitary homomorphisms,
 and the matrix-view identities above. The three circuit modules specialize this API

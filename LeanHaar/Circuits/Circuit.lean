@@ -36,7 +36,8 @@ theorem momentOp_circuit {s n length : ℕ} (q k : ℕ)
       (List.ofFn fun i => Φ (sites i)).prod :=
   momentOp_pi k _ _ (fun i => (localGate q (sites i)).continuous.measurable)
 
-private theorem continuous_circuit {s n length : ℕ} (q : ℕ)
+/-- The sampled circuit unitary depends continuously on its independently supplied gates. -/
+theorem continuous_circuit {s n length : ℕ} (q : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n)) :
     Continuous (fun samples : Fin length → Matrix.unitaryGroup (Fin (q ^ s)) ℂ =>
       (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod) := by

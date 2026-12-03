@@ -1,7 +1,7 @@
 # Definition summary
 
 Verified against the working tree on 2026-12-03: **33 library modules,
-20 explicit definitions (19 `def`, one `abbrev`, all public), and
+22 explicit definitions (21 `def`, one `abbrev`, all public), and
 6 explicit instances**. Counts exclude the umbrella, deferred and external applications,
 tests, dependencies, commented code, local notation, local `let` bindings and generated declarations.
 
@@ -14,13 +14,13 @@ Implementation history and proposed work belong in review records.
 
 For the core-definition review, exclude `Applications/` and `Examples/`, but include
 reusable moments, circuits and Physlib support: **22 modules,
-9 definitions (all public), and 5 explicit instances**.
+11 definitions (all public), and 5 explicit instances**.
 
 | Scope | Public definitions | Private definitions |
 | --- | ---: | ---: |
 | Root modules and `TensorPower/` | 6 | 0 |
 | `Moments/` | 1 | 0 |
-| `Circuits/` | 1 | 0 |
+| `Circuits/` | 3 | 0 |
 | `ForPhyslib/` | 1 | 0 |
 
 The public names below identify objects in theorem statements or provide a reusable
@@ -291,7 +291,7 @@ model in SnapshotEnsemble is not formally instantiated by this continuous Haar m
 
 ## Reusable circuits
 
-The three modules expose one construction, `localGate`. They support
+The three modules expose `localGate`, `ringPairs` and `brickworkMoment`. They support
 arbitrary register sizes, local dimensions and copy counts; circuit schedules have
 uniform gate arity.
 
@@ -299,7 +299,7 @@ uniform gate arity.
 | --- | --- | --- |
 | [LocalGate](LeanHaar/Circuits/LocalGate.lean) | `localGate` | Public continuous homomorphism `U(qˢ) →ₜ* U(qⁿ)`: after regrouping coordinates, `U ↦ U ⊗ I`. Multiplication supports gate composition, and continuity supports measure pushforwards and Haar-image laws. |
 | [Circuit](LeanHaar/Circuits/Circuit.lean) | — | Sampling, composition and duality laws. Statements bind the per-gate channel as `Φ` and use `(List.ofFn fun i => Φ (sites i)).prod`; neither needs another public definition. |
-| [Layer](LeanHaar/Circuits/Layer.lean) | — | Disjoint-gate laws, factorization of layer copy permutations over sites, and the covering-layer Weingarten formula. |
+| [Layer](LeanHaar/Circuits/Layer.lean) | `ringPairs`, `brickworkMoment` | `ringPairs m t : Fin m × Fin 2 ≃ Fin (2*m)` specifies an ordered periodic matching. `brickworkMoment q k m depth` composes its independent Haar layers as a `MatrixMap` on `k` copies. Basic composition and sampling laws support both MagicMonotone and the downstream brickwork-design proofs. The module also owns disjoint-layer laws, copy-permutation factorization and the covering-layer Weingarten formula. |
 
 For configurations `x,y`, `localGate` has entry
 `U[x restricted to sites, y restricted to sites]` when their complementary coordinates
@@ -336,8 +336,9 @@ interpretation additionally requires a probability measure.
 definitions or instances. It specializes to `|0000⟩`, four independent Haar `U(4)`
 gates, and layers `(0,1)(2,3)` followed by `(1,2)(3,0)`. One theorem identifies
 the sample integral with the composed fourth-moment channels; another expands
-those channels using `K4.wgVal 4`. Placements, permutations and the Pauli observable
-are local bindings. The four independent Haar gates send `|0000⟩` to a state with
+`brickworkMoment 2 4 2 2` using `K4.wgVal 4`. The matchings are
+`ringPairs 2 0` and `ringPairs 2 1`; permutations and the Pauli observable remain
+local bindings. The four independent Haar gates send `|0000⟩` to a state with
 expected stabilizer purity **27401/120050**, proved by trace factorization and
 kernel-checked permutation sums. No logarithmic entropy or convergence theorem is asserted.
 

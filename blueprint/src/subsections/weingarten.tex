@@ -22,7 +22,7 @@ in the trace equations below.}
 \end{theorem}
 
 \begin{definition}[Matrix Vectorization]\label{def:endVec}
-  \lean{SchurWeyl.endVec}\leanok
+  \lean{SchurWeyl.matrixVec}\leanok
   {\chat The linear equivalence $\text{endVec}$ sends a complex matrix $X$ to its entries in Euclidean space, in row--column order: $\text{endVec}(X)_{(i,j)}=X_{ij}$. For an abstract operator $O$, we apply it to the computational-basis matrix of $O$; below, $\text{endVec}(O)$ denotes this composition.
   It preserves scalar multiplication and finite sums:
   $\text{endVec}(aO)=a\,\text{endVec}(O)$ and
@@ -30,7 +30,7 @@ in the trace equations below.}
 \end{definition}
 
 \begin{theorem}[The Trace Bridge]\label{thm:inner_endVec_perm_eq_trace}
-  \lean{SchurWeyl.inner_endVec_perm_eq_trace}\uses{def:permAction, def:tensorBasis, def:endVec, thm:permOp_inv_eq_conjTranspose}\leanok
+  \lean{SchurWeyl.inner_matrixVec_perm_eq_trace}\uses{def:permAction, def:tensorBasis, def:endVec, thm:permOp_inv_eq_conjTranspose}\leanok
   The Euclidean inner product of the vectorizations of $V_d(\sigma)$ and $O$ equals the trace of their product:
   \begin{equation}
     \langle \text{endVec}(V_d(\sigma)), \text{endVec}(O) \rangle = \text{Tr}(V_d^\dagger(\sigma) O)
@@ -82,13 +82,13 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 
 {\chat
 \begin{theorem}[Entries of a Vectorized Permutation Operator]\label{thm:endVec_permOp_apply}
-  \lean{SchurWeyl.endVec_permMatrix_apply}\uses{def:endVec, def:permAction, lem:toMatrix_permAction}\leanok
+  \lean{SchurWeyl.matrixVec_permMatrix_apply}\uses{def:endVec, def:permAction, lem:toMatrix_permAction}\leanok
   The entry of $\text{endVec}(V_d(\sigma))$ at the coordinate $(I, J)$ is $1$ if $I = J\circ\sigma^{-1}$ and $0$ otherwise.
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Linear Independence of Vectorized Permutations]\label{thm:linearIndependent_endVec_permOp}
-  \lean{SchurWeyl.linearIndependent_endVec_permMatrix}\uses{def:endVec, def:permAction, thm:endVec_permOp_apply}\leanok
+  \lean{SchurWeyl.linearIndependent_matrixVec_permMatrix}\uses{def:endVec, def:permAction, thm:endVec_permOp_apply}\leanok
   For $k \le d$, the vectorized permutation operators $\text{endVec}(V_d(\sigma))$ are linearly independent.
 \end{theorem}
 
@@ -98,7 +98,7 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
 \end{theorem}
 
 \begin{definition}[Weingarten Gram Matrix]\label{def:weingartenGram}
-  \lean{SchurWeyl.weingartenGram}\uses{def:permAction, def:TensV}\leanok
+  \lean{Matrix.gram}\uses{def:permAction, def:TensV}\leanok
   The Weingarten Gram matrix is defined by $G_{\sigma, \pi} = \text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$.
 \end{definition}
 
@@ -111,27 +111,27 @@ These trace pairings form the right-hand side of the Weingarten system.
 
 {\chat
 \begin{theorem}[Weingarten Gram as Vectorized Gram]\label{thm:weingartenGram_eq_gram}
-  \lean{SchurWeyl.weingartenGram_eq_gram}\uses{def:weingartenGram, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
+  \lean{SchurWeyl.gram_permMatrix_eq_trace}\uses{def:weingartenGram, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
   The Weingarten Gram matrix is the Gram matrix of vectorized permutation operators.
 \end{theorem}
 } % end revision color
 
 {\chat
 \begin{theorem}[Counting Formula for Gram Entries]\label{thm:weingartenGram_eq_card}
-  \lean{SchurWeyl.weingartenGram_eq_card}\uses{def:weingartenGram, thm:endVec_permOp_apply, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
+  \lean{SchurWeyl.gram_permMatrix_eq_card}\uses{def:weingartenGram, thm:endVec_permOp_apply, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
   The entry $\text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$ equals the number of index functions $J:[k]\to[d]$ satisfying $J\circ\sigma^{-1}=J\circ\pi^{-1}$.
 \end{theorem}
 } % end revision color
 
 {\chat
 \begin{theorem}[Diagonal of the Weingarten Gram Matrix]\label{thm:weingartenGram_apply_self}
-  \lean{SchurWeyl.weingartenGram_apply_self}\uses{def:weingartenGram, thm:weingartenGram_eq_card}\leanok
+  \lean{SchurWeyl.gram_permMatrix_apply_self}\uses{def:weingartenGram, thm:weingartenGram_eq_card}\leanok
   The diagonal entries of the Weingarten Gram matrix equal $d^k$.
 \end{theorem}
 } % end revision color
 
 \begin{theorem}[Invertibility of Weingarten Gram Matrix]\label{thm:weingartenGram_det_ne_zero}
-  \lean{SchurWeyl.weingartenGram_det_ne_zero}\uses{def:weingartenGram, thm:weingartenGram_eq_gram, thm:linearIndependent_endVec_permOp}\leanok
+  \lean{SchurWeyl.det_gram_permMatrix_ne_zero}\uses{def:weingartenGram, thm:weingartenGram_eq_gram, thm:linearIndependent_endVec_permOp}\leanok
   For $k \le d$, the Weingarten Gram matrix is invertible.
 \end{theorem}
 
@@ -167,17 +167,17 @@ We define the normalized Haar measure on the unitary group and use it to define 
 \end{theorem}
 
 \begin{theorem}[Second Countability of Matrix Space]\label{thm:instSecondCountableMatrix}
-  \lean{SchurWeyl.instSecondCountableMatrix}\leanok
+  \lean{TopologicalSpace.instSecondCountableTopologyForallOfCountable}\leanok
   The space of $d \times d$ complex matrices has second countable topology.
 \end{theorem}
 
 \begin{theorem}[Measurable Space Instance of Unitary Group]\label{thm:instMeasurableSpaceUnitaryGroup}
-  \lean{SchurWeyl.instMeasurableSpaceUnitaryGroup}\leanok
+  \lean{Subtype.instMeasurableSpace}\leanok
   The unitary group $U(d)$ carries the Borel $\sigma$-algebra.
 \end{theorem}
 
 \begin{theorem}[Borel Space Instance of Unitary Group]\label{thm:instBorelSpaceUnitaryGroup}
-  \lean{SchurWeyl.instBorelSpaceUnitaryGroup}\leanok
+  \lean{Subtype.borelSpace}\leanok
   The unitary group $U(d)$ is a Borel space.
 \end{theorem}
 
@@ -194,7 +194,7 @@ We define the normalized Haar measure on the unitary group and use it to define 
 
 {\chat
 \begin{theorem}[Haar Structure of the Probability Measure]\label{thm:instIsHaarMeasureHaarProb}
-  \lean{SchurWeyl.instIsHaarMeasureHaarProb}\uses{def:haarProb}\leanok
+  \lean{MeasureTheory.Measure.isHaarMeasure_haarMeasure}\uses{def:haarProb}\leanok
   The normalized measure $\mu_H$ is a Haar measure. Its left invariance follows from this structure; Mathlib also supplies inner regularity on the compact unitary group.
 \end{theorem}
 } % end revision color
@@ -369,7 +369,7 @@ The following abstract argument extends commutation from unitary tensor powers t
 \end{theorem}
 
 \begin{theorem}[Gram Entries as Matrix Trace Pairings]\label{thm:weingartenGram_eq_trace_permMatrix}
-  \lean{SchurWeyl.weingartenGram_eq_trace_permMatrix}\uses{def:weingartenGram, thm:permOp_inv_eq_conjTranspose, lem:toMatrix_permAction}\leanok
+  \lean{SchurWeyl.gram_permMatrix_eq_trace}\uses{def:weingartenGram, thm:permOp_inv_eq_conjTranspose, lem:toMatrix_permAction}\leanok
   The same Weingarten Gram matrix satisfies
   $G_{\sigma,\pi}=\operatorname{Tr}(P_{\sigma^{-1}}P_\pi)$.
 \end{theorem}

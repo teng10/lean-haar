@@ -140,9 +140,9 @@ QML cost, gradient, state-estimator or circuit definition.
 
 The public construction `localGate` places gates for general circuit calculations.
 Circuit averages are products of the core `momentOp`, with local bindings in statements.
-Open and periodic circuits share `openLayer` and `ringPairs` with the downstream
-brickwork-design library.
-A schedule is a finite family of ordered site embeddings. Mathematical
+Boundary geometry is given by `openLayer`, a list of ordered site pairs, and
+`ringPairs`, a covering equivalence. A gate schedule is a finite family of ordered
+site embeddings; pair lists must be converted to these placements. Mathematical
 laws are kept with their objects and the covering-layer result.
 
 ```mermaid
@@ -156,7 +156,7 @@ flowchart TD
 | --- | --- | --- |
 | [LocalGate](../LeanHaar/Circuits/LocalGate.lean) | Extends an ordered local unitary by identity, using Mathlib to preserve unitarity. | Gives the physical gate and its matrix entries without a separate register-coordinate API. |
 | [Circuit](../LeanHaar/Circuits/Circuit.lean) | Proves product-measure semantics, append and trace-dual reversal for products of local `momentOp` channels. Channel properties come from `Moment` directly. | Every gate occurrence receives an independent sample, including repeated supports. |
-| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws, factors layer copy permutations over sites, and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. Defines periodic matchings `ringPairs` and their open-boundary restriction `openLayer`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`, while `layerPerm_eq_sitePiProd` holds for every `k`. |
+| [Layer](../LeanHaar/Circuits/Layer.lean) | Proves disjoint-gate laws, factors layer copy permutations over sites, and evaluates covering layers from `Fin m × Fin s ≃ Fin n`. Defines periodic matchings `ringPairs` and the direct open-boundary pair list `openLayer`. | Shares the Weingarten calculation across geometries, with gate permutation matrices bound locally as `P`; the expansion requires `k ≤ q ^ s`, while `layerPerm_eq_sitePiProd` holds for every `k`. |
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula
 requires a partition and the stable-range bound. The physical product applying A

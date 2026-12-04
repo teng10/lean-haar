@@ -8,16 +8,19 @@ matrices to matrices.
 | --- | --- |
 | `localGate q sites U` | Act by `U` on an ordered block of sites and by identity elsewhere. |
 | `ringPairs m t` | Ordered disjoint pairs in layer `t` on a ring of `2*m` sites; alternate the unshifted and one-site-shifted matchings. |
-| `openLayer m t` | The same ordered pairs without the wrapping pair: `m` gates in even layers, `m-1` in odd layers. |
+| `openLayer m t` | A list of ordered site pairs: `m` adjacent pairs in even layers, `m-1` in odd layers, without the wrap. |
 
 Import `LeanHaar.Circuits.Circuit` for placement and averaging, or
 `LeanHaar.Circuits.Layer` for disjoint-layer laws, boundary geometry and Weingarten evaluation.
 
 Both geometries concern sites only, independently of the gate distribution and
-copy count. `ofFn_openLayer_eq_take` identifies the open gate list with the
+copy count. `openLayer_eq_take` identifies the open gate list with the
 appropriate prefix of the periodic list. For four sites, the first layer is
 `(0,1),(2,3)` in either geometry; the next is `(1,2),(3,0)` on the ring and
-`(1,2)` on the open chain. Channels use local products of `momentOp` below.
+`(1,2)` on the open chain. The open layer stores pairs of bounded site indices;
+`localGate` accepts site embeddings, so constructing gates from this list requires
+converting each pair to an embedding with distinct endpoints. Channels use local
+products of `momentOp` below.
 
 `localGate` places a physical gate before taking tensor powers: it tensors the
 local gate by identity and reorders coordinates to match the chosen sites.

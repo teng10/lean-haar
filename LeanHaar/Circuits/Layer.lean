@@ -427,29 +427,60 @@ def ringPairs (m t : ℕ) : Fin m × Fin 2 ≃ Fin (2 * m) :=
 /-- The gates of matching layer `t` in the open chain, as a prefix of the
 periodic matching: all `m` pairs when `t` is even, and the first `m - 1` pairs,
 without the wrap pair, when `t` is odd. -/
-def openLayer (m t : ℕ) : Fin (if t % 2 = 0 then m else m - 1) → (Fin 2 ↪ Fin (2 * m)) :=
-  fun g => (Function.Embedding.sectR (Fin.castLE (by split_ifs <;> omega) g) (Fin 2)).trans
-    (ringPairs m t).toEmbedding
+-- def openLayer (m t : ℕ) : Fin (if t % 2 = 0 then m else m - 1) → (Fin 2 ↪ Fin (2 * m)) :=
+--   fun g => (Function.Embedding.sectR (Fin.castLE (by split_ifs <;> omega) g) (Fin 2)).trans
+--     (ringPairs m t).toEmbedding
+
+def openLayer (m t: ℕ) : List (Fin (2 * m) × Fin (2 * m)) :=
+  if t % 2 = 0 then
+    List.ofFn (fun site: Fin m => (⟨2 * site.val, by omega⟩, ⟨2 * site.val + 1, by omega⟩))
+  else
+    List.ofFn (fun site: Fin (m - 1) => (⟨2 * site.val + 1, by omega⟩, ⟨2 * (site.val + 1), by omega⟩))
 
 
 /-- The gates of one open layer have pairwise disjoint supports. -/
 theorem openLayer_pairwise_disjoint (m t : ℕ) :
-    Pairwise fun g h => Disjoint (Set.range (openLayer m t g)) (Set.range (openLayer m t h)) :=
-  fun _ _ hgh => pairwise_disjoint_sites (ringPairs m t) ((Fin.castLE_injective _).ne hgh)
+    (openLayer m t).Pairwise fun p q =>
+      Disjoint ({p.1, p.2} : Set (Fin (2 * m))) {q.1, q.2} := by
+  unfold openLayer
+  split_ifs
+  all_goals
+    rw [List.pairwise_ofFn]
+    intro i j hij
+    simp only [Set.disjoint_insert_left, Set.mem_insert_iff, Set.mem_singleton_iff,
+      Set.disjoint_singleton_left, Fin.ext_iff]
+    omega
 
 /-- An open layer is the periodic matching with the wrapping gate omitted
 when the layer is shifted. -/
-theorem ofFn_openLayer_eq_take (m t : ℕ) :
-    List.ofFn (openLayer m t) =
-      (List.ofFn fun g : Fin m =>
-        (Function.Embedding.sectR g (Fin 2)).trans (ringPairs m t).toEmbedding).take
-          (if t % 2 = 0 then m else m - 1) := by
-  have h : (if t % 2 = 0 then m else m - 1) ≤ m := by
-    split_ifs <;> omega
-  apply List.ext_getElem
-  · simp only [List.length_ofFn, List.length_take, Nat.min_eq_left h]
-  · intro i hi hj
-    simp only [List.getElem_ofFn, List.getElem_take]
-    rfl
+theorem openLayer_eq_take (m t : ℕ) :
+    openLayer m t =
+      (List.ofFn fun g : Fin m => (ringPairs m t (g, 0), ringPairs m t (g, 1))).take
+        (if t % 2 = 0 then m else m - 1) := by
+  unfold openLayer
+  split_ifs with ht
+  · apply List.ext_getElem
+    · simp
+    · intro i hi hj
+      simp only [List.getElem_ofFn, List.getElem_take]
+      apply Prod.ext <;> apply Fin.ext
+      all_goals simp [ringPairs, ht, finProdFinEquiv_apply_val]
+      all_goals omega
+  · have ht1 : t % 2 = 1 := by omega
+    apply List.ext_getElem
+    · simp
+    · intro i hi hj
+      have hi' : i < m - 1 := by simpa using hi
+      simp only [List.getElem_ofFn, List.getElem_take]
+      apply Prod.ext <;> apply Fin.ext
+      all_goals
+        simp only [ringPairs, ht1, pow_one, Equiv.trans_apply]
+        rw [finRotate_apply, Fin.val_add_one_of_lt' (by
+          simp only [finCongr_apply, Fin.val_cast, finProdFinEquiv_apply_val,
+            Fin.val_zero, Fin.val_one]
+          omega)]
+        simp only [finCongr_apply, Fin.val_cast, finProdFinEquiv_apply_val,
+          Fin.val_zero, Fin.val_one]
+        omega
 
 end SchurWeyl.Circuits

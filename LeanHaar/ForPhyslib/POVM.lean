@@ -25,28 +25,29 @@ namespace POVM
 Its effects are `U† |b⟩⟨b| U`. -/
 def unitaryBasis {d : Type*} [Fintype d] [DecidableEq d]
     (U : Matrix.unitaryGroup d ℂ) : POVM d d where
-  mats b := HermitianMat.conj ((U : Matrix d d ℂ).conjTranspose)
-    ⟨Matrix.single b b 1, by
-      change (Matrix.single b b (1 : ℂ)).IsHermitian
-      simp [Matrix.IsHermitian]⟩
-  nonneg b := HermitianMat.conj_nonneg _ (HermitianMat.zero_le_iff.mpr
-    ((Matrix.PosSemidef.stdBasisMatrix_iff_eq b b (zero_lt_one' ℂ)).2 rfl))
+  mats b := (MState.pure (Ket.basis b)).M.conj (star U : Matrix d d ℂ)
+  nonneg b := HermitianMat.conj_nonneg _ (MState.pure (Ket.basis b)).nonneg
   normalized := by
-    apply HermitianMat.ext
-    simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_one]
-    change ∑ i, (U : Matrix d d ℂ).conjTranspose * Matrix.single i i 1 *
-      (U : Matrix d d ℂ).conjTranspose.conjTranspose = 1
-    rw [Matrix.conjTranspose_conjTranspose, ← Finset.sum_mul, ← Finset.mul_sum,
-      Matrix.sum_single_one, Matrix.mul_one]
-    exact U.prop.1
+    rw [← map_sum]
+    have hsum : ∑ b : d, (MState.pure (Ket.basis b)).M = 1 := by
+      apply HermitianMat.ext
+      simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_one, MState.mat_M]
+      ext i j
+      simp [Matrix.sum_apply, MState.pure_apply, Ket.basis, Ket.apply, Matrix.one_apply, eq_comm]
+    rw [hsum]
+    exact HermitianMat.conj_one_unitary (star U)
 
 /-- The matrix of a rotated-basis effect is `U† |b⟩⟨b| U`. -/
 @[simp] theorem unitaryBasis_mats_mat {d : Type*} [Fintype d] [DecidableEq d]
     (U : Matrix.unitaryGroup d ℂ) (b : d) :
     ((unitaryBasis U).mats b).mat =
       star (U : Matrix d d ℂ) * Matrix.single b b 1 * (U : Matrix d d ℂ) := by
-  simp [unitaryBasis, Matrix.star_eq_conjTranspose]
-  exact (HermitianMat.conj_apply_mat _ _).trans (by simp)
+  have hp : (MState.pure (Ket.basis b)).m = Matrix.single b b 1 := by
+    ext i j
+    by_cases hbi : b = i <;> by_cases hbj : b = j <;>
+      simp [MState.pure_apply, Ket.basis, Ket.apply, Matrix.single, hbi, hbj]
+  simp only [unitaryBasis, HermitianMat.conj_apply_mat, MState.mat_M, hp,
+    Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
 
 /-- The effects of the rotated-basis measurement depend continuously on the unitary. -/
 theorem continuous_unitaryBasis_mats {d : Type*} [Fintype d] [DecidableEq d] (b : d) :

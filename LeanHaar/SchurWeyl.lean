@@ -42,18 +42,9 @@ variable {d k : ℕ}
 /-- The span of the permutation operators is contained in the diagonal centralizer
 (easy direction of Schur-Weyl). -/
 theorem span_permImage_subset_centralizer_diagImage :
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
-      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) ⊆
-    (Set.range (diagAction d k)).centralizer := by
-  have hc : Set.range (permOp (k := k) d) ⊆
-      ↑(Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule := by
-    intro x hx
-    simp only [Subalgebra.mem_toSubmodule, SetLike.mem_coe, Subalgebra.mem_centralizer_iff]
-    exact permImage_subset_centralizer_diagImage hx
-  intro x hx
-  have hx' := Submodule.span_le.mpr hc hx
-  simp only [Subalgebra.mem_toSubmodule, Subalgebra.mem_centralizer_iff] at hx'
-  exact hx'
+    Submodule.span ℂ (Set.range (permOp (k := k) d)) ≤
+      (Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule :=
+  Submodule.span_le.mpr permImage_subset_centralizer_diagImage
 
 /-! ### Hard direction -/
 
@@ -62,23 +53,15 @@ The polynomial description of the permutation centralizer places an operator
 commuting with the diagonal operators in the double centralizer of the permutation span;
 the double-centralizer theorem then places it in the permutation span itself. -/
 theorem centralizer_diagImage_subset_span_permImage :
-    (Set.range (diagAction d k)).centralizer ⊆
-    (↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) :
-      Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) := by
+    (Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule ≤
+      Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   intro X hX
-  have hX_in_A'' : X ∈
-      ((↑(Submodule.span ℂ (Set.range (permOp (k := k) d))) : Set _).centralizer).centralizer := by
-    intro Y hY
-    have hY' : Y ∈ (Set.range (permOp (k := k) d)).centralizer := by
-      intro z hz; exact hY z (Submodule.subset_span hz)
-    have hY_diag := centralizer_permImage_subset_span_diagImage hY'
-    revert hY_diag
-    apply Submodule.span_induction
-    · intro y hy; obtain ⟨g, rfl⟩ := hy; exact hX _ ⟨g, rfl⟩
-    · simp
-    · intro a b _ _ ha hb; simp [mul_add, add_mul, ha, hb]
-    · intro c a _ ha; simp [ha]
-  exact double_centralizer_permImage hX_in_A''
+  apply double_centralizer_permImage
+  intro Y hY
+  have hY' : Y ∈ (Set.range (permOp (k := k) d)).centralizer :=
+    Set.centralizer_subset Submodule.subset_span hY
+  exact Commute.span_left (R := ℂ) hX Y
+    (centralizer_permImage_subset_span_diagImage hY')
 
 /-! ### Main theorem -/
 

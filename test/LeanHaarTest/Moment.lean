@@ -29,9 +29,9 @@ private def flip : Matrix.unitaryGroup (Fin 2) ℂ :=
       norm_num [Matrix.mul_apply, Fin.sum_univ_two]⟩
 
 private theorem diracTensorOne (U : Matrix.unitaryGroup (Fin 2) ℂ)
-    (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    momentOp 1 (Measure.dirac U) (Matrix.piProd fun _ : Fin 1 => X) =
-      Matrix.piProd fun _ : Fin 1 => star (U : Matrix (Fin 2) (Fin 2) ℂ) * X *
+    (O : Matrix (Fin 2) (Fin 2) ℂ) :
+    momentOp 1 (Measure.dirac U) (Matrix.piProd fun _ : Fin 1 => O) =
+      Matrix.piProd fun _ : Fin 1 => star (U : Matrix (Fin 2) (Fin 2) ℂ) * O *
         (U : Matrix (Fin 2) (Fin 2) ℂ) := by
   ext I J
   rw [momentOp_apply, integral_dirac, ← Matrix.piProd_mul, ← Matrix.piProd_mul]
@@ -46,11 +46,11 @@ local notation:max "G[" d ", " k "]" =>
 
 /-- The Haar formula retains all dimensions and its full permutation coefficient system. -/
 theorem haarMomentCoefficients {d k : ℕ}
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp k (haarProb d) X = ∑ π, c π • P[d] π ∧
-      ∀ σ, (P[d] σ⁻¹ * X).trace = ∑ π, c π * G[d, k] σ π :=
-  weingarten_moment_haar k X
+      momentOp k (haarProb d) O = ∑ π, c π • P[d] π ∧
+      ∀ σ, (P[d] σ⁻¹ * O).trace = ∑ π, c π * G[d, k] σ π :=
+  weingarten_moment_haar k O
 
 /-- For a phase gate, the Heisenberg moment and its trace dual have opposite signs on E₀₁. -/
 theorem phaseDualDirection :
@@ -108,9 +108,9 @@ theorem zeroLaw :
 /-- A zero-copy normalized moment is the identity at every base dimension, including zero. -/
 theorem zeroCopies {d : ℕ} (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsProbabilityMeasure μ] : momentOp 0 μ = 1 := by
-  ext X I J
+  ext O I J
   simp [momentOp_apply, Matrix.piProd, Matrix.mul_apply]
-  exact congrArg₂ X (Subsingleton.elim _ _) (Subsingleton.elim _ _)
+  exact congrArg₂ O (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
 /-- An empty schedule has the identity moment without adding normalization assumptions. -/
 theorem emptySchedule :
@@ -123,7 +123,7 @@ theorem emptySchedule :
       Measure.dirac (1 : Matrix.unitaryGroup (Fin 2) ℂ) := by
     simp
   rw [momentOp_congr 2 hμ]
-  ext X I J
+  ext O I J
   rw [momentOp_apply, integral_dirac]
   simp
 
@@ -137,7 +137,7 @@ theorem haarCPComparison {d k : ℕ} (ε : ℝ) (hε : 0 ≤ ε) :
       (momentOp k (haarProb d) - ((1 - ε : ℝ) : ℂ) • momentOp k (haarProb d)) := by
   have heq : momentOp k (haarProb d) - ((1 - ε : ℝ) : ℂ) •
       momentOp k (haarProb d) = (ε : ℂ) • momentOp k (haarProb d) := by
-    ext X I J
+    ext O I J
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, Matrix.sub_apply, Matrix.smul_apply,
       smul_eq_mul, Complex.ofReal_sub, Complex.ofReal_one]
     ring

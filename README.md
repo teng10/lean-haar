@@ -110,7 +110,7 @@ Import `LeanHaar.Applications.ClassicalShadows.Observation59` in place of
 
 The circuit API has one construction, `localGate`; the layer formula binds its permutation matrices locally.
 Circuit averages are local products of the core `momentOp`, using Physlib's `MatrixMap`.
-The Heisenberg convention is `U† X U`: a physical schedule A then B has channel
+The Heisenberg convention is `U† O U`: a physical schedule A then B has channel
 `M_A * M_B`, and `prod_momentOp_append` preserves this order.
 `momentOp_circuit` identifies independent gate sampling with that product;
 `prod_momentOp_apply` and `prod_momentOp_apply_entry` give its integral on arbitrary

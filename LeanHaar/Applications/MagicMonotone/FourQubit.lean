@@ -28,7 +28,7 @@ namespace MagicMonotone
 Weingarten coefficients. The formula holds for every matrix on four copies of
 the register. The trace between the two permutation matrices contracts the layers. -/
 theorem fourQubit_twoLayer_moment
-    (X : Matrix (Fin 4 → Fin (2 ^ 4)) (Fin 4 → Fin (2 ^ 4)) ℂ) :
+    (O : Matrix (Fin 4 → Fin (2 ^ 4)) (Fin 4 → Fin (2 ^ 4)) ℂ) :
     let eA := ringPairs 2 0
     let eB := ringPairs 2 1
     let sites := fun (e : Fin 2 × Fin 2 ≃ Fin 4) (g : Fin 2) =>
@@ -45,11 +45,11 @@ theorem fourQubit_twoLayer_moment
     let w := fun σ π : Fin 2 → Equiv.Perm (Fin 4) =>
       K4.wgVal 4 ((σ 0)⁻¹ * π 0) * K4.wgVal 4 ((σ 1)⁻¹ * π 1)
     (List.ofFn fun g => Φ (sites eA g)).prod
-      ((List.ofFn fun g => Φ (sites eB g)).prod X) =
+      ((List.ofFn fun g => Φ (sites eB g)).prod O) =
       ∑ γ : Fin 2 → Equiv.Perm (Fin 4), ∑ τ : Fin 2 → Equiv.Perm (Fin 4),
         ∑ σ : Fin 2 → Equiv.Perm (Fin 4), ∑ π : Fin 2 → Equiv.Perm (Fin 4),
           (w σ π * w γ τ * ((P eA π)ᴴ * P eB γ).trace *
-            ((P eB τ)ᴴ * X).trace) • P eA σ := by
+            ((P eB τ)ᴴ * O).trace) • P eA σ := by
   intro eA eB sites Φ restrict P w
   have hLayer (e : Fin 2 × Fin 2 ≃ Fin 4)
       (Y : Matrix (Fin 4 → Fin (2 ^ 4)) (Fin 4 → Fin (2 ^ 4)) ℂ) :
@@ -62,7 +62,7 @@ theorem fourQubit_twoLayer_moment
             K4.wgVal 4 (σ⁻¹ * π) := K4.inv_gram_permMatrix_four 4 (by decide) σ π
     simpa only [hG, Fin.prod_univ_two] using
       prod_momentOp_eq_weingarten_sum (k := 4) 2 (by decide) e Y
-  rw [hLayer eB X]
+  rw [hLayer eB O]
   simp only [map_sum, map_smul]
   simp_rw [hLayer eA]
   simp only [Finset.smul_sum, smul_smul]

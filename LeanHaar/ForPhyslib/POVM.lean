@@ -56,8 +56,8 @@ theorem continuous_unitaryBasis_mats {d : Type*} [Fintype d] [DecidableEq d] (b 
   fun_prop
 
 /-- A POVM's outcome probability is the Born trace coefficient. -/
-theorem measure_eq_trace {X d : Type*} [Fintype d] [DecidableEq d]
-    [Fintype X] (E : POVM X d) (ρ : MState d) (x : X) :
+theorem measure_eq_trace {ι d : Type*} [Fintype d] [DecidableEq d]
+    [Fintype ι] (E : POVM ι d) (ρ : MState d) (x : ι) :
     (((E.measure ρ) x : ℝ) : ℂ) = Matrix.trace (ρ.m * (E.mats x).mat) := by
   change ((⟪E.mats x, ρ.M⟫ : ℝ) : ℂ) = _
   calc

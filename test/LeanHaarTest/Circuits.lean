@@ -63,7 +63,7 @@ theorem circuitTransferAdjoint {s n length : ℕ} (q k : ℕ)
         (MatrixMap.toMatrix (List.ofFn fun i => Φ (sites i.rev)).prod) := by
   dsimp only
   ext x
-  obtain ⟨X, rfl⟩ := matrixVec.surjective x
+  obtain ⟨O, rfl⟩ := matrixVec.surjective x
   rw [adjoint_transfer_matrixVec, dual_prod_momentOp, transfer_matrixVec]
   simp only [← momentOp_circuit, momentOp_conjTranspose,
     Matrix.conjTranspose_conjTranspose]
@@ -154,30 +154,30 @@ theorem registerDigitOrder :
 -- The full sampled matrix integral accepts arbitrary inputs under its declared norm scope.
 theorem circuitArbitraryInput {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
-    (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
+    (O : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
-    (List.ofFn fun i => Φ (sites i)).prod X =
+    (List.ofFn fun i => Φ (sites i)).prod O =
       ∫ samples,
         let W := (List.ofFn (fun g => localGate q (sites g) (samples g))).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => W.val)
-        Vᴴ * X * V
+        Vᴴ * O * V
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) :=
-  prod_momentOp_apply q k sites X
+  prod_momentOp_apply q k sites O
 
 -- The same independent ensemble is available directly at each matrix entry.
 theorem circuitMatrixEntries {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
-    (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
+    (O : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
     (i j : Fin k → Fin (q ^ n)) :
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
-    (List.ofFn fun i => Φ (sites i)).prod X i j =
+    (List.ofFn fun i => Φ (sites i)).prod O i j =
       ∫ samples,
         let W := (List.ofFn (fun g => localGate q (sites g) (samples g))).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => W.val)
-        (Vᴴ * X * V) i j
+        (Vᴴ * O * V) i j
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   simpa only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose] using
-    prod_momentOp_apply_entry q k sites X i j
+    prod_momentOp_apply_entry q k sites O i j
 
 /-- `P[d] σ` is the matrix of the copy permutation `σ` on `k` copies of `ℂ^d`. -/
 local notation:max "P[" d "] " σ:max =>
@@ -223,11 +223,11 @@ theorem crossMatchingTrace :
 
 -- Three independent two-qubit gates depolarize every input on the six-qubit register.
 theorem oneCopyMatching
-    (X : Matrix (Fin 1 → Fin 64) (Fin 1 → Fin 64) ℂ) :
+    (O : Matrix (Fin 1 → Fin 64) (Fin 1 → Fin 64) ℂ) :
     let sites := fun g : Fin 3 => (Function.Embedding.sectR g (Fin 2)).trans
       (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).toEmbedding
     let Φ := fun block : Fin 2 ↪ Fin 6 => momentOp 1 ((haarProb (2 ^ 2)).map (localGate 2 block))
-    (List.ofFn fun g => Φ (sites g)).prod X = (X.trace / 64) • 1 := by
+    (List.ofFn fun g => Φ (sites g)).prod O = (O.trace / 64) • 1 := by
   dsimp only
   rw [prod_momentOp_eq_weingarten_sum 2 (by decide)
     (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6), Fintype.sum_unique, Fintype.sum_unique]
@@ -262,7 +262,7 @@ theorem oneCopyMatching
       exact map_one _
     rw [hperm, Matrix.piProd_one, Matrix.submatrix_one restrict hinj]
   change ((∏ _ : Fin 3, G⁻¹ default default) *
-    (Pᴴ * X).trace) • P = (X.trace / 64) • 1
+    (Pᴴ * O).trace) • P = (O.trace / 64) • 1
   rw [hP]
   simp only [hinv, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     Matrix.conjTranspose_one, Matrix.one_mul]
@@ -296,9 +296,9 @@ theorem zeroCopyCircuit {s n length : ℕ} (q : ℕ)
     (List.ofFn fun i => Φ (sites i)).prod = 1 := by
   dsimp only
   rw [← momentOp_circuit]
-  ext X I J
+  ext O I J
   simp [momentOp_apply, Matrix.piProd, Matrix.mul_apply]
-  exact congrArg₂ X (Subsingleton.elim _ _) (Subsingleton.elim _ _)
+  exact congrArg₂ O (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
 /-- The Heisenberg CP lower bound is equivalent to Choi positivity in the Schrödinger picture. -/
 theorem circuitCPComparison {s n length : ℕ} (q k : ℕ)

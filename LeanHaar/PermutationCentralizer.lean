@@ -30,8 +30,8 @@ does not use the double-centralizer theorem and has no restriction on `d` and `k
 
 ## Implementation notes
 
-The proof uses no coordinates. An operator `X` commuting with every `W_σ` equals
-`(k!)⁻¹ • ∑ σ, W_σ X W_σ⁻¹`. In Lean, conjugation uses the equivalence
+The proof uses no coordinates. An operator `O` commuting with every `W_σ` equals
+`(k!)⁻¹ • ∑ σ, W_σ O W_σ⁻¹`. In Lean, conjugation uses the equivalence
 `PiTensorProduct.reindex ℂ _ σ`, whose underlying linear map is `permOp d σ`.
 The symmetrization `Y ↦ ∑ σ, W_σ Y W_σ⁻¹` is linear, so by
 `PiTensorProduct.span_range_map_eq_top` it suffices to evaluate it on the operators `map g`.
@@ -156,18 +156,18 @@ private theorem sum_conj_mem_span_diagImage (Y : Module.End ℂ (⨂[ℂ]^k (Fin
 
 /-- **First Fundamental Theorem**: the permutation centralizer is contained in the diagonal span.
 
-An operator `X` commuting with every `W_σ` equals `(k!)⁻¹ • ∑ σ, W_σ X W_σ⁻¹`, and this
+An operator `O` commuting with every `W_σ` equals `(k!)⁻¹ • ∑ σ, W_σ O W_σ⁻¹`, and this
 symmetrization lies in the span of the diagonal operators. -/
 theorem centralizer_permImage_subset_span_diagImage :
     (Set.range (permOp (k := k) d)).centralizer ⊆
     (↑(Submodule.span ℂ (Set.range (diagAction d k))) :
       Set (Module.End ℂ (⨂[ℂ]^k (Fin d → ℂ)))) := by
-  intro X hX
-  -- A commuting `X` is fixed by each conjugation, so its symmetrization is `k! • X`.
+  intro O hO
+  -- A commuting `O` is fixed by each conjugation, so its symmetrization is `k! • O`.
   have hconj (σ : Equiv.Perm (Fin k)) :
-      (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj X = X :=
-    (LinearEquiv.comp_toLinearMap_symm_eq _ _).2 (Set.mem_centralizer_iff.1 hX _ ⟨σ, rfl⟩)
-  have h := sum_conj_mem_span_diagImage X
+      (PiTensorProduct.reindex ℂ (fun _ : Fin k => Fin d → ℂ) σ).conj O = O :=
+    (LinearEquiv.comp_toLinearMap_symm_eq _ _).2 (Set.mem_centralizer_iff.1 hO _ ⟨σ, rfl⟩)
+  have h := sum_conj_mem_span_diagImage O
   simp only [hconj, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ] at h
   exact (Submodule.smul_mem_iff _ (Nat.cast_ne_zero.2 Finset.univ_nonempty.card_ne_zero)).1 h
 

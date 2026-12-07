@@ -17,12 +17,12 @@ It provides:
   property of the Weingarten coefficients, so this validates the numbers used in the notebook.
 
 * **(Part 2)** the fourth moment operator itself (`k4_moment`): for `4 ≤ d`,
-  `momentOp 4 (haarProb d) X = ∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ X)) Pπ`.
+  `momentOp 4 (haarProb d) O = ∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ O)) Pπ`.
   The input is an arbitrary matrix on four copies; the coefficients are written directly
   in the statement, using the inverse-Gram formula.
 
-As in the notebook, `k4_moment` keeps all `24` traces `Tr(Pσ⁻¹ X)` distinct.
-For a general matrix `X`, these traces need not agree within a conjugacy class.
+As in the notebook, `k4_moment` keeps all `24` traces `Tr(Pσ⁻¹ O)` distinct.
+For a general matrix `O`, these traces need not agree within a conjugacy class.
 Using one trace value per cycle type requires constancy on each conjugacy class.
 
 ## The Weingarten values (Part 1)
@@ -438,14 +438,14 @@ theorem inv_gram_permMatrix_four (d : ℕ) (hd : 4 ≤ d) (σ π : Equiv.Perm (F
 /-! ### Part 2: the fourth moment -/
 
 /-- For `4 ≤ d`, the fourth Haar moment is the explicit permutation-matrix sum
-`∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ X)) Pπ`. The input `X` is any four-copy matrix;
+`∑π (∑σ Wg(π⁻¹σ) Tr(Pσ⁻¹ O)) Pπ`. The input `O` is any four-copy matrix;
 no tensor-factorization or conjugacy-class symmetry of its trace pairings is assumed. -/
 theorem k4_moment (d : ℕ) (hd : 4 ≤ d)
-    (X : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) :
-    momentOp 4 (haarProb d) X = ∑ π : Equiv.Perm (Fin 4),
+    (O : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) :
+    momentOp 4 (haarProb d) O = ∑ π : Equiv.Perm (Fin 4),
       (∑ σ : Equiv.Perm (Fin 4), wgVal (d : ℂ) (π⁻¹ * σ) *
         ((Matrix.permMatrixHom ((σ⁻¹).arrowCongr (Equiv.refl (Fin d))) :
-          Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) * X).trace) •
+          Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ) * O).trace) •
         Matrix.permMatrixHom (π.arrowCongr (Equiv.refl (Fin d))) := by
   rw [momentOp_haar_eq_sum hd]
   simp only [Matrix.mulVec, dotProduct, inv_gram_permMatrix_four d hd]

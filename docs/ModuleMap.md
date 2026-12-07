@@ -99,7 +99,7 @@ flowchart TD
 | [Haar](../LeanHaar/Haar.lean) | Names normalized Haar measure with the abbreviation `haarProb`, inherits Mathlib’s measurable/Borel structures, and proves its invariance/integrability laws; proves unitary density using the diagonal torus and SVD. | Mathlib-only foundation for averaging and for extending unitary commutation to all tensor-power endomorphisms. |
 | [Moment](../LeanHaar/Moment.lean) | Defines `momentOp` as a Physlib `MatrixMap` (an integral of matrices); proves CP, normalization, convolution, independent sampling, trace duality, pushed-forward Haar laws and Haar Weingarten formulas. | Supplies the single moment operator and its transfer/Choi/adjoint views. The matrix Weingarten theorem follows directly from span membership and preserved permutation trace pairings. Evaluated moments, applications and circuits use this interface. |
 
-`momentOp k μ X` averages `(U†)⊗k X U⊗k`, matching the observable convention
+`momentOp k μ O` averages `(U†)⊗k O U⊗k`, matching the observable convention
 in QML, classical shadows and circuits. The measure instances live with `haarProb`;
 Haar channel laws, including averages through unitary homomorphisms, live in `Moment`.
 
@@ -160,7 +160,7 @@ flowchart TD
 
 Partial or overlapping schedules are valid circuits. Only the covering-layer formula
 requires a partition and the stable-range bound. The physical product applying A
-then B is `B * A`, acting on observables as `X ↦ (B * A)† X (B * A)`.
+then B is `B * A`, acting on observables as `O ↦ (B * A)† O (B * A)`.
 For independent gates, the average composes as `M_A * M_B`. The sampling and
 order identities are proved for arbitrary input matrices. A channel is a linear map
 on matrices; its transfer matrix and Choi matrix are distinct coordinate views,

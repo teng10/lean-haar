@@ -55,12 +55,12 @@ the double-centralizer theorem then places it in the permutation span itself. -/
 theorem centralizer_diagImage_subset_span_permImage :
     (Subalgebra.centralizer ℂ (Set.range (diagAction d k))).toSubmodule ≤
       Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
-  intro X hX
+  intro O hO
   apply double_centralizer_permImage
   intro Y hY
   have hY' : Y ∈ (Set.range (permOp (k := k) d)).centralizer :=
     Set.centralizer_subset Submodule.subset_span hY
-  exact Commute.span_left (R := ℂ) hX Y
+  exact Commute.span_left (R := ℂ) hO Y
     (centralizer_permImage_subset_span_diagImage hY')
 
 /-! ### Main theorem -/

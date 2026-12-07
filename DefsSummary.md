@@ -62,14 +62,14 @@ Source: [Vectorization.lean](LeanHaar/TensorPower/Vectorization.lean).
 | --- | --- | --- |
 | `matrixVec` | Linear equivalence `Matrix m n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (m × n)` for finite row and column types. | Public shared coordinate bridge: the inverse and linearity serve matrix/vector conversion, while the Euclidean inner product lets Gram and adjoint proofs use Hilbert–Schmidt geometry. |
 
-The coordinates satisfy `matrixVec X (i,j) = X i j`, with inner product `Tr(X† Y)`.
+The coordinates satisfy `matrixVec O (i,j) = O i j`, with inner product `Tr(O† Y)`.
 Abstract operators are converted to matrices explicitly before vectorization. Mathlib's `Matrix.vec` uses a
 different ordering, so substitution requires the appropriate reindexing.
 `matrixVec.symm`, `map_sum` and `map_smul` provide the inverse and linearity interface.
 This composes existing Mathlib equivalences; keeping its name fixes the shared
 row–column convention. It vectorizes a matrix, not a channel. In `Moment`,
-`transfer_matrixVec` proves `T(Φ) vec(X) = vec(Φ(X))`, and `choi_conj_matrixVec` proves
-`J(X ↦ K X K†) = vec(K) vec(K)†` in Physlib's Choi convention.
+`transfer_matrixVec` proves `T(Φ) vec(O) = vec(Φ(O))`, and `choi_conj_matrixVec` proves
+`J(O ↦ K O K†) = vec(K) vec(K)†` in Physlib's Choi convention.
 
 ### TensorPower/Swap — 1 definition
 
@@ -130,7 +130,7 @@ Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `momentOp` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
+| `momentOp` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `O ↦ ∫ U, (U†)⊗k O U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
 
 `MatrixMap` is Physlib's complex-linear-map interface, not a new channel type.
 Bundling linearity is used by channel products, trace duality, transfer/Choi views
@@ -184,7 +184,7 @@ Source: [k4Moment.lean](LeanHaar/Moments/k4Moment.lean), namespace `SchurWeyl.K4
 
 Cycle counts, including fixed points, use Mathlib’s `σ.partition.parts.card`.
 `k4_moment` states the matrix permutation sum directly, with coefficients
-`∑σ wgVal d (π⁻¹σ) · Tr(Pσ⁻¹ X)`. Its proof uses the inverse-Gram formula.
+`∑σ wgVal d (π⁻¹σ) · Tr(Pσ⁻¹ O)`. Its proof uses the inverse-Gram formula.
 The complex dimension argument permits polynomial/rational manipulation; natural
 dimensions enter the Haar theorem. Lean division is total; the Haar identity is
 proved under `4 ≤ d`. `Applications/MagicMonotone/FourQubit` uses `wgVal 4`
@@ -243,7 +243,7 @@ The estimator identities locally bind `M := LinearEquiv.ofBijective (measurement
 and `estimate x := Tr(O ∘ M.symm (S x))`.
 
 Observation 58 uses Mathlib's tensor maps directly. Applying the trace functional
-`X ↦ Tr(ρ X)` to the first factor gives the second-moment identity; applying the
+`O ↦ Tr(ρ O)` to the first factor gives the second-moment identity; applying the
 three functionals `Tr(ρ ·)`, `Tr(B ·)`, `Tr(B ·)`, with `B = M⁻¹(O)`, gives the
 third-moment identity. These are tensors of endomorphisms, with no identification
 with operators on a tensor-product state space assumed.

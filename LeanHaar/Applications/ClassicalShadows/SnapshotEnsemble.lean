@@ -82,8 +82,8 @@ theorem trace_comp_invChannel_comm (hM : Function.Bijective (measurementChannel 
       LinearMap.trace 𝕜 V ((LinearEquiv.ofBijective (measurementChannel w S) hM).symm A ∘ₗ B) := by
   let M := LinearEquiv.ofBijective (measurementChannel w S) hM
   change LinearMap.trace 𝕜 V (A ∘ₗ M.symm B) = LinearMap.trace 𝕜 V (M.symm A ∘ₗ B)
-  have hcancel (X : Module.End 𝕜 V) : measurementChannel w S (M.symm X) = X :=
-    M.apply_symm_apply X
+  have hcancel (O : Module.End 𝕜 V) : measurementChannel w S (M.symm O) = O :=
+    M.apply_symm_apply O
   calc
     LinearMap.trace 𝕜 V (A ∘ₗ M.symm B) =
         LinearMap.trace 𝕜 V
@@ -126,7 +126,7 @@ theorem sum_mul_observableEstimator_eq (hM : Function.Bijective (measurementChan
 
 /-! ### Tensor-moment identities (Observation 58) -/
 
-/-- **Observation 58**, first identity: apply `X ↦ Tr(ρ X)` to the first tensor factor
+/-- **Observation 58**, first identity: apply `O ↦ Tr(ρ O)` to the first tensor factor
 of the second snapshot moment to obtain the measurement channel.
 `rTensor` applies the trace functional to that factor; `lid` identifies `𝕜 ⊗ End(V)` with
 `End(V)` by scalar multiplication. -/
@@ -138,11 +138,11 @@ theorem measurementChannel_eq_partialTrace_secondTensorMoment (ρ : Module.End �
 
 /-- The estimator's weighted algebraic square moment is the third snapshot moment
 paired with the three trace functionals `t ρ`, `t B`, `t B`, where
-`t A X = Tr(A X)` and `B = M⁻¹(O)`.
+`t A O′ = Tr(A O′)` and `B = M⁻¹(O)`.
 
 Trace symmetry of the inverse rewrites `Tr(O M⁻¹(Sₓ))` as `Tr(B Sₓ)`.
 The square supplies two factors of `Sₓ`, while the coefficient `wₓ Tr(ρ Sₓ)` supplies
-the third. `TensorProduct.lift` extends the product `t ρ X * t B Y * t B Z`
+the third. `TensorProduct.lift` extends the product `t ρ O′ * t B Y * t B Z`
 from pure tensors to the tensor moment.
 This uses an algebraic square rather than an absolute square and requires no
 positivity or probability normalization. -/
@@ -165,7 +165,7 @@ theorem sum_mul_observableEstimator_sq_eq (hM : Function.Bijective (measurementC
 
 /-- **Observation 58**, second identity: the algebraic estimator square-moment difference
 is the third snapshot moment paired with `t ρ`, `t B`, `t B`, minus `Tr(O ρ)²`, where
-`t A X = Tr(A X)` and `B = M⁻¹(O)`. This is a probabilistic variance only with a
+`t A O′ = Tr(A O′)` and `B = M⁻¹(O)`. This is a probabilistic variance only with a
 normalized outcome law and a real-valued estimator. -/
 theorem observableEstimatorVariance_eq_thirdTensorMoment
     (hM : Function.Bijective (measurementChannel w S)) (ρ O : Module.End 𝕜 V) :

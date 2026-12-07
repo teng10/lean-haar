@@ -67,14 +67,14 @@ theorem prod_momentOp_append {s n l₁ l₂ : ℕ} (q k : ℕ)
 The input is an arbitrary matrix on all copies, with no factorization assumption. -/
 theorem prod_momentOp_apply_entry {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
-    (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
+    (O : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ)
     (I J : Fin k → Fin (q ^ n)) :
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
-    (List.ofFn fun i => Φ (sites i)).prod X I J =
+    (List.ofFn fun i => Φ (sites i)).prod O I J =
       ∫ samples,
         let U := (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => U.val)
-        (Vᴴ * X * V) I J
+        (Vᴴ * O * V) I J
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   dsimp only
   rw [← momentOp_circuit, momentOp_map _ _ _ (continuous_circuit q sites).measurable]
@@ -85,20 +85,20 @@ open scoped Matrix.Norms.L2Operator in
 inputs, as an equality of matrices rather than a vectorized representation. -/
 theorem prod_momentOp_apply {s n length : ℕ} (q k : ℕ)
     (sites : Fin length → (Fin s ↪ Fin n))
-    (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
+    (O : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
-    (List.ofFn fun i => Φ (sites i)).prod X =
+    (List.ofFn fun i => Φ (sites i)).prod O =
       ∫ samples,
         let U := (List.ofFn fun i => localGate q (sites i) (samples i)).reverse.prod
         let V := Matrix.piProd (fun _ : Fin k => U.val)
-        Vᴴ * X * V
+        Vᴴ * O * V
         ∂Measure.pi (fun _ : Fin length => haarProb (q ^ s)) := by
   dsimp only
   have hc : Continuous fun U : Matrix.unitaryGroup (Fin (q ^ n)) ℂ =>
-      (Matrix.piProd (fun _ : Fin k => U.val))ᴴ * X *
+      (Matrix.piProd (fun _ : Fin k => U.val))ᴴ * O *
         Matrix.piProd (fun _ : Fin k => U.val) := by
     simpa only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose] using
-      continuous_conj_tensorPower k X
+      continuous_conj_tensorPower k O
   have hi := (hc.comp (continuous_circuit q sites)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
     (μ := Measure.pi (fun _ : Fin length => haarProb (q ^ s)))

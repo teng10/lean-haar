@@ -19,8 +19,8 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 /-!
 # Matrix moments of unitary ensembles
 
-For a finite measure `μ` on `U(d)`, `momentOp k μ` sends a matrix `X` on
-`k` copies of `ℂᵈ` to `∫ U, (U†)⊗k X U⊗k ∂μ`. Rows and columns are configurations
+For a finite measure `μ` on `U(d)`, `momentOp k μ` sends a matrix `O` on
+`k` copies of `ℂᵈ` to `∫ U, (U†)⊗k O U⊗k ∂μ`. Rows and columns are configurations
 `Fin k → Fin d`. This is a complex-linear `MatrixMap`, defined as an integral of matrices;
 `momentOp_apply` gives its entries.
 The measure need not be normalized. Taking `μ = haarProb d` gives the Haar moment.
@@ -48,14 +48,14 @@ namespace SchurWeyl
 
 variable {d D : ℕ}
 
-/-- Each entry of `U ↦ (U†)⊗k X U⊗k` is continuous on the unitary group. -/
+/-- Each entry of `U ↦ (U†)⊗k O U⊗k` is continuous on the unitary group. -/
 private theorem continuous_momentOp_entry (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
     Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J := by
   have h : Continuous fun U : Matrix (Fin d) (Fin d) ℂ =>
-      ((Matrix.piProd fun _ : Fin k => star U) * X *
+      ((Matrix.piProd fun _ : Fin k => star U) * O *
         Matrix.piProd fun _ : Fin k => U) I J := by
     simp only [Matrix.mul_apply, Matrix.piProd, Matrix.of_apply, Matrix.star_apply]
     fun_prop
@@ -64,57 +64,57 @@ private theorem continuous_momentOp_entry (k : ℕ)
 /-- Every entry of a conjugated matrix is integrable against a finite unitary ensemble. -/
 private theorem integrable_momentOp_entry (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J) μ :=
-  (continuous_momentOp_entry k X I J).integrable_of_hasCompactSupport
+  (continuous_momentOp_entry k O I J).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
-/-- The matrix `(U†)⊗k X U⊗k` depends continuously on `U`. -/
+/-- The matrix `(U†)⊗k O U⊗k` depends continuously on `U`. -/
 theorem continuous_conj_tensorPower (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     Continuous fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) :=
-  continuous_pi fun I => continuous_pi fun J => continuous_momentOp_entry k X I J
+  continuous_pi fun I => continuous_pi fun J => continuous_momentOp_entry k O I J
 
 open scoped Matrix.Norms.L2Operator in
-/-- The matrix `(U†)⊗k X U⊗k` is integrable against a finite unitary ensemble. -/
+/-- The matrix `(U†)⊗k O U⊗k` is integrable against a finite unitary ensemble. -/
 private theorem integrable_conj_tensorPower (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) μ :=
-  (continuous_conj_tensorPower k X).integrable_of_hasCompactSupport
+  (continuous_conj_tensorPower k O).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 open scoped Matrix.Norms.L2Operator in
 /-- The `k`-copy Heisenberg moment of a finite measure `μ` on `U(d)`:
-`X ↦ ∫ U, (U†)⊗k X U⊗k ∂μ`. Rows and columns are configurations `Fin k → Fin d`.
+`O ↦ ∫ U, (U†)⊗k O U⊗k ∂μ`. Rows and columns are configurations `Fin k → Fin d`.
 The integral is Mathlib's integral of matrices, with the L2 operator norm switched on
 for this definition only; `momentOp_apply` gives it entry by entry. -/
 def momentOp (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ where
-  toFun X := ∫ U,
+  toFun O := ∫ U,
     let V := Matrix.piProd (fun _ : Fin k => U.val)
-    Vᴴ * X * V ∂μ
-  map_add' X Y := by
+    Vᴴ * O * V ∂μ
+  map_add' O Y := by
     simp only [Matrix.mul_add, Matrix.add_mul]
     simpa only [Matrix.conjTranspose_piProd, Matrix.star_eq_conjTranspose] using
-      integral_add (integrable_conj_tensorPower k μ X) (integrable_conj_tensorPower k μ Y)
-  map_smul' c X := by
+      integral_add (integrable_conj_tensorPower k μ O) (integrable_conj_tensorPower k μ Y)
+  map_smul' c O := by
     simp only [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
     exact integral_smul c _
 
 open scoped Matrix.Norms.L2Operator in
-/-- The `(I, J)` entry of the moment is the integral of that entry of `(U†)⊗k X U⊗k`. -/
+/-- The `(I, J)` entry of the moment is the integral of that entry of `(U†)⊗k O U⊗k`. -/
 theorem momentOp_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
-    [IsFiniteMeasure μ] (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
+    [IsFiniteMeasure μ] (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (I J : Fin k → Fin d) :
-    momentOp k μ X I J =
-      ∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+    momentOp k μ O I J =
+      ∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := by
   let L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →L[ℂ] ℂ :=
     LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ I J)
@@ -122,22 +122,22 @@ theorem momentOp_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)
     Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose]
   exact
-    (L.integral_comp_comm (integrable_conj_tensorPower k μ X)).symm
+    (L.integral_comp_comm (integrable_conj_tensorPower k μ O)).symm
 
 /-- Every finite unitary-ensemble channel commutes with conjugate transpose,
 including on inputs that are not Hermitian. -/
 theorem momentOp_conjTranspose (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentOp k μ Xᴴ = (momentOp k μ X)ᴴ := by
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    momentOp k μ Oᴴ = (momentOp k μ O)ᴴ := by
   ext I J
   rw [momentOp_apply, Matrix.conjTranspose_apply, momentOp_apply]
   calc
-    _ = ∫ U, star (((Matrix.piProd fun _ : Fin k => star U.val) * X *
+    _ = ∫ U, star (((Matrix.piProd fun _ : Fin k => star U.val) * O *
         Matrix.piProd fun _ : Fin k => U.val) J I) ∂μ := by
       apply integral_congr_ae
       filter_upwards [] with U
-      change _ = (((Matrix.piProd fun _ : Fin k => star U.val) * X *
+      change _ = (((Matrix.piProd fun _ : Fin k => star U.val) * O *
         Matrix.piProd fun _ : Fin k => U.val)ᴴ) I J
       simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
         Matrix.conjTranspose_piProd, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
@@ -147,7 +147,7 @@ theorem momentOp_conjTranspose (k : ℕ)
 theorem momentOp_dirac (k : ℕ) (U : Matrix.unitaryGroup (Fin d) ℂ) :
     momentOp k (Measure.dirac U) =
       MatrixMap.conj ((Matrix.piProd fun _ : Fin k => U.val)ᴴ) := by
-  ext X I J
+  ext O I J
   rw [momentOp_apply, integral_dirac, MatrixMap.conj_apply]
   simp only [Matrix.conjTranspose_piProd, Matrix.conjTranspose_conjTranspose,
     Matrix.star_eq_conjTranspose]
@@ -160,44 +160,44 @@ theorem momentOp_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) �
   rfl
 
 open scoped Matrix.Norms.L2Operator in
-/-- Every scalar linear functional of `U ↦ (U†)⊗k X U⊗k` is integrable for a finite
+/-- Every scalar linear functional of `U ↦ (U†)⊗k O U⊗k` is integrable for a finite
 unitary ensemble. This includes entries, traces, and quadratic forms with fixed vectors. -/
 theorem integrable_linearMap_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →ₗ[ℂ] ℂ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
-      L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+      L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ))) μ :=
-  (LinearMap.toContinuousLinearMap L).integrable_comp (integrable_conj_tensorPower k μ X)
+  (LinearMap.toContinuousLinearMap L).integrable_comp (integrable_conj_tensorPower k μ O)
 
 open scoped Matrix.Norms.L2Operator in
 /-- Scalar linear functionals pass through the ensemble average:
-`L(momentOp k μ X) = ∫ U, L((U†)⊗k X U⊗k) ∂μ`. -/
+`L(momentOp k μ O) = ∫ U, L((U†)⊗k O U⊗k) ∂μ`. -/
 theorem linearMap_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
     (L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →ₗ[ℂ] ℂ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    L (momentOp k μ X) =
-      ∫ U, L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    L (momentOp k μ O) =
+      ∫ U, L ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) ∂μ := by
   simp only [momentOp, LinearMap.coe_mk, AddHom.coe_mk,
     Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose]
   exact
     ((LinearMap.toContinuousLinearMap L).integral_comp_comm
-      (integrable_conj_tensorPower k μ X)).symm
+      (integrable_conj_tensorPower k μ O)).symm
 
 /-- Contracting a moment with `Y` gives the corresponding scalar trace integral:
-`Tr(Y Φμ(X)) = ∫ U, Tr(Y (U†)⊗k X U⊗k) ∂μ`. -/
+`Tr(Y Φμ(O)) = ∫ U, Tr(Y (U†)⊗k O U⊗k) ∂μ`. -/
 theorem trace_mul_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
-    (Y X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    (Y * momentOp k μ X).trace =
-      ∫ U, (Y * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+    (Y O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (Y * momentOp k μ O).trace =
+      ∫ U, (Y * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂μ :=
   linearMap_momentOp k μ
-    ((Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ).comp (LinearMap.mulLeft ℂ Y)) X
+    ((Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ).comp (LinearMap.mulLeft ℂ Y)) O
 
 /-! ## Positivity and normalization -/
 private theorem posSemidef_integral_entries {Ω ι : Type*} [MeasurableSpace Ω]
@@ -235,9 +235,9 @@ theorem momentOp_isCompletelyPositive (k : ℕ)
     (momentOp k μ).IsCompletelyPositive := by
   rw [MatrixMap.choi_PSD_iff_CP_map]
   have hconj (U : Matrix.unitaryGroup (Fin d) ℂ)
-      (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-      MatrixMap.conj (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) X =
-      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+      (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+      MatrixMap.conj (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) O =
+      (Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ) := by
     rw [MatrixMap.conj_apply, Matrix.conjTranspose_piProd]
     simp only [← Matrix.star_eq_conjTranspose, star_star]
@@ -271,16 +271,16 @@ theorem momentOp_one (k : ℕ)
 theorem momentOp_isTracePreserving (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
     (momentOp k μ).IsTracePreserving := by
-  intro X
-  change (Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ) (momentOp k μ X) = _
+  intro O
+  change (Matrix.traceLinearMap (Fin k → Fin d) ℂ ℂ) (momentOp k μ O) = _
   rw [linearMap_momentOp]
   have h (U : Matrix.unitaryGroup (Fin d) ℂ) :
-      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)).trace = X.trace := by
+      ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
+        Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)).trace = O.trace := by
     rw [Matrix.trace_mul_cycle, ← Matrix.piProd_mul]
     simp only [Unitary.mul_star_self_of_mem U.prop, Matrix.piProd_one, Matrix.one_mul]
-  change (∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-    Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)).trace ∂μ) = X.trace
+  change (∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
+    Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)).trace ∂μ) = O.trace
   simp only [h]
   simp
 
@@ -305,15 +305,15 @@ theorem momentOp_permMatrix (k : ℕ)
 /-- The moment of a normalized ensemble preserves every trace against a copy permutation. -/
 theorem trace_permMatrix_mul_momentOp (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
-    (σ : Equiv.Perm (Fin k)) (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * momentOp k μ X).trace =
-      (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * X).trace := by
+    (σ : Equiv.Perm (Fin k)) (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * momentOp k μ O).trace =
+      (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * O).trace := by
   rw [trace_mul_momentOp]
   have h (U : Matrix.unitaryGroup (Fin d) ℂ) :
       (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) *
-        ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+        ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
           Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ))).trace =
-      (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * X).trace := by
+      (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) * O).trace := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
       (permMatrix_commute_piProd σ (star (U : Matrix (Fin d) (Fin d) ℂ))).eq,
       Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.piProd_mul]
@@ -326,35 +326,35 @@ theorem trace_permMatrix_mul_momentOp (k : ℕ)
 /-- A change of sampling variables is the pushforward law of the unitary ensemble. -/
 theorem momentOp_map {α : Type*} [MeasurableSpace α] (k : ℕ) (μ : Measure α)
     [IsFiniteMeasure μ] (f : α → Matrix.unitaryGroup (Fin d) ℂ) (hf : Measurable f)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
-    momentOp k (μ.map f) X I J =
-      ∫ a, ((Matrix.piProd fun _ : Fin k => star (f a : Matrix (Fin d) (Fin d) ℂ)) * X *
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
+    momentOp k (μ.map f) O I J =
+      ∫ a, ((Matrix.piProd fun _ : Fin k => star (f a : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (f a : Matrix (Fin d) (Fin d) ℂ)) I J ∂μ := by
   rw [momentOp_apply, integral_map hf.aemeasurable
-    (continuous_momentOp_entry k X I J).aestronglyMeasurable]
+    (continuous_momentOp_entry k O I J).aestronglyMeasurable]
 
 private theorem mul_momentOp_mul (k : ℕ)
     (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
-    (A X B : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
-    (A * momentOp k μ X * B) I J =
-      ∫ U, (A * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * X *
+    (A O B : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
+    (A * momentOp k μ O * B) I J =
+      ∫ U, (A * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
         Matrix.piProd fun _ : Fin k => (U : Matrix (Fin d) (Fin d) ℂ)) * B) I J ∂μ :=
   linearMap_momentOp k μ
     (((LinearMap.proj J).comp (LinearMap.proj I)).comp
-      ((LinearMap.mulRight ℂ B).comp (LinearMap.mulLeft ℂ A))) X
+      ((LinearMap.mulRight ℂ B).comp (LinearMap.mulLeft ℂ A))) O
 
 /-- Heisenberg moments reverse convolution: the law of `U V` has moment `Φν ∘ Φμ`. -/
 theorem momentOp_mconv (k : ℕ) (μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ))
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     momentOp k (μ ∗ₘ ν) = momentOp k ν * momentOp k μ := by
-  refine LinearMap.ext fun X => ?_
+  refine LinearMap.ext fun O => ?_
   have hcomp : ∀ x y : Matrix.unitaryGroup (Fin d) ℂ,
       (Matrix.piProd fun _ : Fin k => star (y : Matrix (Fin d) (Fin d) ℂ)) *
-          ((Matrix.piProd fun _ : Fin k => star (x : Matrix (Fin d) (Fin d) ℂ)) * X *
+          ((Matrix.piProd fun _ : Fin k => star (x : Matrix (Fin d) (Fin d) ℂ)) * O *
             Matrix.piProd fun _ : Fin k => (x : Matrix (Fin d) (Fin d) ℂ)) *
           (Matrix.piProd fun _ : Fin k => (y : Matrix (Fin d) (Fin d) ℂ)) =
         (Matrix.piProd fun _ : Fin k =>
-            star ((x * y : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) * X *
+            star ((x * y : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) * O *
           Matrix.piProd fun _ : Fin k =>
             ((x * y : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) := by
     intro x y
@@ -364,15 +364,15 @@ theorem momentOp_mconv (k : ℕ) (μ ν : Measure (Matrix.unitaryGroup (Fin d) �
   have hint : Integrable
       (fun p : Matrix.unitaryGroup (Fin d) ℂ × Matrix.unitaryGroup (Fin d) ℂ =>
         ((Matrix.piProd fun _ : Fin k =>
-            star ((p.1 * p.2 : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) * X *
+            star ((p.1 * p.2 : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) * O *
           Matrix.piProd fun _ : Fin k =>
             ((p.1 * p.2 : Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)) I J)
       (μ.prod ν) :=
-    ((continuous_momentOp_entry k X I J).comp continuous_mul).integrable_of_hasCompactSupport
+    ((continuous_momentOp_entry k O I J).comp continuous_mul).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   rw [Module.End.mul_apply, momentOp_apply k ν, momentOp_apply k (μ ∗ₘ ν)]
   simp_rw [mul_momentOp_mul, hcomp]
-  rw [integral_mconv (integrable_momentOp_entry k (μ ∗ₘ ν) X I J)]
+  rw [integral_mconv (integrable_momentOp_entry k (μ ∗ₘ ν) O I J)]
   exact integral_integral_swap hint
 
 section IndependentSamples
@@ -432,7 +432,7 @@ private theorem momentOp_pi_id (k : ℕ) {n : ℕ}
       simp
     rw [momentOp_congr k hμ]
     simp only [List.ofFn_zero, List.prod_nil]
-    ext X I J
+    ext O I J
     rw [momentOp_apply, integral_dirac]
     simp
   | succ n ih =>
@@ -498,15 +498,15 @@ theorem momentOp_haar_idempotent (k : ℕ) :
     momentOp k (haarProb d) * momentOp k (haarProb d) =
       momentOp k (haarProb d) := momentOp_mul_haar k (haarProb d)
 
-/-- Haar conjugation invariance: `W^{†⊗k} M_H(X) W^{⊗k} = M_H(X)`. -/
+/-- Haar conjugation invariance: `W^{†⊗k} M_H(O) W^{⊗k} = M_H(O)`. -/
 theorem momentOp_haar_conj (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
     (Matrix.piProd fun _ : Fin k => star (W : Matrix (Fin d) (Fin d) ℂ)) *
-        momentOp k (haarProb d) X *
+        momentOp k (haarProb d) O *
         (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) =
-      momentOp k (haarProb d) X := by
-  have h := congrArg (fun Φ : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ => Φ X)
+      momentOp k (haarProb d) O := by
+  have h := congrArg (fun Φ : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ => Φ O)
     (momentOp_mul_haar k (Measure.dirac W))
   rw [momentOp_dirac] at h
   simpa only [Module.End.mul_apply, MatrixMap.conj_apply, Matrix.conjTranspose_piProd,
@@ -514,43 +514,43 @@ theorem momentOp_haar_conj (k : ℕ)
 
 /-- The Haar moment commutes with every unitary tensor power. -/
 theorem momentOp_haar_comm (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (W : Matrix.unitaryGroup (Fin d) ℂ) :
-    momentOp k (haarProb d) X *
+    momentOp k (haarProb d) O *
         (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) =
       (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) *
-        momentOp k (haarProb d) X := by
+        momentOp k (haarProb d) O := by
   have hunit : (Matrix.piProd fun _ : Fin k => (W : Matrix (Fin d) (Fin d) ℂ)) *
       (Matrix.piProd fun _ : Fin k => star (W : Matrix (Fin d) (Fin d) ℂ)) = 1 := by
     rw [← Matrix.piProd_mul]
     simp only [Matrix.mem_unitaryGroup_iff.mp W.2, Matrix.piProd_one]
-  conv_rhs => rw [← momentOp_haar_conj k X W]
+  conv_rhs => rw [← momentOp_haar_conj k O W]
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hunit, Matrix.one_mul]
 
 local notation "b[" d "," k "]" =>
   Basis.piTensorProduct (fun (_ : Fin k) => Pi.basisFun ℂ (Fin d))
 
 private theorem toLin_momentOp_haar_mem_span (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    Matrix.toLin b[d, k] b[d, k] (momentOp k (haarProb d) X) ∈
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    Matrix.toLin b[d, k] b[d, k] (momentOp k (haarProb d) O) ∈
       Submodule.span ℂ (Set.range (permOp (k := k) d)) := by
   refine schur_weyl.le (mem_centralizer_of_comm_unitary _ fun W => ?_)
   apply (LinearMap.toMatrix b[d, k] b[d, k]).injective
   rw [LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k],
     LinearMap.toMatrix_comp b[d, k] b[d, k] b[d, k],
     LinearMap.toMatrix_toLin, toMatrix_diagAction_toLin']
-  exact momentOp_haar_comm k X W
+  exact momentOp_haar_comm k O W
 
 /-- P1: the Haar moment lies in the span of the copy-permutation matrices, for all `d,k`. -/
 theorem momentOp_haar_mem_span (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentOp k (haarProb d) X ∈ Submodule.span ℂ
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    momentOp k (haarProb d) O ∈ Submodule.span ℂ
       (Set.range fun σ : Equiv.Perm (Fin k) =>
         (Matrix.permMatrixHom (σ.arrowCongr (Equiv.refl (Fin d))) :
           Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)) := by
   have h := Submodule.mem_map_of_mem
     (f := (LinearMap.toMatrix b[d, k] b[d, k]).toLinearMap)
-    (toLin_momentOp_haar_mem_span k X)
+    (toLin_momentOp_haar_mem_span k O)
   rw [Submodule.map_span, ← Set.range_comp] at h
   simpa only [LinearEquiv.coe_toLinearMap, LinearMap.toMatrix_toLin,
     Function.comp_def, toMatrix_permOp] using h
@@ -655,28 +655,28 @@ local notation:max "G[" d ", " k "]" =>
   Matrix.gram ℂ (fun σ : Equiv.Perm (Fin k) => matrixVec (P[d] σ))
 
 /-- For every `d,k`, the Haar moment has permutation coefficients satisfying
-`Tr(P_{σ⁻¹} X) = ∑π cπ G[d, k] σ π`. No stable-range hypothesis is needed for existence.
+`Tr(P_{σ⁻¹} O) = ∑π cπ G[d, k] σ π`. No stable-range hypothesis is needed for existence.
 The coefficients come from P1 (`momentOp_haar_mem_span`), and the equations from P2
 (`trace_permMatrix_mul_momentOp`) and the Gram entries `G[d, k] σ π = Tr(P_{σ⁻¹} Pπ)`. -/
 theorem weingarten_moment_haar (k : ℕ)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     ∃ c : Equiv.Perm (Fin k) → ℂ,
-      momentOp k (haarProb d) X = ∑ π, c π • P[d] π ∧
-      ∀ σ, (P[d] σ⁻¹ * X).trace = ∑ π, c π * G[d, k] σ π := by
+      momentOp k (haarProb d) O = ∑ π, c π • P[d] π ∧
+      ∀ σ, (P[d] σ⁻¹ * O).trace = ∑ π, c π * G[d, k] σ π := by
   obtain ⟨c, hc⟩ :=
-    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentOp_haar_mem_span k X)
+    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (momentOp_haar_mem_span k O)
   refine ⟨c, hc.symm, fun σ => ?_⟩
-  rw [← trace_permMatrix_mul_momentOp k (haarProb d) σ⁻¹ X, ← hc, Matrix.mul_sum,
+  rw [← trace_permMatrix_mul_momentOp k (haarProb d) σ⁻¹ O, ← hc, Matrix.mul_sum,
     Matrix.trace_sum]
   simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, gram_permMatrix_eq_trace]
 
-/-- In the stable range `k ≤ d`, `M_H(X) = ∑π (G⁻¹ b)π Pπ`, where `G` is the
-Hilbert–Schmidt Gram matrix of the permutation matrices and `bσ = Tr(P_{σ⁻¹} X)`. -/
+/-- In the stable range `k ≤ d`, `M_H(O) = ∑π (G⁻¹ b)π Pπ`, where `G` is the
+Hilbert–Schmidt Gram matrix of the permutation matrices and `bσ = Tr(P_{σ⁻¹} O)`. -/
 theorem momentOp_haar_eq_sum {k : ℕ} (hk : k ≤ d)
-    (X : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
-    momentOp k (haarProb d) X =
-      ∑ π, ((G[d, k])⁻¹ *ᵥ fun σ => (P[d] σ⁻¹ * X).trace) π • P[d] π := by
-  obtain ⟨c, hc, hsystem⟩ := weingarten_moment_haar k X
+    (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
+    momentOp k (haarProb d) O =
+      ∑ π, ((G[d, k])⁻¹ *ᵥ fun σ => (P[d] σ⁻¹ * O).trace) π • P[d] π := by
+  obtain ⟨c, hc, hsystem⟩ := weingarten_moment_haar k O
   rw [(weingarten_solution_iff hk).mp hsystem] at hc
   exact hc
 
@@ -685,15 +685,15 @@ open scoped InnerProductSpace
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The transfer matrix acts on row–column vectorization: `vec(Φ X) = T(Φ) vec(X)`. -/
-theorem transfer_matrixVec (Φ : MatrixMap ι ι ℂ) (X : Matrix ι ι ℂ) :
-    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ) (matrixVec X) = matrixVec (Φ X) := by
+/-- The transfer matrix acts on row–column vectorization: `vec(Φ O) = T(Φ) vec(O)`. -/
+theorem transfer_matrixVec (Φ : MatrixMap ι ι ℂ) (O : Matrix ι ι ℂ) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × ι) (MatrixMap.toMatrix Φ) (matrixVec O) = matrixVec (Φ O) := by
   ext p
   change (LinearMap.toMatrix (Matrix.stdBasis ℂ ι ι) (Matrix.stdBasis ℂ ι ι) Φ *ᵥ
-      ((Matrix.stdBasis ℂ ι ι).equivFun X)) p = (Matrix.stdBasis ℂ ι ι).equivFun (Φ X) p
-  exact congrFun (LinearMap.toMatrix_mulVec_repr _ _ Φ X) p
+      ((Matrix.stdBasis ℂ ι ι).equivFun O)) p = (Matrix.stdBasis ℂ ι ι).equivFun (Φ O) p
+  exact congrFun (LinearMap.toMatrix_mulVec_repr _ _ Φ O) p
 
-/-- With Physlib's output–input Choi indices, `J(X ↦ K X K†) = |vec K⟩⟨vec K|`. -/
+/-- With Physlib's output–input Choi indices, `J(O ↦ K O K†) = |vec K⟩⟨vec K|`. -/
 theorem choi_conj_matrixVec (K : Matrix ι ι ℂ) (p r : ι × ι) :
     (MatrixMap.conj K).choi_matrix p r = matrixVec K p * star (matrixVec K r) := by
   rcases p with ⟨i,a⟩
@@ -709,7 +709,7 @@ theorem adjoint_transfer_matrixVec (Φ : MatrixMap ι ι ℂ) (B : Matrix ι ι 
       matrixVec ((Φ.dual Bᴴ)ᴴ) := by
   apply ext_inner_right ℂ
   intro x
-  obtain ⟨X, rfl⟩ := matrixVec.surjective x
+  obtain ⟨O, rfl⟩ := matrixVec.surjective x
   rw [ContinuousLinearMap.adjoint_inner_left, transfer_matrixVec,
     inner_matrixVec_matrixVec, inner_matrixVec_matrixVec, Matrix.conjTranspose_conjTranspose]
   rw [Matrix.trace_mul_comm, MatrixMap.Dual.trace_eq, Matrix.trace_mul_comm]

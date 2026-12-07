@@ -145,12 +145,12 @@ theorem prod_momentOp_comp_perm_of_disjoint {m : ℕ} (q k : ℕ)
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
     (List.ofFn fun g => Φ (sites (e g))).prod = (List.ofFn fun g => Φ (sites g)).prod := by
   dsimp only
-  ext X I J
+  ext O I J
   rw [prod_momentOp_apply_entry, prod_momentOp_apply_entry]
   simp only [Matrix.conjTranspose_piProd]
   simp only [← Matrix.star_eq_conjTranspose]
   let F (U : Matrix.unitaryGroup (Fin (q ^ n)) ℂ) : ℂ :=
-    ((Matrix.piProd fun _ : Fin k => star U.val) * X *
+    ((Matrix.piProd fun _ : Fin k => star U.val) * O *
       Matrix.piProd (fun _ : Fin k => U.val)) I J
   change (∫ U, F (List.ofFn (fun g => localGate q (sites (e g)) (U g))).reverse.prod
       ∂Measure.pi (fun _ : Fin m => haarProb (q ^ s))) =
@@ -356,12 +356,12 @@ local notation:max "G[" d ", " k "]" =>
 
 /-- Independent Haar gates on a partition of the register: the layer channel
 `C = (List.ofFn fun g => Φ (sites g)).prod` satisfies
-`C(X) = ∑σ,π (∏g G⁻¹[σg,πg]) Tr(Pπ† X) Pσ`, with one copy permutation per gate.
+`C(O) = ∑σ,π (∏g G⁻¹[σg,πg]) Tr(Pπ† O) Pσ`, with one copy permutation per gate.
 Here `P σ` is the tensor product of the gate copy-permutation matrices, read in
 register coordinates by `restrict`. This is a formula for arbitrary input matrices,
 including entangled operators. -/
 theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
-    (e : Fin m × Fin s ≃ Fin n) (X : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
+    (e : Fin m × Fin s ≃ Fin n) (O : Matrix (Fin k → Fin (q ^ n)) (Fin k → Fin (q ^ n)) ℂ) :
     let sites := fun g => (Function.Embedding.sectR g (Fin s)).trans e.toEmbedding
     let Φ := fun block : Fin s ↪ Fin n => momentOp k ((haarProb (q ^ s)).map (localGate q block))
     let restrict := fun (z : Fin k → Fin (q ^ n)) (g : Fin m) =>
@@ -370,14 +370,14 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
       (Matrix.piProd fun g => (Matrix.permMatrixHom
         ((σ g).arrowCongr (Equiv.refl (Fin (q ^ s)))) :
           Matrix (Fin k → Fin (q ^ s)) (Fin k → Fin (q ^ s)) ℂ)).submatrix restrict restrict
-    (List.ofFn fun g => Φ (sites g)).prod X =
+    (List.ofFn fun g => Φ (sites g)).prod O =
       ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
         ((∏ g, (G[q ^ s, k])⁻¹ (σ g) (π g)) *
-          ((P π)ᴴ * X).trace) •
+          ((P π)ᴴ * O).trace) •
             P σ := by
   intro sites Φ restrict P
   let C := (List.ofFn fun g => Φ (sites g)).prod
-  change C X = _
+  change C O = _
   have hsingle (R S : Fin k → Fin (q ^ n)) :
       C (Matrix.single R S (1 : ℂ)) =
         ∑ σ : Fin m → Equiv.Perm (Fin k), ∑ π : Fin m → Equiv.Perm (Fin k),
@@ -399,7 +399,7 @@ theorem prod_momentOp_eq_weingarten_sum (q : ℕ) (hk : k ≤ q ^ s)
     simp_rw [Finset.prod_univ_sum, Fintype.piFinset_univ, Finset.prod_mul_distrib, star_prod]
   -- Extending from matrix units uses only linearity, not the particular Gram coefficients.
   generalize (G[q ^ s, k])⁻¹ = W at hsingle ⊢
-  induction X using Matrix.induction_on' with
+  induction O using Matrix.induction_on' with
   | h_zero => simp
   | h_add A B hA hB =>
     simp only [map_add, Matrix.trace_add, mul_add, add_smul,

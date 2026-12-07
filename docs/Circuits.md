@@ -49,8 +49,8 @@ The physical unitary is
 ```
 
 Thus gates listed as A then B act as `B * A`. If `V = U⊗k`, their observable
-channel sends `X` to `V† X V`. Channel composition is in schedule order:
-`M_A * M_B`, acting as `M_A (M_B X)`. The empty circuit is the identity channel.
+channel sends `O` to `V† O V`. Channel composition is in schedule order:
+`M_A * M_B`, acting as `M_A (M_B O)`. The empty circuit is the identity channel.
 
 `momentOp_circuit` proves that the product of local averages equals the
 moment of the independent-sample ensemble. `prod_momentOp_apply` gives its
@@ -100,13 +100,13 @@ so the two comparisons are equivalent.
 
 For a channel `M`, Physlib supplies two different matrix views:
 
-- `MatrixMap.toMatrix M` is its transfer matrix: `T(M) vec(X) = vec(M X)`.
+- `MatrixMap.toMatrix M` is its transfer matrix: `T(M) vec(O) = vec(M O)`.
 - `M.choi_matrix` has entries `J(M)_(i,a),(j,b) = M(E_ab)_(i,j)`.
   The indices are output–input pairs; no dimension normalization is included.
 
-Our matrix vectorization is `matrixVec X (i,j) = X i j`. The theorems in `LeanHaar.Moment`
+Our matrix vectorization is `matrixVec O (i,j) = O i j`. The theorems in `LeanHaar.Moment`
 `transfer_matrixVec` and `choi_conj_matrixVec` prove the transfer identity and
-`J(X ↦ K X K†) = vec(K) vec(K)†`. Transfer and Choi matrices arrange the same
+`J(O ↦ K O K†) = vec(K) vec(K)†`. Transfer and Choi matrices arrange the same
 channel coefficients differently; they are not the same matrix.
 
 Physlib's `M.dual` uses the bilinear pairing `Tr(A B)`. The Hilbert–Schmidt
@@ -127,14 +127,14 @@ e : Fin m × Fin s ≃ Fin n
 ```
 
 Here `e (g,a)` is local site `a` of gate `g`, and `(e.symm i).1` owns site `i`.
-For `hk : k ≤ q ^ s`, `prod_momentOp_eq_weingarten_sum q hk e X` states that the
+For `hk : k ≤ q ^ s`, `prod_momentOp_eq_weingarten_sum q hk e O` states that the
 layer's channel `C`, the product of `Φ (sites g)` with `sites g` the embedding
 `a ↦ e (g, a)`, satisfies
 
 $$
-C(X)=\sum_{\sigma,\pi}
+C(O)=\sum_{\sigma,\pi}
 \left(\prod_g G^{-1}_{\sigma_g,\pi_g}\right)
-\operatorname{Tr}(P_\pi^\dagger X)\,P_\sigma,
+\operatorname{Tr}(P_\pi^\dagger O)\,P_\sigma,
 $$
 
 Here `G` is Mathlib’s Gram matrix of the vectorized copy-permutation matrices
@@ -148,7 +148,7 @@ $$
 
 `restrict I g` reads the replicated configuration on gate `g`. In Lean,
 `P σ` uses `Matrix.piProd` and `.submatrix restrict restrict`.
-This holds for arbitrary `X`. Only this expansion needs the dimension bound
+This holds for arbitrary `O`. Only this expansion needs the dimension bound
 and a full covering; the general circuit and disjoint-layer laws do not.
 
 Register coordinates use Mathlib's `finFunctionFinEquiv`: site zero is the least

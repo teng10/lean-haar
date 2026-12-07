@@ -25,8 +25,8 @@ with sections 1–4; review applications and examples only where the paper uses 
   multiplication has degree `k`. Confirm that Schur–Weyl should quantify over
   all endomorphisms, rather than only unitaries or invertible maps.
 - [ ] **D4 — `matrixVec`.** In [Vectorization](../LeanHaar/TensorPower/Vectorization.lean),
-  `matrixVec X (i,j) = X i j`, with row index first. Its inner product is
-  `Tr(X†Y)`. There is no transpose, conjugation, or normalization in the vectorization
+  `matrixVec O (i,j) = O i j`, with row index first. Its inner product is
+  `Tr(O†Y)`. There is no transpose, conjugation, or normalization in the vectorization
   itself. Check this against every `vec` used in the paper.
 - [ ] **D5 — `𝔽`.** In [Swap](../LeanHaar/TensorPower/Swap.lean), it swaps the
   two copies, with `𝔽² = I` and `Tr(𝔽) = d`. It is not a swap of two arbitrary
@@ -35,14 +35,14 @@ with sections 1–4; review applications and examples only where the paper uses 
   on **U(d)**, normalized on the whole group. Confirm U(d), rather than SU(d),
   and probability normalization rather than an unnormalized group volume.
 - [ ] **D7 — `momentOp`.** In [Moment](../LeanHaar/Moment.lean),
-  `Mμ(X) = ∫ U, (U†)⊗k X U⊗k ∂μ`. It acts on observables (Heisenberg convention)
+  `Mμ(O) = ∫ U, (U†)⊗k O U⊗k ∂μ`. It acts on observables (Heisenberg convention)
   and accepts an arbitrary input matrix, including entangled inputs.
-  For `k=1`, `U=diag(1,i)` and `X=E₀₁`, the integrand is `i E₀₁`;
+  For `k=1`, `U=diag(1,i)` and `O=E₀₁`, the integrand is `i E₀₁`;
   the opposite conjugation gives `−i E₀₁`.
 - [ ] **D8 — Local Gram matrix.** In [WeingartenInverse](../LeanHaar/WeingartenInverse.lean),
   the file-local notation `P[d] σ` is the matrix of `permOp d σ` and
   `G[d, k]` is `Matrix.gram ℂ (fun σ => matrixVec (P[d] σ))`.
-  Check `Gσπ = Tr(Pσ⁻¹ Pπ)`, `bσ = Tr(Pσ⁻¹ X)`, and `c = G⁻¹b`.
+  Check `Gσπ = Tr(Pσ⁻¹ Pπ)`, `bσ = Tr(Pσ⁻¹ O)`, and `c = G⁻¹b`.
   There is no normalized trace or hidden `k!` factor. For `k=2`, check
   `G = [[d²,d],[d,d²]]` in identity/swap order.
 - [ ] **D9 — `wgVal`.** In [k4Moment](../LeanHaar/Moments/k4Moment.lean), compare
@@ -129,7 +129,7 @@ proofs of compactness or finite dimensionality.
 - [ ] **T2 — Actual integral and coefficients.** In [Moment](../LeanHaar/Moment.lean),
   `weingarten_moment_haar` says the **same** coefficients express the actual Haar
   integral and solve `Gc=b`; it is not merely solvability of a separate linear system.
-  `momentOp_haar_eq_sum` gives `M_H(X)=∑π (G⁻¹b)π Pπ` under `k≤d`.
+  `momentOp_haar_eq_sum` gives `M_H(O)=∑π (G⁻¹b)π Pπ` under `k≤d`.
 - [ ] **T3 — Explicit moments.** Check the final displayed formulas in
   [k1](../LeanHaar/Moments/k1Moment.lean), [k2](../LeanHaar/Moments/k2Moment.lean),
   and [k4](../LeanHaar/Moments/k4Moment.lean) against the paper, including all trace
@@ -137,7 +137,7 @@ proofs of compactness or finite dimensionality.
   `Pπ`. The input is arbitrary, not restricted to a product of single-copy matrices.
 - [ ] **T4 — Channel, transfer matrix, and Choi matrix.** Check
   `transfer_matrixVec` and `choi_conj_matrixVec` in [Moment](../LeanHaar/Moment.lean).
-  Transfer acts on `vec(X)`; Choi uses output–input indices and reshuffles channel
+  Transfer acts on `vec(O)`; Choi uses output–input indices and reshuffles channel
   coefficients. For the identity channel on `N×N` matrices the transfer matrix
   is `I_(N²)`, whereas the Choi matrix is `vec(I) vec(I)†`, with trace `N`.
   For the `k`-copy channel, `N=d^k`. For `N>1` they are not the same matrix.

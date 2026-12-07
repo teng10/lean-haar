@@ -29,10 +29,10 @@ variable {d : ℕ}
 /-- Expand the trace of a squared commutator using cyclicity of the matrix trace. -/
 private theorem trace_commutator_sq (A B : Matrix (Fin d) (Fin d) ℂ) :
     (⁅A, B⁆ * ⁅A, B⁆).trace = 2 * (A * B * (A * B)).trace - 2 * (A * A * (B * B)).trace := by
-  have cycle : ∀ W X Y Z : Matrix (Fin d) (Fin d) ℂ,
-      (W * X * (Y * Z)).trace = (Z * W * (X * Y)).trace := by
-    intro W X Y Z
-    have hassoc : W * X * (Y * Z) = W * X * Y * Z := by simp [Matrix.mul_assoc]
+  have cycle : ∀ W O Y Z : Matrix (Fin d) (Fin d) ℂ,
+      (W * O * (Y * Z)).trace = (Z * W * (O * Y)).trace := by
+    intro W O Y Z
+    have hassoc : W * O * (Y * Z) = W * O * Y * Z := by simp [Matrix.mul_assoc]
     rw [hassoc, Matrix.trace_mul_comm]
     simp [Matrix.mul_assoc]
   have h1 : (A * B * (B * A)).trace = (A * A * (B * B)).trace := cycle A B B A

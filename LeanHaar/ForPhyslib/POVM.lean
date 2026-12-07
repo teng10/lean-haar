@@ -23,13 +23,13 @@ namespace POVM
 
 /-- The computational-basis measurement after applying the unitary `U`.
 Its effects are `U† |b⟩⟨b| U`. -/
-def unitaryBasis {d : Type*} [Fintype d] [DecidableEq d]
-    (U : Matrix.unitaryGroup d ℂ) : POVM d d where
-  mats b := (MState.pure (Ket.basis b)).M.conj (star U : Matrix d d ℂ)
+def unitaryBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (U : Matrix.unitaryGroup ι ℂ) : POVM ι ι where
+  mats b := (MState.pure (Ket.basis b)).M.conj (star U : Matrix ι ι ℂ)
   nonneg b := HermitianMat.conj_nonneg _ (MState.pure (Ket.basis b)).nonneg
   normalized := by
     rw [← map_sum]
-    have hsum : ∑ b : d, (MState.pure (Ket.basis b)).M = 1 := by
+    have hsum : ∑ b : ι, (MState.pure (Ket.basis b)).M = 1 := by
       apply HermitianMat.ext
       simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_one, MState.mat_M]
       ext i j
@@ -38,10 +38,10 @@ def unitaryBasis {d : Type*} [Fintype d] [DecidableEq d]
     exact HermitianMat.conj_one_unitary (star U)
 
 /-- The matrix of a rotated-basis effect is `U† |b⟩⟨b| U`. -/
-@[simp] theorem unitaryBasis_mats_mat {d : Type*} [Fintype d] [DecidableEq d]
-    (U : Matrix.unitaryGroup d ℂ) (b : d) :
+@[simp] theorem unitaryBasis_mats_mat {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (U : Matrix.unitaryGroup ι ℂ) (b : ι) :
     ((unitaryBasis U).mats b).mat =
-      star (U : Matrix d d ℂ) * Matrix.single b b 1 * (U : Matrix d d ℂ) := by
+      star (U : Matrix ι ι ℂ) * Matrix.single b b 1 * (U : Matrix ι ι ℂ) := by
   have hp : (MState.pure (Ket.basis b)).m = Matrix.single b b 1 := by
     ext i j
     by_cases hbi : b = i <;> by_cases hbj : b = j <;>
@@ -50,8 +50,8 @@ def unitaryBasis {d : Type*} [Fintype d] [DecidableEq d]
     Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
 
 /-- The effects of the rotated-basis measurement depend continuously on the unitary. -/
-theorem continuous_unitaryBasis_mats {d : Type*} [Fintype d] [DecidableEq d] (b : d) :
-    Continuous (fun U : Matrix.unitaryGroup d ℂ => (unitaryBasis U).mats b) := by
+theorem continuous_unitaryBasis_mats {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι) :
+    Continuous (fun U : Matrix.unitaryGroup ι ℂ => (unitaryBasis U).mats b) := by
   unfold unitaryBasis
   apply (HermitianMat.continuous_conj _).comp
   fun_prop

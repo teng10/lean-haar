@@ -90,10 +90,10 @@ proofs of compactness or finite dimensionality.
 
 ## 3. Hypotheses: exactly where does each result apply?
 
-- [ ] **H1 — Finite measure is not probability.** `momentOp` and complete positivity
-  require a finite measure. Unitality and trace preservation require a probability
-  measure. Check the assumptions of `momentOp_isCompletelyPositive`, `momentOp_one`,
-  and `momentOp_isTracePreserving` separately.
+- [ ] **H1 — Probability normalization.** `momentOp` requires `[IsProbabilityMeasure μ]`.
+  Check that each ensemble law has total mass one. Complete positivity, unitality
+  and trace preservation are proved by `momentOp_isCompletelyPositive`, `momentOp_one`
+  and `momentOp_isTracePreserving`; they are not extra assumptions on the map.
 - [ ] **H2 — Dimension bounds.** Match the paper to this table. Lean division and
   matrix inversion are total operations; writing `G⁻¹` or `1/d` does not itself prove
   invertibility or that a denominator is nonzero.

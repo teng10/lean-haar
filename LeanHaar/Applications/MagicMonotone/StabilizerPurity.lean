@@ -90,9 +90,9 @@ private theorem trace_fourth_conjugation {d : ℕ} (ρ P U : Matrix (Fin d) (Fin
   simp only [Matrix.mul_assoc]
 
 /-- The averaged stabilizer purity is the fourth moment contracted against
-`ρ⊗4`, with `Q = 2⁻ⁿ ∑ₚ P⊗4`. For a probability measure this is an expectation. -/
+`ρ⊗4`, with `Q = 2⁻ⁿ ∑ₚ P⊗4`, for a probability distribution on unitaries. -/
 theorem integral_stabilizerPurity {n : ℕ}
-    (μ : Measure (Matrix.unitaryGroup (Fin (2 ^ n)) ℂ)) [IsFiniteMeasure μ]
+    (μ : Measure (Matrix.unitaryGroup (Fin (2 ^ n)) ℂ)) [IsProbabilityMeasure μ]
     (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (hρ : ρ.IsHermitian) :
     let P := fun a : Fin n → (Fin 1 ⊕ Fin 3) =>
       (Matrix.piProd fun i => PauliMatrix.pauliMatrix (a i)).submatrix

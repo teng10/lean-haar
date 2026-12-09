@@ -40,7 +40,7 @@ Import everything with `import LeanHaar`, or select only the needed module:
 import LeanHaar.TensorPower.Vectorization -- matrixVec and its inverse
 import LeanHaar.SchurWeyl
 import LeanHaar.Haar -- Haar measure and unitary density
-import LeanHaar.Moment -- momentOp: matrix moments of finite unitary ensembles
+import LeanHaar.Moment -- momentOp: matrix moments of unitary probability ensembles
 import LeanHaar.Moments.k2Moment
 import LeanHaar.Circuits.Layer
 import LeanHaar.Applications.ClassicalShadows.SnapshotEnsemble -- Observation 58
@@ -98,8 +98,8 @@ The abstract tensor space uses Mathlib’s `TensorPower ℂ k (Fin d → ℂ)`.
 the group-algebra action; use `permOp_tprod` and `toMatrix_permOp_apply` for
 computation. Cycle counts use `σ.partition.parts.card`, including fixed points.
 
-The moment API is `SchurWeyl.momentOp k μ : MatrixMap …` in `LeanHaar.Moment`;
-its Haar specialization is `momentOp k (haarProb d)`. The temporary `momentChannel`
+The moment API is `SchurWeyl.momentOp k μ : MatrixMap …` in `LeanHaar.Moment`,
+with `[IsProbabilityMeasure μ]`; its Haar specialization is `momentOp k (haarProb d)`. The temporary `momentChannel`
 name is now `momentOp`; `weingarten_momentChannel_haar` is `weingarten_moment_haar`.
 Circuit averages use local bindings for products of `momentOp`; the temporary
 `circuitChannel`/`circuitMoment` wrappers are retired.

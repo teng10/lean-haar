@@ -130,7 +130,7 @@ Source: [Moment.lean](LeanHaar/Moment.lean), namespace `SchurWeyl`.
 
 | Name | Type or operation | Role |
 | --- | --- | --- |
-| `momentOp` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a finite unitary measure `μ`; `O ↦ ∫ U, (U†)⊗k O U⊗k ∂μ`, an integral of matrices. | A completely positive linear map; probability normalization makes it unital and trace preserving. |
+| `momentOp` | `MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ` for a unitary probability measure `μ`; `O ↦ ∫ U, (U†)⊗k O U⊗k ∂μ`, an integral of matrices. | A completely positive, unital, trace-preserving linear map. |
 
 `MatrixMap` is Physlib's complex-linear-map interface, not a new channel type.
 Bundling linearity is used by channel products, trace duality, transfer/Choi views
@@ -138,8 +138,8 @@ and complete-positivity statements. Complete positivity, unitality and trace pre
 The measure parameter supports both Haar and circuit ensembles without another
 moment definition; the tensor-power matrix `V` stays a local `let`.
 
-Complete positivity needs only a finite measure. Probability normalization gives
-unitality, trace preservation and permutation fixation. Convolution reverses channel
+The measure is required to be a probability measure. The moment is completely
+positive, unital and trace preserving, and fixes copy permutations. Convolution reverses channel
 composition; `momentOp_pi` identifies independent gate sampling with the product
 of the gate moments. Haar specialization has permutation-span membership, inverse-Gram
 coefficients for `k ≤ d`, absorption, idempotence and trace self-duality.
@@ -329,8 +329,8 @@ For pure density matrices this is stabilizer purity; the definition extends to
 arbitrary matrices. It is nonnegative and continuous. For Hermitian `ρ`, Pauli
 expectations are real and `integral_stabilizerPurity` proves
 `∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)`, where `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4`.
-The theorem needs a finite measure, not probability normalization; an expectation
-interpretation additionally requires a probability measure.
+The theorem assumes a probability measure and identifies the expectation with
+a contraction of its fourth moment.
 
 [FourQubit.lean](LeanHaar/Applications/MagicMonotone/FourQubit.lean) introduces no
 definitions or instances. It specializes to `|0000⟩`, four independent Haar `U(4)`

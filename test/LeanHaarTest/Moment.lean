@@ -96,14 +96,22 @@ theorem sampledChronology :
   rw [h]
   simpa [List.ofFn_succ] using noncommutingChronology.1
 
-/-- Finite zero measure gives a CP map, but it is not unital. -/
-theorem zeroLaw :
-    (momentOp 1 (0 : Measure (Matrix.unitaryGroup (Fin 1) ℂ))).IsCompletelyPositive ∧
-      momentOp 1 (0 : Measure (Matrix.unitaryGroup (Fin 1) ℂ)) 1 ≠ 1 := by
-  refine ⟨momentOp_isCompletelyPositive 1 0, ?_⟩
-  intro h
-  have hentry := congrFun₂ h (fun _ => 0) (fun _ => 0)
-  simp [momentOp_apply] at hentry
+/-- Every probability ensemble gives a completely positive, trace-preserving, unital map. -/
+theorem probabilityLaw {d k : ℕ} (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
+    [IsProbabilityMeasure μ] :
+    (momentOp k μ).IsCompletelyPositive ∧ (momentOp k μ).IsTracePreserving ∧
+      momentOp k μ 1 = 1 :=
+  ⟨momentOp_isCompletelyPositive k μ, momentOp_isTracePreserving k μ, momentOp_one k μ⟩
+
+-- Non-normalized measures are rejected by the moment API.
+/--
+error: failed to synthesize instance of type class
+  IsProbabilityMeasure 0
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+-/
+#guard_msgs in
+#check momentOp 1 (0 : Measure (Matrix.unitaryGroup (Fin 1) ℂ))
 
 /-- A zero-copy normalized moment is the identity at every base dimension, including zero. -/
 theorem zeroCopies {d : ℕ} (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
@@ -112,13 +120,13 @@ theorem zeroCopies {d : ℕ} (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
   simp [momentOp_apply, Matrix.piProd, Matrix.mul_apply]
   exact congrArg₂ O (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
-/-- An empty schedule has the identity moment without adding normalization assumptions. -/
+/-- An empty schedule has the identity moment. -/
 theorem emptySchedule :
     momentOp 2 ((Measure.pi
-      (fun _ : Fin 0 => (0 : Measure (Matrix.unitaryGroup (Fin 2) ℂ)))).map
+      (fun _ : Fin 0 => haarProb 2)).map
         (fun samples => (List.ofFn samples).reverse.prod)) = 1 := by
   have hμ : ((Measure.pi
-      (fun _ : Fin 0 => (0 : Measure (Matrix.unitaryGroup (Fin 2) ℂ)))).map
+      (fun _ : Fin 0 => haarProb 2)).map
         (fun samples => (List.ofFn samples).reverse.prod)) =
       Measure.dirac (1 : Matrix.unitaryGroup (Fin 2) ℂ) := by
     simp

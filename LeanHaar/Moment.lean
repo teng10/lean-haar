@@ -19,16 +19,15 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 /-!
 # Matrix moments of unitary ensembles
 
-For a finite measure `μ` on `U(d)`, `momentOp k μ` sends a matrix `O` on
+For a probability measure `μ` on `U(d)`, `momentOp k μ` sends a matrix `O` on
 `k` copies of `ℂᵈ` to `∫ U, (U†)⊗k O U⊗k ∂μ`. Rows and columns are configurations
 `Fin k → Fin d`. This is a complex-linear `MatrixMap`, defined as an integral of matrices;
 `momentOp_apply` gives its entries.
-The measure need not be normalized. Taking `μ = haarProb d` gives the Haar moment.
+Taking `μ = haarProb d` gives the Haar moment.
 
 Writing `A_U = U⊗k`, Physlib's output-input Choi convention gives
 `J(Mμ)[(I,a),(J,b)] = ∫ U, conj (A_U a I) * A_U b J ∂μ`.
-Complete positivity holds for every finite measure. For probability measures,
-the moment is unital and trace preserving. For independent gates in chronological order
+The moment is completely positive, unital and trace preserving. For independent gates in chronological order
 `U₀, …, Uₙ₋₁`, the total unitary is `Uₙ₋₁ ⋯ U₀` and its Heisenberg moment is
 `M₀ ⋯ Mₙ₋₁` (composition of linear maps).
 
@@ -91,12 +90,12 @@ private theorem integrable_conj_tensorPower (k : ℕ)
     (HasCompactSupport.of_compactSpace _)
 
 open scoped Matrix.Norms.L2Operator in
-/-- The `k`-copy Heisenberg moment of a finite measure `μ` on `U(d)`:
+/-- The `k`-copy Heisenberg moment of a probability measure `μ` on `U(d)`:
 `O ↦ ∫ U, (U†)⊗k O U⊗k ∂μ`. Rows and columns are configurations `Fin k → Fin d`.
 The integral is Mathlib's integral of matrices, with the L2 operator norm switched on
 for this definition only; `momentOp_apply` gives it entry by entry. -/
 def momentOp (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
-    [IsFiniteMeasure μ] : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ where
+    [IsProbabilityMeasure μ] : MatrixMap (Fin k → Fin d) (Fin k → Fin d) ℂ where
   toFun O := ∫ U,
     let V := Matrix.piProd (fun _ : Fin k => U.val)
     Vᴴ * O * V ∂μ
@@ -111,7 +110,7 @@ def momentOp (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
 open scoped Matrix.Norms.L2Operator in
 /-- The `(I, J)` entry of the moment is the integral of that entry of `(U†)⊗k O U⊗k`. -/
 theorem momentOp_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
-    [IsFiniteMeasure μ] (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
+    [IsProbabilityMeasure μ] (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ)
     (I J : Fin k → Fin d) :
     momentOp k μ O I J =
       ∫ U, ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
@@ -124,10 +123,10 @@ theorem momentOp_apply (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)
   exact
     (L.integral_comp_comm (integrable_conj_tensorPower k μ O)).symm
 
-/-- Every finite unitary-ensemble channel commutes with conjugate transpose,
+/-- Every unitary-ensemble channel commutes with conjugate transpose,
 including on inputs that are not Hermitian. -/
 theorem momentOp_conjTranspose (k : ℕ)
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     momentOp k μ Oᴴ = (momentOp k μ O)ᴴ := by
   ext I J
@@ -152,18 +151,18 @@ theorem momentOp_dirac (k : ℕ) (U : Matrix.unitaryGroup (Fin d) ℂ) :
   simp only [Matrix.conjTranspose_piProd, Matrix.conjTranspose_conjTranspose,
     Matrix.star_eq_conjTranspose]
 
-/-- Equal ensemble measures give equal moments, independently of their finiteness witnesses. -/
+/-- Equal ensemble measures give equal moments, independently of their probability witnesses. -/
 theorem momentOp_congr (k : ℕ) {μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ)}
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ = ν) :
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (h : μ = ν) :
     momentOp k μ = momentOp k ν := by
   subst h
   rfl
 
 open scoped Matrix.Norms.L2Operator in
-/-- Every scalar linear functional of `U ↦ (U†)⊗k O U⊗k` is integrable for a finite
-unitary ensemble. This includes entries, traces, and quadratic forms with fixed vectors. -/
+/-- Every scalar linear functional of `U ↦ (U†)⊗k O U⊗k` is integrable for a
+unitary probability ensemble. This includes entries, traces, and quadratic forms with fixed vectors. -/
 theorem integrable_linearMap_momentOp (k : ℕ)
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →ₗ[ℂ] ℂ)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     Integrable (fun U : Matrix.unitaryGroup (Fin d) ℂ =>
@@ -175,7 +174,7 @@ open scoped Matrix.Norms.L2Operator in
 /-- Scalar linear functionals pass through the ensemble average:
 `L(momentOp k μ O) = ∫ U, L((U†)⊗k O U⊗k) ∂μ`. -/
 theorem linearMap_momentOp (k : ℕ)
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (L : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ →ₗ[ℂ] ℂ)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     L (momentOp k μ O) =
@@ -191,7 +190,7 @@ theorem linearMap_momentOp (k : ℕ)
 /-- Contracting a moment with `Y` gives the corresponding scalar trace integral:
 `Tr(Y Φμ(O)) = ∫ U, Tr(Y (U†)⊗k O U⊗k) ∂μ`. -/
 theorem trace_mul_momentOp (k : ℕ)
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (Y O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
     (Y * momentOp k μ O).trace =
       ∫ U, (Y * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
@@ -228,10 +227,9 @@ private theorem posSemidef_integral_entries {Ω ι : Type*} [MeasurableSpace Ω]
     rw [heq]
     exact integral_nonneg fun U => (hpos U).dotProduct_mulVec_nonneg x
 
-/-- Averaging unitary conjugations preserves complete positivity for every finite measure;
-normalization of the measure is not needed. -/
+/-- The moment of a probability distribution on unitaries is completely positive. -/
 theorem momentOp_isCompletelyPositive (k : ℕ)
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ] :
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ] :
     (momentOp k μ).IsCompletelyPositive := by
   rw [MatrixMap.choi_PSD_iff_CP_map]
   have hconj (U : Matrix.unitaryGroup (Fin d) ℂ)
@@ -325,7 +323,7 @@ theorem trace_permMatrix_mul_momentOp (k : ℕ)
 
 /-- A change of sampling variables is the pushforward law of the unitary ensemble. -/
 theorem momentOp_map {α : Type*} [MeasurableSpace α] (k : ℕ) (μ : Measure α)
-    [IsFiniteMeasure μ] (f : α → Matrix.unitaryGroup (Fin d) ℂ) (hf : Measurable f)
+    [IsProbabilityMeasure μ] (f : α → Matrix.unitaryGroup (Fin d) ℂ) (hf : Measurable f)
     (O : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
     momentOp k (μ.map f) O I J =
       ∫ a, ((Matrix.piProd fun _ : Fin k => star (f a : Matrix (Fin d) (Fin d) ℂ)) * O *
@@ -334,7 +332,7 @@ theorem momentOp_map {α : Type*} [MeasurableSpace α] (k : ℕ) (μ : Measure �
     (continuous_momentOp_entry k O I J).aestronglyMeasurable]
 
 private theorem mul_momentOp_mul (k : ℕ)
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsFiniteMeasure μ]
+    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [IsProbabilityMeasure μ]
     (A O B : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) (I J : Fin k → Fin d) :
     (A * momentOp k μ O * B) I J =
       ∫ U, (A * ((Matrix.piProd fun _ : Fin k => star (U : Matrix (Fin d) (Fin d) ℂ)) * O *
@@ -345,7 +343,7 @@ private theorem mul_momentOp_mul (k : ℕ)
 
 /-- Heisenberg moments reverse convolution: the law of `U V` has moment `Φν ∘ Φμ`. -/
 theorem momentOp_mconv (k : ℕ) (μ ν : Measure (Matrix.unitaryGroup (Fin d) ℂ))
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     momentOp k (μ ∗ₘ ν) = momentOp k ν * momentOp k μ := by
   refine LinearMap.ext fun O => ?_
   have hcomp : ∀ x y : Matrix.unitaryGroup (Fin d) ℂ,
@@ -420,7 +418,7 @@ end IndependentSamples
 
 private theorem momentOp_pi_id (k : ℕ) {n : ℕ}
     (μ : Fin n → Measure (Matrix.unitaryGroup (Fin d) ℂ))
-    [∀ i, IsFiniteMeasure (μ i)] :
+    [∀ i, IsProbabilityMeasure (μ i)] :
     momentOp k ((Measure.pi μ).map (fun samples => (List.ofFn samples).reverse.prod)) =
       (List.ofFn (fun i => momentOp k (μ i))).prod := by
   induction n with
@@ -441,10 +439,10 @@ private theorem momentOp_pi_id (k : ℕ) {n : ℕ}
     simp only [List.ofFn_succ, List.prod_cons]
 
 /-- Independent unitary gates act in chronological order: the law of `Uₙ₋₁⋯U₀`
-has moment `Φ₀⋯Φₙ₋₁`. Gate laws may be arbitrary finite measures; every occurrence
+has moment `Φ₀⋯Φₙ₋₁`. Gate laws are probability measures; every occurrence
 has its own sample. The measurable maps can place local gates into a larger register. -/
 theorem momentOp_pi {n : ℕ} {α : Fin n → Type*} [∀ i, MeasurableSpace (α i)]
-    (k : ℕ) (μ : ∀ i, Measure (α i)) [∀ i, IsFiniteMeasure (μ i)]
+    (k : ℕ) (μ : ∀ i, Measure (α i)) [∀ i, IsProbabilityMeasure (μ i)]
     (gates : ∀ i, α i → Matrix.unitaryGroup (Fin d) ℂ) (hgates : ∀ i, Measurable (gates i)) :
     momentOp k ((Measure.pi μ).map
       (fun samples => (List.ofFn fun i => gates i (samples i)).reverse.prod)) =
@@ -557,7 +555,7 @@ theorem momentOp_haar_mem_span (k : ℕ)
 
 /-- The trace dual sends the ensemble law `μ` to the law of inverse gates: `M_μ.dual = M_{μ.map star}`. -/
 theorem dual_momentOp (k : ℕ) (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ))
-    [IsFiniteMeasure μ] :
+    [IsProbabilityMeasure μ] :
     MatrixMap.dual (momentOp k μ) = momentOp k (μ.map star) := by
   apply MatrixMap.dual_unique
   intro A B

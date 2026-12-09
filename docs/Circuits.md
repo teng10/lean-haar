@@ -1,7 +1,7 @@
 # Circuit interface
 
 The circuit library provides gate placement and open or periodic brickwork geometry. Its averages use the core
-`momentOp`, whose type is Physlib's `MatrixMap`: a complex-linear map from
+`momentOp` for probability measures, whose type is Physlib's `MatrixMap`: a complex-linear map from
 matrices to matrices.
 
 | Construction | Meaning |

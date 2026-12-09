@@ -38,7 +38,7 @@ flowchart TD
 The shared tensor, trace and integration tools support these paths. Mathlib supplies
 the underlying algebra and analysis throughout. Physlib supplies states and POVMs
 for the physical shadow model and quantum objects used by some standalone examples.
-`Moment` supplies a Physlib-native `MatrixMap` for any finite unitary ensemble,
+`Moment` supplies a Physlib-native `MatrixMap` for any unitary probability ensemble,
 using `TensorPower/PiProd` to connect matrix tensor products to Schur–Weyl.
 The abstract Schur–Weyl core and the Haar measure/density foundation remain
 Mathlib-only. Evaluated moments, QML, Haar shadows and circuits all use the
@@ -97,7 +97,7 @@ flowchart TD
 | [Weingarten](../LeanHaar/Weingarten.lean) | Proves the permutation trace bridge and Gram-system solvability by orthogonal projection, using shared vectorization. | Supplies the algebraic solvability and trace characterization used by `WeingartenInverse`. It does not define a Haar integral. |
 | [WeingartenInverse](../LeanHaar/WeingartenInverse.lean) | Uses Mathlib’s `Matrix.gram` on vectorized permutation matrices and proves invertibility and unique inverse-Gram coefficients when `k ≤ d`; introduces no definitions. | Used by `k4Moment` and the general circuit moment formula. No pseudoinverse formula is supplied for the singular range. |
 | [Haar](../LeanHaar/Haar.lean) | Names normalized Haar measure with the abbreviation `haarProb`, inherits Mathlib’s measurable/Borel structures, and proves its invariance/integrability laws; proves unitary density using the diagonal torus and SVD. | Mathlib-only foundation for averaging and for extending unitary commutation to all tensor-power endomorphisms. |
-| [Moment](../LeanHaar/Moment.lean) | Defines `momentOp` as a Physlib `MatrixMap` (an integral of matrices); proves CP, normalization, convolution, independent sampling, trace duality, pushed-forward Haar laws and Haar Weingarten formulas. | Supplies the single moment operator and its transfer/Choi/adjoint views. The matrix Weingarten theorem follows directly from span membership and preserved permutation trace pairings. Evaluated moments, applications and circuits use this interface. |
+| [Moment](../LeanHaar/Moment.lean) | Defines `momentOp` for probability measures as a Physlib `MatrixMap` (an integral of matrices); proves CP, normalization, convolution, independent sampling, trace duality, pushed-forward Haar laws and Haar Weingarten formulas. | Supplies the single moment operator and its transfer/Choi/adjoint views. The matrix Weingarten theorem follows directly from span membership and preserved permutation trace pairings. Evaluated moments, applications and circuits use this interface. |
 
 `momentOp k μ O` averages `(U†)⊗k O U⊗k`, matching the observable convention
 in QML, classical shadows and circuits. The measure instances live with `haarProb`;
@@ -224,7 +224,7 @@ flowchart LR
 
 | Module in `Applications/MagicMonotone` | What it does | Why it is needed / connection |
 | --- | --- | --- |
-| [StabilizerPurity](../LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean) | Defines `S(ρ) = 2⁻ⁿ ∑ₚ ‖Tr(Pₚρ)‖⁴` over phase-free Pauli words; proves nonnegativity, continuity and `∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)` for Hermitian `ρ` and finite `μ`. | Gives the physical observable and connects it to the existing fourth moment, with `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4` bound locally. |
+| [StabilizerPurity](../LeanHaar/Applications/MagicMonotone/StabilizerPurity.lean) | Defines `S(ρ) = 2⁻ⁿ ∑ₚ ‖Tr(Pₚρ)‖⁴` over phase-free Pauli words; proves nonnegativity, continuity and `∫ S(UρU†) dμ = Tr(ρ⊗4 momentOp 4 μ Q)` for Hermitian `ρ` and probability measure `μ`. | Gives the physical observable and connects it to the existing fourth moment, with `Q = 2⁻ⁿ ∑ₚ Pₚ⊗4` bound locally. |
 | [FourQubit](../LeanHaar/Applications/MagicMonotone/FourQubit.lean) | Proves the purity integral for four independent Haar gates acting on `|0000⟩` and expands the two layer channels using `wgVal 4`. | Specializes shared circuit and moment results to `(0,1)(2,3)` followed by `(1,2)(3,0)`, using `ringPairs 2 0/1` and local products of `momentOp`, with no application definitions. |
 
 The Pauli matrices come from Physlib. `stabilizerPurity` is one definition and

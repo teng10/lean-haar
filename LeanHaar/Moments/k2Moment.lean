@@ -17,48 +17,45 @@ theorem k2_moment (d : ℕ) [Fact (2 ≤ d)]
     momentOp 2 (haarProb d) O =
       ((O.trace - (d : ℂ)⁻¹ * (𝔽 d * O).trace) / ((d : ℂ)^2 - 1)) • 1 +
       (((𝔽 d * O).trace - (d : ℂ)⁻¹ * O.trace) / ((d : ℂ)^2 - 1)) • 𝔽 d := by
-  obtain ⟨c, hmoment, _⟩ := weingarten_moment_haar 2 O
-  rw [sum_perm_k2_eq_set_id_swap, Finset.sum_insert (by decide), Finset.sum_singleton]
-    at hmoment
+  obtain ⟨c, hmoment, hperm⟩ := weingarten_moment_haar 2 O
+  have h_id:= hperm (Equiv.refl (Fin 2)) /-Tr(O) = c(e) d^2 + c(swap) d-/
+  have h_swap := hperm (Equiv.swap (0 : Fin 2) 1)  /-Tr(FO) = c(e) d + c(swap) d^2-/
+
+  rw [sum_perm_k2_eq_set_id_swap, Finset.sum_insert (by decide),
+    Finset.sum_singleton] at hmoment h_id h_swap
+
+  simp only [gram_permMatrix_eq_trace, Equiv.Perm.inv_def,
+    Equiv.refl_symm, Equiv.symm_swap, ← 𝔽.eq_def] at hmoment h_id h_swap
+
+  simp [Equiv.arrowCongr_refl, Matrix.permMatrixHom_apply,
+    Equiv.Perm.inv_def, trace_k2_swap, swap_swap] at hmoment h_id h_swap
+
+  -- simplify the equations by defining short hand c_id = c(e) and c_swap=c(swap)
   let c_id := c (Equiv.refl (Fin 2))
   let c_swap := c (Equiv.swap (0 : Fin 2) 1)
-  have hP : Matrix.permMatrixHom ((Equiv.refl (Fin 2)).arrowCongr
-      (Equiv.refl (Fin d))) = (1 : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :=
-    map_one Matrix.permMatrixHom
-  simp only [hP] at hmoment
+
   change momentOp 2 (haarProb d) O = c_id • 1 + c_swap • 𝔽 d at hmoment
+  change O.trace = c_id * (d : ℂ)^2 + c_swap * (d : ℂ) at h_id
+  change (𝔽 d * O).trace =
+    c_id * (d : ℂ) + c_swap * (d : ℂ)^2 at h_swap
 
-  have h_trace_id : O.trace = c_id * (d : ℂ)^2 + c_swap * (d : ℂ) := by
-    have h := momentOp_isTracePreserving 2 (haarProb d) O
-    rw [hmoment, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul,
-      Matrix.trace_one, trace_k2_swap] at h
-    simpa only [smul_eq_mul, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow] using h.symm
-  have h_trace_swap : (𝔽 d * O).trace = c_id * (d : ℂ) + c_swap * (d : ℂ)^2 := by
-    have h := trace_permMatrix_mul_momentOp 2 (haarProb d)
-      (Equiv.swap (0 : Fin 2) 1) O
-    change (𝔽 d * momentOp 2 (haarProb d) O).trace = (𝔽 d * O).trace at h
-    rw [hmoment, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
-      Matrix.mul_one, swap_swap, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul,
-      trace_k2_swap, Matrix.trace_one] at h
-    simpa only [smul_eq_mul, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow] using h.symm
-
+  -- show denominator is nonzero
   have hd2 : 2 ≤ d := Fact.out
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hdiv : (d : ℂ)^2 - 1 ≠ 0 := by
-    intro h
-    norm_cast at h
-    have h_int : (d : ℤ)^2 - 1 = 0 := by exact_mod_cast h
-    have hd2_z : (2 : ℤ) ≤ (d : ℤ) := by exact_mod_cast hd2
-    nlinarith
+  have hden : (d : ℂ)^2 - 1 ≠ 0 := by
+    have h : d^2 ≠ 1 := by nlinarith [hd2]
+    exact sub_ne_zero.mpr (by exact_mod_cast h)
 
+  -- write down solutions for c_id and c_swap
   have hc_id : c_id = (O.trace - (d : ℂ)⁻¹ * (𝔽 d * O).trace) /
       ((d : ℂ)^2 - 1) := by
-    rw [eq_div_iff hdiv, inv_eq_one_div]
-    field_simp [hd, hdiv]
-    linear_combination h_trace_swap - (d : ℂ) * h_trace_id
+    field_simp [hd, hden]
+    grind
+
   have hc_swap : c_swap = ((𝔽 d * O).trace - (d : ℂ)⁻¹ * O.trace) /
       ((d : ℂ)^2 - 1) := by
-    rw [eq_div_iff hdiv, inv_eq_one_div]
-    field_simp [hd, hdiv]
-    linear_combination h_trace_id - (d : ℂ) * h_trace_swap
+    field_simp [hd, hden]
+    grind
+
+  -- substitute
   rw [hmoment, hc_id, hc_swap]

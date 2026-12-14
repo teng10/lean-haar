@@ -11,22 +11,22 @@ We study the moment computations of operators under the Haar measure, which redu
   always has at least one solution $c \in \mathbb{C}^n$, which is given by the coefficients of the orthogonal projection of $w$ onto $\text{Span}(v_1, \dots, v_n)$.
 \end{theorem}
 
-{\chat To apply this to operators on $V^{\otimes k}$, write
+To apply this to operators on $V^{\otimes k}$, write
 $V_d(\sigma)=W_\sigma$ for the permutation representation from
 Definition~\ref{def:permAction}. We use the same \texttt{permOp d $\sigma$}
-in the trace equations below.}
+in the trace equations below.
 
 \begin{theorem}[Hermitian Adjoint Agreement]\label{thm:permOp_inv_eq_conjTranspose}
   \lean{SchurWeyl.permOp_inv_eq_conjTranspose}\uses{def:toMatrix, def:permAction, lem:toMatrix_permAction}\leanok
-  {\chat In the computational basis of $V^{\otimes k}$, the matrix of $V_d(\sigma^{-1})$ is the conjugate transpose of the matrix of $V_d(\sigma)$. We therefore write $V_d(\sigma)^\dagger$ mathematically and use \texttt{permOp d $\sigma^{-1}$} in Lean.}
+  In the computational basis of $V^{\otimes k}$, the matrix of $V_d(\sigma^{-1})$ is the conjugate transpose of the matrix of $V_d(\sigma)$. We therefore write $V_d(\sigma)^\dagger$ mathematically and use \texttt{permOp d $\sigma^{-1}$} in Lean.
 \end{theorem}
 
 \begin{definition}[Matrix Vectorization]\label{def:endVec}
   \lean{SchurWeyl.matrixVec}\leanok
-  {\chat The linear equivalence $\text{endVec}$ sends a complex matrix $X$ to its entries in Euclidean space, in row--column order: $\text{endVec}(X)_{(i,j)}=X_{ij}$. For an abstract operator $O$, we apply it to the computational-basis matrix of $O$; below, $\text{endVec}(O)$ denotes this composition.
+  The linear equivalence $\text{endVec}$ sends a complex matrix $X$ to its entries in Euclidean space, in row--column order: $\text{endVec}(X)_{(i,j)}=X_{ij}$. For an abstract operator $O$, we apply it to the computational-basis matrix of $O$; below, $\text{endVec}(O)$ denotes this composition.
   It preserves scalar multiplication and finite sums:
   $\text{endVec}(aO)=a\,\text{endVec}(O)$ and
-  $\text{endVec}(\sum_i O_i)=\sum_i\text{endVec}(O_i)$. In Lean, these are instances of \texttt{map\_smul} and \texttt{map\_sum}.} % end revision color
+  $\text{endVec}(\sum_i O_i)=\sum_i\text{endVec}(O_i)$. In Lean, these are instances of \texttt{map\_smul} and \texttt{map\_sum}.
 \end{definition}
 
 \begin{theorem}[The Trace Bridge]\label{thm:inner_endVec_perm_eq_trace}
@@ -64,28 +64,22 @@ in the trace equations below.}
   \end{equation}
 \end{theorem}
 
-{\chat
 \begin{theorem}[Moment Operator Decomposition from Trace and Span Properties]\label{thm:weingarten_moment_decomposition_of_props}
   \lean{SchurWeyl.weingarten_moment_decomposition_of_props}\uses{lem:trace_permOp_inv_comp_sum, def:permImage, def:permAction}\leanok
   If $M$ lies in $\text{Span}(\mathcal{P}_{d,k})$ and has $\text{Tr}(V_d^\dagger(\sigma) M) = \text{Tr}(V_d^\dagger(\sigma) O)$ for all $\sigma$, then there exist coefficients $c$ such that $M=\sum_\pi c_\pi V_d(\pi)$ and $c$ solves the Weingarten system.
 \end{theorem}
-} % end revision color
 
 
 \section{Uniqueness and the Gram Matrix for \texorpdfstring{$k \le d$}{k <= d}}
 
 When the number of tensor factors $k$ is at most the dimension $d$, the permutation operators are linearly independent, which implies that the solution to the Weingarten system is unique.
 
-{\chat
 The general facts about Gram matrices are taken from Mathlib. The Gram matrix of a family $v$ is $G_{j, i} = \langle v_j, v_i \rangle$ (\texttt{Matrix.gram}), and it is invertible if and only if the family is linearly independent (\texttt{Matrix.det\_gram\_ne\_zero\_iff\_linearIndependent}).
-} % end revision color
 
-{\chat
 \begin{theorem}[Entries of a Vectorized Permutation Operator]\label{thm:endVec_permOp_apply}
   \lean{SchurWeyl.matrixVec_permMatrix_apply}\uses{def:endVec, def:permAction, lem:toMatrix_permAction}\leanok
   The entry of $\text{endVec}(V_d(\sigma))$ at the coordinate $(I, J)$ is $1$ if $I = J\circ\sigma^{-1}$ and $0$ otherwise.
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Linear Independence of Vectorized Permutations]\label{thm:linearIndependent_endVec_permOp}
   \lean{SchurWeyl.linearIndependent_matrixVec_permMatrix}\uses{def:endVec, def:permAction, thm:endVec_permOp_apply}\leanok
@@ -102,45 +96,35 @@ The general facts about Gram matrices are taken from Mathlib. The Gram matrix of
   The Weingarten Gram matrix is defined by $G_{\sigma, \pi} = \text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$.
 \end{definition}
 
-{\chat
 For an operator $O$, write
 \[u_\sigma = \text{Tr}(V_d^\dagger(\sigma) O)
   = \langle \text{endVec}(V_d(\sigma)), \text{endVec}(O)\rangle.\]
 These trace pairings form the right-hand side of the Weingarten system.
-} % end revision color
 
-{\chat
 \begin{theorem}[Weingarten Gram as Vectorized Gram]\label{thm:weingartenGram_eq_gram}
   \lean{SchurWeyl.gram_permMatrix_eq_trace}\uses{def:weingartenGram, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
   The Weingarten Gram matrix is the Gram matrix of vectorized permutation operators.
 \end{theorem}
-} % end revision color
 
-{\chat
 \begin{theorem}[Counting Formula for Gram Entries]\label{thm:weingartenGram_eq_card}
   \lean{SchurWeyl.gram_permMatrix_eq_card}\uses{def:weingartenGram, thm:endVec_permOp_apply, thm:inner_endVec_perm_eq_trace, def:endVec, def:permAction}\leanok
   The entry $\text{Tr}(V_d^\dagger(\sigma) V_d(\pi))$ equals the number of index functions $J:[k]\to[d]$ satisfying $J\circ\sigma^{-1}=J\circ\pi^{-1}$.
 \end{theorem}
-} % end revision color
 
-{\chat
 \begin{theorem}[Diagonal of the Weingarten Gram Matrix]\label{thm:weingartenGram_apply_self}
   \lean{SchurWeyl.gram_permMatrix_apply_self}\uses{def:weingartenGram, thm:weingartenGram_eq_card}\leanok
   The diagonal entries of the Weingarten Gram matrix equal $d^k$.
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Invertibility of Weingarten Gram Matrix]\label{thm:weingartenGram_det_ne_zero}
   \lean{SchurWeyl.det_gram_permMatrix_ne_zero}\uses{def:weingartenGram, thm:weingartenGram_eq_gram, thm:linearIndependent_endVec_permOp}\leanok
   For $k \le d$, the Weingarten Gram matrix is invertible.
 \end{theorem}
 
-{\chat
 \begin{theorem}[Inverse Solution Form]\label{thm:weingarten_solution_iff}
   \lean{SchurWeyl.weingarten_solution_iff}\uses{def:weingartenGram, thm:weingartenGram_det_ne_zero}\leanok
   For $k \le d$, a coefficient vector $c$ solves the linear system $b_\sigma = \sum_{\pi} c_\pi\, G_{\sigma, \pi}$ if and only if $c = G^{-1} b$. With $b = u$ this is the Weingarten system.
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Unique Weingarten Solution]\label{thm:weingarten_solution_unique}
   \lean{SchurWeyl.weingarten_solution_unique}\uses{def:permAction, def:TensV, def:weingartenGram, thm:weingarten_solution_iff}\leanok
@@ -184,7 +168,7 @@ We define the normalized Haar measure on the unitary group and use it to define 
 \begin{definition}[Haar Probability Measure]\label{def:haarProb}
   \lean{SchurWeyl.haarProb}\leanok
   The Haar probability measure $\mu_H$ is the left Haar measure on the compact unitary group $U(d)$ normalized to total mass 1.
-  {\chat In Lean, this is Mathlib's \texttt{Measure.haarMeasure}, normalized on the whole compact group.}
+  In Lean, this is Mathlib's \texttt{Measure.haarMeasure}, normalized on the whole compact group.
 \end{definition}
 
 \begin{theorem}[Haar Probability is Probability Measure]\label{thm:instIsProbabilityMeasureHaarProb}
@@ -192,17 +176,13 @@ We define the normalized Haar measure on the unitary group and use it to define 
   The Haar probability measure $\mu_H$ is indeed a probability measure (has total mass 1).
 \end{theorem}
 
-{\chat
 \begin{theorem}[Haar Structure of the Probability Measure]\label{thm:instIsHaarMeasureHaarProb}
   \lean{MeasureTheory.Measure.isHaarMeasure_haarMeasure}\uses{def:haarProb}\leanok
   The normalized measure $\mu_H$ is a Haar measure. Its left invariance follows from this structure; Mathlib also supplies inner regularity on the compact unitary group.
 \end{theorem}
-} % end revision color
 
-{\chat
 Matrices act on $\mathbb{C}^d$ through Mathlib's \texttt{Matrix.toLin'}.
 This conversion preserves multiplication and the identity matrix.
-} % end revision color
 
 \begin{theorem}[Diagonal Action Composition]\label{thm:diagAction_comp}
   \lean{SchurWeyl.diagAction_comp}\uses{def:diagAction}\leanok
@@ -277,49 +257,37 @@ $V_d(\sigma)$, so $(P_\sigma)_{I,J}=1$ when $I=J\circ\sigma^{-1}$ and $0$ otherw
   For every $W\in U(d)$, $M_{\mu_H}(X)A_W=A_WM_{\mu_H}(X)$.
 \end{theorem}
 
-{\chat
 The following abstract argument extends commutation from unitary tensor powers to arbitrary tensor powers, using the diagonal torus and singular value decomposition. Applying it to the operator with computational-basis matrix $M_{\mu_H}(X)$ gives P1 via Schur--Weyl duality.
-} % end revision color
 
-{\chat
 \begin{theorem}[Orthonormal Basis from Matrix Columns]\label{thm:exists_orthonormalBasis_cols}
   \lean{SchurWeyl.exists_orthonormalBasis_cols}\leanok
   If $N^\dagger N=\operatorname{diag}(D)$ with $D_i\ge0$, the nonzero columns of $N$, divided by $\sqrt{D_i}$, extend to an orthonormal basis $b$ with $b_i=N_{\cdot,i}/\sqrt{D_i}$ whenever $D_i\ne0$.
 \end{theorem}
-} % end revision color
 
-{\chat
 \begin{theorem}[Spectral Decomposition of Hermitian Matrix]\label{thm:svd_spectral}
   \lean{SchurWeyl.svd_spectral}\leanok
   For every complex square matrix $M$, there are a unitary matrix $Q$ and real numbers $D_i\ge0$ such that $M^\dagger M=Q\operatorname{diag}(D)Q^\dagger$.
 \end{theorem}
-} % end revision color
 
-{\chat
 \begin{theorem}[Conjugate Transpose Multiplicative Spectral Relation]\label{thm:conjTranspose_mul_self_of_spectral}
   \lean{SchurWeyl.conjTranspose_mul_self_of_spectral}\uses{thm:svd_spectral}\leanok
   If $Q^\dagger Q=1$ and $M^\dagger M=Q\operatorname{diag}(D)Q^\dagger$, then $(M Q)^\dagger(M Q)=\operatorname{diag}(D)$.
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Unitary Matrix from Orthonormal Basis]\label{thm:exists_unitary_of_orthonormalBasis}
   \lean{SchurWeyl.exists_unitary_of_orthonormalBasis}\leanok
   An orthonormal basis can be assembled into a unitary matrix.
 \end{theorem}
 
-{\chat
 \begin{theorem}[Column Normalization Relation]\label{thm:cols_mul_diag_sqrt}
   \lean{SchurWeyl.cols_mul_diag_sqrt}\leanok
   If $N^\dagger N=\operatorname{diag}(D)$ with $D_i\ge0$, and $U_1$ has as its columns an orthonormal basis extending the normalized nonzero columns of $N$, then $U_1\operatorname{diag}(\sqrt D)=N$.
 \end{theorem}
-} % end revision color
 
-{\chat
 \begin{theorem}[SVD Existence]\label{thm:svd_exists}
   \lean{SchurWeyl.svd_exists}\uses{thm:svd_spectral, thm:conjTranspose_mul_self_of_spectral, thm:exists_orthonormalBasis_cols, thm:exists_unitary_of_orthonormalBasis, thm:cols_mul_diag_sqrt}\leanok
   Any complex square matrix can be written as $M = U_1 D U_2$ with $U_1, U_2 \in U(d)$ and diagonal $D$.
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Matrix of Diagonal Diagonal Action]\label{thm:toMatrix_diagAction_diagonal}
   \lean{SchurWeyl.toMatrix_diagAction_diagonal}\uses{def:toMatrix, def:diagAction, lem:diagAction_diagonal}\leanok
@@ -341,19 +309,15 @@ The following abstract argument extends commutation from unitary tensor powers t
   The matrix representation map is multiplicative: $\text{toMatrix}(f \circ g) = \text{toMatrix}(f) \text{toMatrix}(g)$.
 \end{theorem}
 
-{\chat
 \begin{theorem}[Entrywise Commutation with Diagonal Action]\label{thm:comm_diagAction_diagonal_entry}
   \lean{SchurWeyl.comm_diagAction_diagonal_entry}\uses{def:diagAction, thm:toMatrix_comp, thm:toMatrix_diagAction_diagonal, thm:diagonal_mem_unitaryGroup, thm:prod_eq_of_torus}\leanok
   If $X$ commutes with $U^{\otimes k}$ for every unitary $U$, then for every $z:[d]\to\mathbb{C}$ its matrix entries satisfy $X_{I,J}\prod_m z_{J(m)}=(\prod_m z_{I(m)})X_{I,J}$. This is entrywise commutation with the tensor power of $\operatorname{diag}(z)$.
 \end{theorem}
-} % end revision color
 
-{\chat
 \begin{theorem}[Commutation with Tensor Powers of Diagonal Matrices]\label{thm:comm_diagAction_diagonal}
   \lean{SchurWeyl.comm_diagAction_diagonal}\uses{def:diagAction, def:toMatrix, thm:comm_diagAction_diagonal_entry, thm:toMatrix_comp, thm:toMatrix_diagAction_diagonal}\leanok
   An operator commuting with all unitary diagonal actions commutes with the diagonal action of any diagonal matrix.
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Unitary Commutant implies Centralizer]\label{thm:mem_centralizer_of_comm_unitary}
   \lean{SchurWeyl.mem_centralizer_of_comm_unitary}\uses{def:diagAction, thm:svd_exists, thm:comm_diagAction_diagonal, thm:diagAction_comp}\leanok

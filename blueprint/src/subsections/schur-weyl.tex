@@ -4,7 +4,7 @@ Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (model
 
 \begin{definition}[Tensor Power Space]\label{def:TensV}
   \lean{TensorPower}\leanok
-  {\chat Mathlib's \texttt{TensorPower} models $V^{\otimes k}$:}
+  Mathlib's \texttt{TensorPower} models $V^{\otimes k}$:
   \begin{equation}
     V^{\otimes k} = \bigotimes_{i=1}^k V
   \end{equation}
@@ -97,7 +97,6 @@ Let $V = \mathbb{C}^d$ denote the $d$-dimensional complex Euclidean space (model
 
 To prove the hard direction of Schur-Weyl duality, we first prove that the centralizer of the permutation image is contained in the span of the diagonal image. This is a form of the First Fundamental Theorem (FFT) of invariant theory.
 
-{\chat
 \begin{definition}[Tensor Basis]\label{def:tensorBasis}
   \lean{Basis.piTensorProduct}\uses{def:TensV}\leanok
   Mathlib constructs the standard basis of $V^{\otimes k}$ as the tensor product of the standard basis of $V$:
@@ -105,7 +104,6 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
     (e_I)_{I \in [d]^k}
   \end{equation}
 \end{definition}
-} % end revision color
 
 \begin{definition}[Endomorphism Matrix Representation]\label{def:toMatrix}
   \lean{LinearMap.toMatrix}\uses{def:tensorBasis, def:TensV}\leanok
@@ -144,7 +142,6 @@ To prove the hard direction of Schur-Weyl duality, we first prove that the centr
   If $g \in \text{End}(V)$ is a diagonal operator with entries $f$, then $g^{\otimes k}$ is a diagonal operator with entries $\prod_{m=1}^k f(I(m))$.
 \end{lemma}
 
-{\chat
 \begin{lemma}[Polarization]\label{lem:polarization}
   \lean{MultilinearMap.polarization}\leanok
   Let $f$ be a multilinear map of $n$ arguments in a module $M$, and let $v_1,\dots,v_n\in M$. Then
@@ -208,12 +205,10 @@ coordinates.
     \text{Comm}(\mathcal{P}_{d,k}) \subseteq \text{Span}(\mathcal{D}_{d,k})
   \end{equation}
 \end{theorem}
-} % end revision color
 
 
 \section{Double Commutant Theorem and Schur-Weyl Duality}
 
-{\chat
 Let $A=\text{Span}(\mathcal{P}_{d,k})$. To prove the double commutant
 inclusion, we use the permutation action to regard $M=V^{\otimes k}$ as a
 $\mathbb{C}[S_k]$-module. The induced algebra homomorphism
@@ -237,9 +232,7 @@ surjective. A $\mathbb{C}[S_k]$-linear endomorphism commutes with every
 element of $A$, so any $T\in\text{Comm}(\text{Comm}(A))$ belongs to the
 right-hand endomorphism ring. Surjectivity writes $T=\widetilde\rho(r)$,
 which puts $T$ in $A$.
-} % end revision color
 
-{\chat
 \begin{theorem}[Double Commutant Inclusion for Permutation Algebra]\label{thm:double_centralizer_permImage}
   \lean{SchurWeyl.double_centralizer_permImage}\uses{def:permImage, def:permAction, def:TensV}\leanok
   The double centralizer of the span of permutation operators is contained in the span itself:
@@ -247,9 +240,7 @@ which puts $T$ in $A$.
     \text{Comm}(\text{Comm}(\text{Span}(\mathcal{P}_{d,k}))) \subseteq \text{Span}(\mathcal{P}_{d,k})
   \end{equation}
 \end{theorem}
-} % end revision color
 
-{\chat
 The reverse inclusion $A\subseteq\text{Comm}(\text{Comm}(A))$ holds for
 any set of endomorphisms. The Lean theorem above supplies the nontrivial
 inclusion used below.
@@ -258,9 +249,7 @@ We now assemble Schur--Weyl duality for all natural numbers $d$ and $k$;
 no restriction $k\le d$ is needed. If $X$ commutes with every diagonal action,
 it commutes with their span. The first fundamental theorem therefore puts
 $X$ in the double commutant of $A$, and the preceding inclusion puts it in $A$.
-} % end revision color
 
-{\chat
 \begin{theorem}[Hard Direction of Schur-Weyl Duality]\label{thm:centralizer_diagImage_subset_span_permImage}
   \lean{SchurWeyl.centralizer_diagImage_subset_span_permImage}\uses{thm:centralizer_permImage_subset_span_diagImage, thm:double_centralizer_permImage, def:diagImage, def:permImage}\leanok
   The centralizer of the diagonal image is contained in the span of the permutation image:
@@ -268,7 +257,6 @@ $X$ in the double commutant of $A$, and the preceding inclusion puts it in $A$.
     \text{Comm}(\mathcal{D}_{d,k}) \subseteq \text{Span}(\mathcal{P}_{d,k})
   \end{equation}
 \end{theorem}
-} % end revision color
 
 \begin{theorem}[Easy Direction of Schur-Weyl Duality]\label{thm:span_permImage_subset_centralizer_diagImage}
   \lean{SchurWeyl.span_permImage_subset_centralizer_diagImage}\uses{def:permImage, def:diagImage, thm:permImage_subset_centralizer_diagImage}\leanok

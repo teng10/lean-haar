@@ -8,6 +8,16 @@ title: Formalization of Weingarten Calculus
 usemathjax: true
 ---
 
+LeanHaar formalizes the commutant form of Schur–Weyl duality for all dimensions
+and tensor powers, Haar averaging on the unitary group, and Weingarten calculus
+with inverse-Gram formulas for `k ≤ d`. Evaluated first, second and fourth moments
+support QML trace identities and Born-weighted Haar-shadow unbiasedness. The
+library also proves the expected stabilizer purity `27401/120050` for `|0000⟩`
+after independent Haar-random two-qubit gates on `(0,1),(2,3)`, followed by
+`(1,2),(3,0)`. Logarithmic entropy and shadow concentration bounds are not
+formalized. See the [repository README](https://github.com/teng10/lean-haar#formalized-scope)
+for theorem hypotheses and build instructions.
+
 Useful links:
 
 * [Zulip chat for Lean](https://leanprover.zulipchat.com/) for coordination

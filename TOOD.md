@@ -1,24 +1,23 @@
 # LeanHaar tensor-power foundations cleanup
 
-Updated: 2026-10-02.
-
-**Current API, 2026-12-02:** `Moment.lean` defines the single matrix-valued
-`momentOp k μ`; its Haar specialization is `momentOp k (haarProb d)`.
+**Current API, verified 2026-12-14:** `Moment.lean` defines the single matrix-valued
+`momentOp k μ` for `[IsProbabilityMeasure μ]`; its Haar specialization is
+`momentOp k (haarProb d)`.
 `Haar.lean` contains the Mathlib-only measure and unitary-density foundation.
-Circuits use local products of `momentOp`; the old abstract averaging layer is retired.
+Circuits use local products of `momentOp`.
 The abstract layer uses Mathlib’s `TensorPower`, the single permutation
 representation `permOp`, and Mathlib’s partition cardinality for cycle counts.
-The matrix channel interface and the corresponding paper listings are synchronized;
-MagicMonotone and the external brickwork application remain deferred.
-The dated checklist below is historical. See [DefsSummary](DefsSummary.md) and
-[ModuleMap](docs/ModuleMap.md) for the current definitions and module ownership.
+See [DefsSummary](DefsSummary.md) and [ModuleMap](docs/ModuleMap.md) for the
+current definitions and module ownership. The cleanup record below describes
+earlier stages: its names, paths, counts, and unchecked boxes are historical,
+not the current API or task list. Current tasks are in [Remaining follow-ups](#remaining-follow-ups).
 
-`TensorPower.lean` owns the tensor space, its permutation and diagonal actions,
-their images, and their elementary computation rules. Its six active definitions
-and five elementary lemmas form one mathematical API. The former `Defs.lean` and
-`ActionLemmas.lean` have been replaced by this module.
+`TensorPower.lean` defines `permOp` and `diagAction` on Mathlib's
+`TensorPower ℂ k (Fin d → ℂ)`, with five elementary lemmas.
 
-## Completed
+## Historical cleanup record
+
+### Foundation cleanup
 
 - [x] Combine the definitions and their elementary API in `TensorPower.lean`,
   grouping each action with its computation rules and image. Preserve declaration
@@ -31,7 +30,7 @@ and five elementary lemmas form one mathematical API. The former `Defs.lean` and
   `diagActionUnits`, `glAction`, `unitaryAction`, and their conversion lemmas in
   the commented future-API section of `TensorPower.lean`.
 - [x] Rewrite both unitary cancellation proofs in `Haar.lean` using
-  `diagAction_comp`, matrix unitarity, `endOf_one`, and `map_one` directly.
+  `diagAction_comp`, matrix unitarity, `Matrix.toLin'_one`, and `map_one` directly.
 - [x] Keep the unitary-group import in `Haar.lean`; the tensor-power foundation
   does not directly import the GL/unitary wrapper modules.
 - [x] Correct the comments about degree-k homogeneity, the current polynomial
@@ -83,7 +82,7 @@ and five elementary lemmas form one mathematical API. The former `Defs.lean` and
   remain unresolved. Validation uses the working tree, including the pre-existing
   `TensorPowerTraces.lean` fix, which this cleanup leaves unchanged.
 
-## Module responsibilities
+### Module responsibilities
 
 | Module | Purpose |
 | --- | --- |
@@ -95,7 +94,7 @@ and five elementary lemmas form one mathematical API. The former `Defs.lean` and
 | `DCT.lean` | Prove the double-commutant theorem, with private group-algebra and density machinery. |
 | `Haar.lean` | Construct Haar averaging and prove its properties. |
 
-## Retained API
+### API retained at that stage
 
 `TensorPower.lean` exports `TensV`, `permAction`, `permOp`, `diagAction`, `permImage`,
 and `diagImage`, together with:
@@ -118,7 +117,7 @@ The unused `diagActionUnits_toLinearMap`, `diagActionUnits_symm_toLinearMap`,
 `unitaryAction_apply_tprod`, and `unitaryAction_symm_apply_tprod` lemmas were also
 removed. Introduce wrapper-specific conveniences only when a consumer needs them.
 
-## Shared application infrastructure
+### Shared application infrastructure
 
 The QML cleanup and the workflow for future applications are documented in
 [ApplicationCleanupGuide.md](ApplicationCleanupGuide.md).
@@ -166,11 +165,12 @@ import QML, ClassicalShadows, or MagicMonotone.
 | `TraceContractions` | Trace-pairing contractions on formal tensors of endomorphisms, over an arbitrary field. |
 | `DepolarizingChannel` | The isotropic linear map and its explicit inverse/equivalence under the trace-dimension hypotheses. |
 
-Further changes to core definitions, the generic Gram implementation, and
-vectorization bundling are deferred. Generic circuit machinery lives in `Circuits`;
+Further changes to core definitions are deferred. The generic Gram implementation and
+the `endVecₗ`/`matrixEntriesEquiv` helpers were removed in the 2026-11-25 cleanup of
+`WeingartenInverse.lean`; see DefsSummary. Generic circuit machinery lives in `Circuits`;
 application coefficients, sampling conventions and paper equations remain in their applications.
 
-## Classical-shadow application cleanup
+### Classical-shadow application cleanup
 
 - [x] Isolate the local Physlib contribution candidate in `ForPhyslib/POVM.lean`;
   retain the rotated-basis POVM and Born-trace bridge, with no LeanHaar dependencies
@@ -238,7 +238,7 @@ abbreviations/structures and 24 explicit instances; the reorganization below upd
 reduced at that stage: the scalar expansion was private, the evaluation lemma and two
 tensor-trace aliases were removed, and the moment corollary required an Observation59 import.
 
-Separate mathematical follow-ups:
+Mathematical follow-ups recorded at that stage:
 
 - [ ] Relate the finite tensor-of-endomorphisms model to the continuous Haar model;
   Observation59 currently uses its own entrywise argument.
@@ -250,7 +250,7 @@ Separate mathematical follow-ups:
 - [ ] If needed, extend `haarMeasurementChannel_apply` and its inverse identities
   to `d = 0, 1`, and `haarShadow_unbiased` to `d = 1`; their current proofs assume `d ≥ 2`.
 
-## Repository layout — 2026-10-02
+### Repository layout — 2026-10-02
 
 - [x] Remove the old staging prefixes from all Lean source paths/imports. Core lives
   at `LeanHaar/`, evaluated formulas at `Moments/`, support at `SupportingDocs/`,
@@ -277,7 +277,7 @@ The representation stashes and unrelated working-tree material remain intact.
   current proofs; regenerate all 109 declaration links and require their CI check.
   The PDF and HTML build locally; deployment on GitHub remains to be verified.
 
-## MagicMonotone cleanup — 2026-11-03
+### MagicMonotone cleanup — 2026-11-03
 
 - [x] Remove only the redundant pair adapters `ketA` and `ketB`; keep the curried
   `layerAKet`/`layerBKet`, useful gate labels, weights and pair-sum lemmas.
@@ -295,7 +295,7 @@ The representation stashes and unrelated working-tree material remain intact.
   The endpoint handles every global operator and explicitly uses physical `B * A`
   with Heisenberg conjugation; the core fourth-moment theorem supplies the local averages.
 
-## MagicMonotone §9 cleanup — 2026-11-11
+### MagicMonotone §9 cleanup — 2026-11-11
 
 Historical step, superseded by the shared circuit route below.
 
@@ -309,7 +309,7 @@ Historical step, superseded by the shared circuit route below.
 - [x] Document the five modules' public entry points. Retain all four-qubit theorem
   statements and the Heisenberg composition order; scalar purity evaluation is separate.
 
-## Shared circuits and review 17 — 2026-11-12
+### Shared circuits and review 17 — 2026-11-12
 
 - [x] Place register coordinates, sampled gates, Haar moments and brickwork layers in
   `Circuits`. The four-qubit layer proofs use the general covering-layer formula;
@@ -322,7 +322,7 @@ Historical step, superseded by the shared circuit route below.
 - [ ] Add further file splits, mixed-arity layer interfaces or tensor-averaging APIs
   only when a concrete calculation needs them.
 
-## Shared support consolidation — 2026-11-12
+### Shared support consolidation — 2026-11-12
 
 - [x] Reduce `SupportingDocs` from ten modules to eight: absorb `Vectorization` into
   `TensorPowerBasics` and `HaarMomentBridge` into `HaarMoments`, preserving all declarations.
@@ -330,7 +330,7 @@ Historical step, superseded by the shared circuit route below.
   retain MagicMonotone’s explicit sums and their proved circuit interpretation.
 - [x] Document import migrations and module boundaries without adding wrappers.
 
-## Module boundaries and map — 2026-11-13
+### Module boundaries and map — 2026-11-13
 
 - [x] Merge `Circuits/IndependentMoments` into `Circuit` and `Circuits/UnitaryTensor`
   into `LocalGate`, preserving declaration names, statements and proofs.
@@ -339,7 +339,7 @@ Historical step, superseded by the shared circuit route below.
 - [x] Add the [module map](docs/ModuleMap.md), with the role of every module and
   separate diagrams for the core proof, circuit machinery and applications.
 
-## Polynomial proof support — 2026-11-13
+### Polynomial proof support — 2026-11-13
 
 - [x] Merge `PolyIndep` into `PermutationCentralizer`, preserving the global public
   theorem `monomial_coeff_zero_of_eval_zero` and its blueprint reference.
@@ -347,7 +347,7 @@ Historical step, superseded by the shared circuit route below.
 - [x] Explain concrete uses of the shared Haar trace and rank-one composition results
   in the module map, distinguishing current consumers from further specializations.
 
-## Folder-owned helpers — review 18, 2026-11-13
+### Folder-owned helpers — review 18, 2026-11-13
 
 - [x] Replace SupportingDocs/HaarMoments with the core trace readout API in Haar,
   Moments/TraceMoments and QML/CommutatorMoments, retaining all declaration names.
@@ -357,7 +357,7 @@ Historical step, superseded by the shared circuit route below.
   The library now has 43 modules, including six in SupportingDocs.
 - [x] Complete build, safety checks and independent implementation reviews.
 
-## Physlib contribution candidates — 2026-11-18
+### Physlib contribution candidates — 2026-11-18
 
 - [x] Defer the optional channel-mixture and depolarizing-channel contribution
   in local stash `future-physlib-cptpmap-2026-11-18` (`9ae6b1cf5bee`).
@@ -370,30 +370,13 @@ Historical step, superseded by the shared circuit route below.
 
 ## Remaining follow-ups
 
-- [ ] Reconsider `diagActionUnits`, `glAction`, and `unitaryAction` only when a
-  concrete consumer needs a bundled `LinearEquiv` or repeatedly uses its API.
-  Direct cancellation alone does not justify the wrappers.
-- [ ] If that need arises, restore the relevant commented definitions and conversion
-  lemmas in a focused core module (for example `UnitaryAction.lean`) importing
-  `TensorPower.lean`. Keep them derived from `diagAction`.
-- [ ] When restoring wrappers, document that they package invertibility; their
-  `LinearEquiv` return type does not encode norm preservation. Add only the helper
-  lemmas required by actual consumers.
+- [ ] Add bundled GL/unitary `LinearEquiv` wrappers only when a concrete consumer needs
+  them; derive them from `diagAction`, and document that they package invertibility,
+  not norm preservation.
 - [ ] Review uses of `unfold diagAction` in downstream proofs and use public
   evaluation/conversion lemmas where that improves stability.
-- [ ] Require a concrete consumer before adding future GL/unitary representation
-  wrappers; derive them from the existing action. Keep the current `permRep`
-  adapter private to DCT until another proof actually needs it.
+- [ ] Optional: replace `Mathlib.Analysis.CStarAlgebra.Module.Constructions` in
+  `Weingarten.lean` with `PiL2` and separate the fourth-order Weingarten data from
+  `k4_moment`, so the algebraic Weingarten layer is measure-free. No result needs this.
 - [x] Make the default release/CI build cover every supported module: `LeanHaar.*`
   is the library glob, and the root umbrella imports every retained module.
-
-The obsolete initial checklist is archived in [InitialChecklist](docs/history/InitialChecklist.md); its unchecked boxes are historical, not current project status.
-
-### Minimal circuit interface (plan 37)
-
-- [x] Keep four public circuit constructions, using Mathlib products, integrals,
-  equivalences and operator transport directly.
-- [x] Remove periodic brickwork geometry, protocol, sector calculations and their tests
-  from the shared library; keep Magic dependent on the generic covering-layer result.
-- [x] Rebuild covering-layer evaluation with configuration entry laws and an equivalence input.
-- [x] Refresh DefsSummary, ModuleMap and the circuit guide against the implemented interface.
